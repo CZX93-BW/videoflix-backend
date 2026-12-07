@@ -1,0 +1,32 @@
+# Local configuration
+.env
+.env.*
+!.env.example
+!.env.template
+
+# Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+
+# Tests and development tools
+.coverage
+.coverage.*
+htmlcov/
+.ruff_cache/
+.pytest_cache/
+.vscode/
+.idea/
+
+# Runtime data
+/media/
+/protected_media/
+/staticfiles/
+*.sqlite3
+*.log
+
+# Operating system
+.DS_Store
+Thumbs.db
