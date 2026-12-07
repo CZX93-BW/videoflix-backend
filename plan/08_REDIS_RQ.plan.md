@@ -1,0 +1,28 @@
+# Redis und Django RQ
+
+[Planungsübersicht](00_START.plan.md)
+
+## Cache
+
+Django Redis, Cache-Datenbank 1, Key-Prefix `videoflix` entsprechend DA-Setup. Cache für gemeinsame Ready-Videometadaten, TTL 900 Sekunden. Authentifizierung vor Zugriff. Keine personenbezogenen Daten, JWTs oder hostabhängigen absoluten URLs im gemeinsamen Cache. Cache bei Erstellung, Änderung, Löschung, Category-Änderung und Abschluss der Verarbeitung nach DB-Commit invalidieren. Gleichzeitige Cache-Befüllung und Invalidierung gegen veraltete Daten absichern; Testfall festhalten. Vorschlag bei Redis-Cache-Ausfall: DB-Fallback mit Logging, keine Umgehung von Authentifizierung.
+
+## Queue
+
+Redis DB 0, `default`-Queue, Default-Timeout 900 Sekunden. Worker wird durch unverändertes Entrypoint-Skript gestartet. Überwachung im Django-RQ-Admin nur für berechtigte Mitarbeiter.
+
+| Job | Zweck |
+| --- | --- |
+| Aktivierungsmail | Versand nach erfolgreicher Registrierung |
+| Reset-Mail | Versand nach gültiger Reset-Anfrage |
+| Videokonvertierung | HLS in drei Auflösungen und Thumbnail |
+| Cleanup | Zugehörige Dateien nach Löschung entfernen |
+
+Alle Jobs erst nach DB-Commit enqueuen. Ein fehlgeschlagenes Enqueue ist gesondert vom fehlgeschlagenen Job zu behandeln; kein dauerhaft unbemerkter Pending-Account oder Videozustand. Die konkrete Wiederherstellungsstrategie (Admin-Requeue bzw. erneuter zulässiger Versand) wird im jeweiligen Paket festgelegt. Kein weiterer Queue-Dienst ohne Bedarf.
+
+## Wiederholungen und Zustände
+
+Bis zu drei Wiederholungsversuche nach dem ersten Versuch bei temporären Fehlern. Permanente Validierungsfehler nicht wiederholen. Da `rqworker default` ohne `--with-scheduler` gestartet wird, sind verzögerte RQ-Retries nicht ohne Weiteres verfügbar. Vorgesehen sind unmittelbar mögliche Retries; die gewählte RQ-Version und die Unterscheidung temporärer/permanenter Fehler im echten Worker prüfen. Beim letzten Fehler Status Failed setzen, nicht bereits bei einem Zwischenversuch. Worker-Abbruch und Timeout dürfen den Status nicht unbemerkt auf Processing lassen. Idempotente Verarbeitung und Cleanup, sichere Wiederholung im Admin.
+
+Der 900-Sekunden-Timeout gilt pro Job. Ob drei Konvertierungen in einem Job zuverlässig möglich sind, wird mit echter FFmpeg-Laufzeit getestet. Bei Bedarf Auflösungen in kleinere Jobs aufteilen; das ist noch keine beschlossene Änderung der Architektur. Große Uploads, Queue-Wartezeit für E-Mails und fehlende separate Worker-Supervision sind Grenzen des Kurs-Setups.
+
+Referenzen: [Django RQ](https://github.com/rq/django-rq), [RQ Retries](https://python-rq.org/docs/exceptions/), [django-redis](https://github.com/jazzband/django-redis).

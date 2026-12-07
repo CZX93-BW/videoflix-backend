@@ -1,0 +1,38 @@
+# Videoflix – Planungsübersicht
+
+Stand 07.12.2026 · Spezifikationen freigegeben, Projektbasis vorbereitet
+
+Das Backend entsteht im Rahmen des letzten Backend-Projekts der Developer Akademie. Das Frontend wird separat betrieben und bleibt unverändert. Die Abgabe erfolgt als GitHub-Link zum Backend, nicht als öffentliches Deployment.
+
+## Zeitrahmen
+
+- Beginn: 07.12.2026 (erster Tag nur anteilig verfügbar).
+- Ziel: Abschluss möglichst früh, spätestens 24.12.2026.
+- Offizielle Frist: 05.01.2027.
+- Richtwert: sieben Stunden täglich; 126 Stunden sind die rechnerische Obergrenze für 18 volle Tage, nicht das tatsächliche Restbudget.
+- Angestrebt: Funktionsabschluss bis 18.12., Abnahmefähigkeit bis 21.12., Rest als Puffer.
+
+## Dokumente
+
+| Plan | Inhalt |
+| --- | --- |
+| [01](01_ANFORDERUNGEN.plan.md) | Anforderungen und Projektumfang |
+| [02](02_ARCHITEKTUR.plan.md) | Komponenten und Zuständigkeiten |
+| [03](03_DATENMODELL.plan.md) | Modelle und Integrität |
+| [04](04_API_VERTRAG.plan.md) | Endpunkte und Responses |
+| [05](05_AUTHENTIFIZIERUNG.plan.md) | Sicherheit und Account-Lebenszyklus |
+| [06](06_EMAIL.plan.md) | Aktivierung und Passwort-Reset |
+| [07](07_VIDEO_HLS.plan.md) | Upload, Konvertierung und Streaming |
+| [08](08_REDIS_RQ.plan.md) | Cache und Jobs |
+| [09](09_TESTPLAN.plan.md) | Tests und Qualitätsprüfungen |
+| [10](10_DOCKER.plan.md) | Vorgegebenes Docker-Setup |
+| [11](11_ARBEITSPAKETE.plan.md) | Reihenfolge, Zeit und Paketgrenzen |
+| [12](12_ABNAHME.plan.md) | Abnahme und Dokumentation |
+
+## Quellen und Stand
+
+- Checkliste und API-Dokumentation, bereitgestellt am 07.12.2026; maßgeblich für die Abgabe.
+- [Frontend](https://github.com/Developer-Akademie-Backendkurs/project.Videoflix/tree/eec23e014aabefacb22c02dbf1532aa3857ddd75): statische Analyse.
+- [Docker-Material](https://github.com/Developer-Akademie-Backendkurs/material.videoflix-docker-files): statische Analyse der README, Compose-Datei, Dockerfile, Entrypoint, Nginx- und Umgebungsdateien.
+
+Die Interviewentscheidungen sind eingearbeitet. Der lokale Projektordner und das GitHub-Repository sind eingerichtet. P01 wird in drei aufeinander aufbauenden Teilpaketen umgesetzt. Die Aufteilung steht im [Paketplan](11_ARBEITSPAKETE.plan.md). Ergänzungen zu nicht dokumentierten API-Fehlern und technischen Detailfragen sind als Vorschläge bzw. Prüfpunkte kenntlich gemacht. Ein Build, Laufzeittests und eine Überprüfung der E-Mail-Designbilder stehen aus. Die [Entscheidungen](../docs/development/decisions.md) und [offenen Befunde](../docs/development/issues.md) werden mit der Umsetzung fortgeführt.

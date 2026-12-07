@@ -1,0 +1,43 @@
+# Arbeitspakete
+
+[Planungsübersicht](00_START.plan.md)
+
+## Reihenfolge und Aufwand
+
+Die Planung ist ein Richtwert und keine Zusage. Sie berücksichtigt sieben Stunden täglich, den angebrochenen 07.12. und einen Puffer bis Heiligabend. Tests und Dokumentation gehören zu jedem Paket.
+
+| Paket | Inhalt | Abhängigkeit | Zielzeitraum | Richtwert |
+| --- | --- | --- | --- | --- |
+| P00 | Spezifikationen prüfen und offene Startfragen lösen | – | 07.–08.12. | 5 h |
+| P01 | Docker-Grundgerüst, Settings, Custom User Model samt erster Migration, PostgreSQL/Redis, Test- und Ruff-Konfiguration | P00 | 08.–09.12. | 8 h |
+| P02 | Registrierung, Aktivierung und Aktivierungsmail mit RQ | P01 | 09.–10.12. | 9 h |
+| P03 | Cookie-Login, Refresh, Logout, Origin-Schutz | P02 | 10.–11.12. | 9 h |
+| P04 | Passwort-Reset, Reset-Mail, gemeinsame Mail-Logik vervollständigen, IONOS-Test | P02–03 | 12.–13.12. | 10 h |
+| P05 | Category/Video, Admin, Upload-Validierung und Dateispeicher | P01 | 14.12. | 7 h |
+| P06 | Job-Lifecycle, FFmpeg, HLS, Thumbnails, Fehler und Cleanup | P05 | 15.–16.12. | 13 h |
+| P07 | Videoliste, Cache, Playlist/Segment, geschützter Dateizugriff | P03, P06 | 17.–18.12. | 10 h |
+| P08 | Echte Worker-, Browser- und SMTP-Integration, Sicherheitsreview | P04, P07 | 19.–20.12. | 10 h |
+| P09 | Dokumentation, Clean-Start-Test, DoD-Abgleich und Abnahmeprüfung | P08 | 20.–21.12. | 9 h |
+
+Gesamtrichtwert: 90 Stunden. Die Zeitfenster können sich innerhalb eines Tages überschneiden; Abhängigkeiten bleiben maßgeblich. Bis 24.12. verbleibt Puffer für tatsächliche Laufzeitprobleme, Fehlerkorrekturen und Nachprüfung. Die offizielle Frist am 05.01.2027 bleibt der externe Sicherheitsrahmen. Bei früherer Fertigstellung keine zusätzlichen Features ohne Anforderung.
+
+## Teilpakete für P01
+
+| Paket | Inhalt | Abhängigkeit |
+| --- | --- | --- |
+| P01a | Freigegebene Planung, Entwicklungsnotizen und erste README | Projektordner, Git und GitHub eingerichtet |
+| P01b | Django-Projekt, Settings, Custom User Model, Admin, Initialmigration, Python-Abhängigkeiten sowie Test- und Ruff-Konfiguration | P01a |
+| P01c | Docker-Kursdateien, PostgreSQL, Redis, Startprüfung und dokumentierte Integrationsergebnisse | P01b |
+
+Die drei Teilpakete decken zusammen den ursprünglichen Umfang von P01 ab. Nach jedem
+Teilpaket werden die Änderungen lokal geprüft und der tatsächliche Stand dokumentiert.
+Der erste reguläre Dockerstart erfolgt nach Übernahme des eigenen Benutzermodells
+und seiner Initialmigration.
+
+## Startreihenfolge
+
+P01 enthält das Custom User Model, den kompatiblen Manager und AUTH_USER_MODEL vor der ersten Migration bzw. dem ersten regulären Containerstart. Das Entrypoint-Skript führt Migrationen und Superuser-Erstellung automatisch aus. P02 setzt auf diesem Modell auf und enthält bereits die Aktivierungsmail samt Queue-Anbindung und Tests; P04 ergänzt den Reset-Flow.
+
+## Paketabschluss
+
+Akzeptanzkriterien des Pakets prüfen, Tests und Linting ausführen, relevante Planänderungen begründen. Fortschritt, Befunde und konkrete Lösungen dokumentieren. Keine noch nicht überprüfte Funktion als erledigt kennzeichnen. Jeder weitere Schritt baut auf dem freigegebenen Verhalten des vorherigen Pakets auf.

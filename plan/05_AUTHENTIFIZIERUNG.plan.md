@@ -1,0 +1,32 @@
+# Authentifizierung und Sicherheit
+
+[Planungsübersicht](00_START.plan.md)
+
+## JWT und Cookies
+
+DRF SimpleJWT mit Blacklist-App. Authentifizierung geschützter API-Endpunkte über `access_token` aus dem HttpOnly-Cookie. `refresh_token` ausschließlich für Logout und Refresh. Access 30 Minuten, Refresh sieben Tage. Das Frontend erneuert den Access-Token alle 20 Minuten. Kein Token aus LocalStorage oder Authorization-Header als Ersatz für die Cookie-Authentifizierung.
+
+Vorgeschlagene Cookie-Einstellungen: host-only, `Path=/api/`, `SameSite=Lax`, HttpOnly; `Secure` bei HTTPS, lokal auf HTTP deaktiviert. Ablaufzeit passend zum jeweiligen JWT. Löschung mit identischem Pfad und Domain. Beide Anwendungen verwenden `127.0.0.1`, unterschiedliche Ports sind zulässig; nicht mit `localhost` mischen. Die Admin-Session bleibt getrennt.
+
+Logout sperrt den Refresh-Token und löscht beide Cookies. SimpleJWT-Blacklist sperrt nicht automatisch bereits ausgestellte Access-Tokens. Ein kopierter Access-Token kann bis zum Ablauf gültig bleiben, sofern keine zusätzliche Widerrufslogik eingeführt wird. Ob sofortiger Widerruf bzw. Widerruf aller Sessions nach Passwort-Reset nötig ist, bleibt als Detailentscheidung offen; keine Behauptung vollständiger serverseitiger Invalidierung.
+
+## Accountaktivierung und Passwort-Reset
+
+Separate Token-Zwecke; Aktivierungslink 24 Stunden, Reset-Link eine Stunde. UID ist Base64-kodiert und kein Geheimnis. Aktivierung muss den inaktiven Zustand in die Prüfung einbeziehen; Reset muss nach Passwortänderung ungültig sein. Django-Tokenmechanismen mit getrennten Schlüsselsalzen und unabhängigen Zeitgrenzen sind der vorgesehene Ansatz. Die jeweilige einmalige Verwendung auch bei parallelen Requests durch transaktionale Prüfung absichern. Passwortvalidatoren mit Mindestlänge acht; keine Klartextspeicherung. Der Registrierungs-Response enthält gemäß Vertrag den Aktivierungstoken; damit bleibt die E-Mail-Verifizierung umgehbar. Dies wird bewusst als Abgaberisiko dokumentiert.
+
+## CSRF / CORS
+
+Das Frontend verwendet Credential-Requests, sendet aber keinen CSRF-Header. Vorgesehen ist eine serverseitige Prüfung des exakten, konfigurierten Origin für zustandsändernde API-Anfragen, auch Login/Registrierung/Refresh/Logout/Reset. Fehlende, fremde oder `null`-Origins ablehnen; ein möglicher gleichwertiger Referer-Fallback ist noch zu spezifizieren. CORS nur für explizit erlaubte Frontend-Origins mit Credentials, kein Wildcard-Origin. CORS allein verhindert CSRF nicht. OPTIONS-Preflights separat behandeln; Django-Admin behält seinen normalen CSRF-Schutz.
+
+Die vorgeschriebene GET-Aktivierung ändert einen Zustand; sie kann nicht wie die übrigen POST-Endpunkte behandelt werden. Der einmalige zweckgebundene Token ist die zentrale Schutzvoraussetzung. Eine zusätzliche Origin-Prüfung für die Aktivierungs-API ist zu testen, ohne den E-Mail-Link-Flow zu brechen. Postman-Requests müssen die gleichen Origin-Regeln erfüllen.
+
+## Weitere Schutzmaßnahmen
+
+- Generische Auth-Fehler, gleicher Reset-Response für bekannte/unbekannte Adressen; Timing-Unterschiede prüfen.
+- Keine Rate Limits laut Kursvertrag; Brute-Force-/Mail-Spam-Risiko dokumentieren, keine stillen API-Abweichungen.
+- Passwörter, Tokens, SMTP-Zugangsdaten und private E-Mail-Inhalte nicht loggen.
+- Geschützte Mediendateien nicht über Nginx `/media/` erreichbar; Schutz vor Traversal und unzulässigen Auflösungen.
+- Private Streaming-Responses nicht durch gemeinsam genutzte HTTP-Caches öffentlich speichern lassen.
+- `SECRET_KEY` und Zugangsdaten lokal erzeugen; keine echten Schlüssel in Beispielen.
+
+Referenzen: [Django Auth](https://docs.djangoproject.com/en/5.2/topics/auth/default/), [Django Settings](https://docs.djangoproject.com/en/5.2/ref/settings/), [SimpleJWT](https://django-rest-framework-simplejwt.readthedocs.io/en/stable/).

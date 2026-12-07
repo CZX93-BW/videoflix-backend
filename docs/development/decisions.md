@@ -1,0 +1,23 @@
+# Entscheidungen
+
+[Planungsübersicht](../../plan/00_START.plan.md)
+
+Stand 07.12.2026. Die Vorgaben aus dem Interview sind freigegeben. Ihre Umsetzung wird mit den jeweiligen Arbeitspaketen geprüft.
+
+| ID | Entscheidung | Grund |
+| --- | --- | --- |
+| D-01 | Python 3.12, Django 5.2 LTS, PostgreSQL, Docker | Kompatibilität zur DA-Vorlage |
+| D-02 | Custom AbstractUser mit internem Username und E-Mail-Login | API-Vertrag und Entrypoint |
+| D-03 | SimpleJWT, HttpOnly, Access 30 min, Refresh 7 Tage, Blacklist | Frontend-Vertrag, Refresh alle 20 min |
+| D-04 | Aktivierung 24 h, Reset 1 h, einmalig und zweckgetrennt | Account-Lebenszyklus |
+| D-05 | Aktivierungstoken im Response beibehalten | Ausdrücklicher API-Vertrag trotz Sicherheitsrisiko |
+| D-06 | Origin-Schutz und restriktives CORS | Frontend ohne CSRF-Header |
+| D-07 | IONOS SMTP, Console lokal, LocMem Tests | Realer Versand und Abnahme ohne eigene Zugangsdaten |
+| D-08 | Video und Category, Django Admin, vier Zustände | Keine zusätzlichen Upload-API-Endpunkte |
+| D-09 | MP4 ab 1080p, H.264/AAC, drei HLS-Qualitäten, JPEG | Kursanforderungen, kein Upscaling |
+| D-10 | Private Videoablage außerhalb MEDIA_ROOT | Unveränderte Nginx-Konfiguration |
+| D-11 | Redis TTL 15 min, RQ default, 900 s, bis 3 Retries | Hintergrundaufgaben und Cache |
+| D-12 | TDD, PostgreSQL-Testdatenbank, separate echte Integration, Branch Coverage | Nachvollziehbare Qualitätssicherung |
+| D-13 | Kein öffentliches Deployment, nur Backend-Repo | Abgabeumfang |
+
+Ergänzende Detailvorschläge zur Freigabe stehen in den jeweiligen Plänen und in [issues.md](issues.md).
