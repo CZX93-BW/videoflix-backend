@@ -21,4 +21,16 @@ origin/main. Der lokale Stand und GitHub sind synchronisiert.
 Das erste Teilpaket übernimmt die freigegebenen Spezifikationen und die
 Entwicklungsnotizen. Die README beschreibt den aktuellen Stand. P01b enthält
 Django und das Benutzermodell, P01c ergänzt Docker und die Dienste.
-Die lokale Übernahme von P01a steht noch aus.
+P01a wurde lokal übernommen und versioniert.
+
+## 07.12.2026 – P01b, Django und Benutzermodell
+
+Das Django-Projekt und die Auth-App sind vorbereitet. Das eigene User Model ist
+Teil der Initialmigration. Der Manager normalisiert E-Mail-Adressen und unterstützt
+die Superuser-Erstellung der Kursvorlage. Django Admin verwendet den Benutzernamen.
+PostgreSQL erzwingt die Eindeutigkeit der E-Mail-Adresse.
+
+Die 19 Komponententests sind bestanden. Die Zeilenabdeckung liegt bei 100 %,
+die Zweigabdeckung bei 91,7 %. Der [Testbericht](docs/development/test_results.md)
+enthält die ausgeführten Prüfungen. Die lokale Übernahme steht aus, der vollständige
+Dockerstart folgt in P01c.

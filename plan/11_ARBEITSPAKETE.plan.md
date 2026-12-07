@@ -34,6 +34,12 @@ Teilpaket werden die Änderungen lokal geprüft und der tatsächliche Stand doku
 Der erste reguläre Dockerstart erfolgt nach Übernahme des eigenen Benutzermodells
 und seiner Initialmigration.
 
+## Stand am 07.12.2026
+
+P01a wurde lokal übernommen und versioniert. P01b ist vorbereitet und hat die
+Komponententests bestanden. Die lokale Übernahme von P01b und die Startprüfung
+mit den Docker-Diensten aus P01c stehen aus.
+
 ## Startreihenfolge
 
 P01 enthält das Custom User Model, den kompatiblen Manager und AUTH_USER_MODEL vor der ersten Migration bzw. dem ersten regulären Containerstart. Das Entrypoint-Skript führt Migrationen und Superuser-Erstellung automatisch aus. P02 setzt auf diesem Modell auf und enthält bereits die Aktivierungsmail samt Queue-Anbindung und Tests; P04 ergänzt den Reset-Flow.

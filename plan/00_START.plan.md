@@ -1,6 +1,6 @@
 # Videoflix – Planungsübersicht
 
-Stand 07.12.2026 · Spezifikationen freigegeben, Projektbasis vorbereitet
+Stand 07.12.2026 · Spezifikationen freigegeben, P01a übernommen, P01b vorbereitet
 
 Das Backend entsteht im Rahmen des letzten Backend-Projekts der Developer Akademie. Das Frontend wird separat betrieben und bleibt unverändert. Die Abgabe erfolgt als GitHub-Link zum Backend, nicht als öffentliches Deployment.
 
@@ -35,4 +35,4 @@ Das Backend entsteht im Rahmen des letzten Backend-Projekts der Developer Akadem
 - [Frontend](https://github.com/Developer-Akademie-Backendkurs/project.Videoflix/tree/eec23e014aabefacb22c02dbf1532aa3857ddd75): statische Analyse.
 - [Docker-Material](https://github.com/Developer-Akademie-Backendkurs/material.videoflix-docker-files): statische Analyse der README, Compose-Datei, Dockerfile, Entrypoint, Nginx- und Umgebungsdateien.
 
-Die Interviewentscheidungen sind eingearbeitet. Der lokale Projektordner und das GitHub-Repository sind eingerichtet. P01 wird in drei aufeinander aufbauenden Teilpaketen umgesetzt. Die Aufteilung steht im [Paketplan](11_ARBEITSPAKETE.plan.md). Ergänzungen zu nicht dokumentierten API-Fehlern und technischen Detailfragen sind als Vorschläge bzw. Prüfpunkte kenntlich gemacht. Ein Build, Laufzeittests und eine Überprüfung der E-Mail-Designbilder stehen aus. Die [Entscheidungen](../docs/development/decisions.md) und [offenen Befunde](../docs/development/issues.md) werden mit der Umsetzung fortgeführt.
+Die Interviewentscheidungen sind eingearbeitet. Der lokale Projektordner und das GitHub-Repository sind eingerichtet. P01 wird in drei aufeinander aufbauenden Teilpaketen umgesetzt. Die Aufteilung steht im [Paketplan](11_ARBEITSPAKETE.plan.md). Ergänzungen zu nicht dokumentierten API-Fehlern und technischen Detailfragen sind als Vorschläge bzw. Prüfpunkte kenntlich gemacht. Die Ergebnisse der Komponententests für P01b stehen im [Testprotokoll](../docs/development/test_results.md). Der lokale Dockerstart und die Überprüfung der E-Mail-Designbilder stehen aus. Die [Entscheidungen](../docs/development/decisions.md) und [offenen Befunde](../docs/development/issues.md) werden mit der Umsetzung fortgeführt.

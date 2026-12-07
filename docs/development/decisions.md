@@ -21,3 +21,17 @@ Stand 07.12.2026. Die Vorgaben aus dem Interview sind freigegeben. Ihre Umsetzun
 | D-13 | Kein öffentliches Deployment, nur Backend-Repo | Abgabeumfang |
 
 Ergänzende Detailvorschläge zur Freigabe stehen in den jeweiligen Plänen und in [issues.md](issues.md).
+
+## Umsetzung in P01b
+
+Der AccountManager erweitert Djangos UserManager. Er erzeugt bei Bedarf einen
+internen Benutzernamen und normalisiert die gesamte E-Mail-Adresse durch Trimmen
+und Kleinschreibung. PostgreSQL erzwingt die Eindeutigkeit über `Lower(email)`.
+Das Admin-Formular verwendet das eigene User Model und nimmt die E-Mail-Adresse
+bereits beim Anlegen eines Accounts auf. Die Registrierung in P02 setzt den
+Account auf inaktiv.
+
+Die Staticfiles-Konfiguration verwendet `STORAGES` mit WhiteNoise. Der private
+Dateispeicher liegt außerhalb von `MEDIA_ROOT` und bietet keine öffentliche URL.
+Die Testkonfiguration nutzt eine eigene PostgreSQL-Testdatenbank und die
+Redis-Datenbanken 2 und 3 für Queue und Cache.

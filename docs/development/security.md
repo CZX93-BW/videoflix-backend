@@ -2,7 +2,7 @@
 
 [Authentifizierungsplan](../../plan/05_AUTHENTIFIZIERUNG.plan.md)
 
-Stand P01a. Die Übersicht beschreibt die vorgesehenen Maßnahmen und ihre Grenzen. Die Implementierung und ihre Prüfung folgen in den jeweiligen Arbeitspaketen.
+Stand P01b. E-Mail-Eindeutigkeit, Djangos Passwort-Hashing und die Trennung des privaten Dateispeichers sind im Grundgerüst umgesetzt und getestet. Die folgende Übersicht beschreibt die Maßnahmen für den gesamten Projektumfang. Die weiteren Maßnahmen werden in den jeweiligen Arbeitspaketen geprüft.
 
 | Bereich | Geplante Maßnahme | Bekannte Grenze |
 | --- | --- | --- |
