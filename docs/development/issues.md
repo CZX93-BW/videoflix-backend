@@ -2,7 +2,7 @@
 
 [Planungsübersicht](../../plan/00_START.plan.md)
 
-Die folgenden Punkte stammen aus der statischen Analyse vom 07.12.2026. Die Einträge enthalten die Ergebnisse aus P01b. Die lokale Übernahme und der vollständige Dockerstart werden gesondert bestätigt.
+Die folgenden Punkte stammen aus der statischen Analyse vom 07.12.2026 und den anschließenden Tests. Stand 08.12.2026 sind die Komponentenprüfungen und der lokale Dockerstart samt Neuerstellen der Container unter Windows dokumentiert.
 
 | ID | Befund | Vorgesehene Lösung / nächster Prüfschritt | Stand |
 | --- | --- | --- | --- |
@@ -17,15 +17,17 @@ Die folgenden Punkte stammen aus der statischen Analyse vom 07.12.2026. Die Eint
 | I-09 | Beispiel-Sortierung widerspricht Checkliste | DESC gemäß Checkliste | Geplant |
 | I-10 | RQ-Worker ohne Scheduler | Unmittelbare Retries und echte Fehler-/Timeout-Tests | Offen |
 | I-11 | 900 s Timeout und einzelne Queue | Kurze Testdateien, Laufzeit messen, bei Bedarf Job-Zuschnitt klären | Offen |
-| I-12 | Entrypoint setzt username voraus | Manager nimmt username, email und password entgegen. Admin-Login und Benutzeranlage sind mit PostgreSQL getestet | Komponententests bestanden, Dockerstart offen |
-| I-13 | DA-README nutzt ältere Staticfiles-Einstellung | STORAGES mit WhiteNoise konfiguriert. collectstatic auf Alpine ausgeführt | Komponententest bestanden |
-| I-14 | Floating Image-Tags und Alpine | Tatsächliche Versionen erfassen; Paketinstallation testen | Offen |
+| I-12 | Entrypoint setzt username voraus | Manager unterstützt die Vorlage. Ersterstellung, Erkennung des bestehenden Accounts und Admin-Login lokal bestätigt | Gelöst und geprüft |
+| I-13 | DA-README nutzt ältere Staticfiles-Einstellung | STORAGES mit WhiteNoise konfiguriert. collectstatic beim ersten Start und nach Neuerstellen der Container erfolgreich | Gelöst und geprüft |
+| I-14 | Floating Image-Tags und Alpine | Paketinstallation und lokaler Build bestanden. Genaue lokale Image-Versionen zur Abnahme erfassen | Teilweise geprüft |
 | I-15 | .dockerignore berücksichtigt .venv/private Daten nicht explizit | Build-Kontext sauber halten; Persistenz/Rebuild prüfen | Offen |
 | I-16 | Definition Mindestauflösung, Uploadgröße und Dauer noch nicht vollständig | Validierungsgrenzen vor P05 konkretisieren | Offen |
 | I-17 | E-Mail-Designbilder noch nicht visuell geprüft; SMTP-Postfach nicht verifiziert | Vor P04 Bilder ansehen und IONOS einrichten | Offen |
 | I-18 | Enqueue-Fehler, Cache-Race und Worker-Abbruch | Recovery und sichere Invalidierung in Pakettests nachweisen | Offen |
 | I-19 | Lizenz enthält Bedingungen und Laufzeitklausel | Attribution und Lizenzumfang für Abgabe/Weiterverwendung prüfen | Offen |
-| I-20 | P01-Dockerstart vor Custom User Model hätte Standard-User migriert | AUTH_USER_MODEL und Initialmigration sind in P01b enthalten. Die Migration auf leerer PostgreSQL-Datenbank wurde geprüft | Komponententest bestanden, Dockerstart offen |
+| I-20 | P01-Dockerstart vor Custom User Model hätte Standard-User migriert | AUTH_USER_MODEL und Initialmigration vor dem ersten Start eingebunden. Lokale Migrationen und Admin-Login erfolgreich | Gelöst und geprüft |
 | I-21 | Docker COPY kann private Medien im Build-Kontext ins Image übernehmen | Vor Rebuild privaten Build-Kontext prüfen und sichere Vorgehensweise festlegen | Offen |
+| I-22 | Der Bind-Mount übernimmt die Ausführungsrechte des lokalen Entrypoint-Skripts | Ausführungsrecht im Paket gesetzt. chmod +x ist im Linux-/macOS-Setup beschrieben | Komponentenstart und Windows-Dockerstart bestanden; Linux-/macOS-Host ungeprüft |
+| I-23 | Docker-Client erreicht die Pipe dockerDesktopLinuxEngine nicht | Beim ersten Aufruf war die Linux-Engine nicht erreichbar. Nach der Anzeige Engine running in Docker Desktop war der Build erfolgreich | Am 08.12.2026 behoben |
 
 Neue Befunde mit Datum, Reproduktion, Ursache, tatsächlich umgesetzter Lösung und Testnachweis ergänzen.

@@ -34,11 +34,14 @@ Teilpaket werden die Änderungen lokal geprüft und der tatsächliche Stand doku
 Der erste reguläre Dockerstart erfolgt nach Übernahme des eigenen Benutzermodells
 und seiner Initialmigration.
 
-## Stand am 07.12.2026
+## Stand am 08.12.2026
 
-P01a wurde lokal übernommen und versioniert. P01b ist vorbereitet und hat die
-Komponententests bestanden. Die lokale Übernahme von P01b und die Startprüfung
-mit den Docker-Diensten aus P01c stehen aus.
+P01a und P01b wurden lokal übernommen, versioniert und auf GitHub übertragen.
+P01c wurde lokal übernommen und unter Windows mit Docker Desktop geprüft.
+Build, Start, Admin-Login und Neuerstellen der Container sind erfolgreich.
+Der Admin-Account bleibt erhalten. 19 Tests, Systemcheck, Migrationsprüfung
+und Ruff sind bestanden. P01 ist damit umgesetzt und lokal geprüft.
+P02 folgt mit Registrierung, Aktivierung und Aktivierungsmail.
 
 ## Startreihenfolge
 

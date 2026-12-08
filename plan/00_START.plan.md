@@ -1,6 +1,6 @@
 # Videoflix – Planungsübersicht
 
-Stand 07.12.2026 · Spezifikationen freigegeben, P01a übernommen, P01b vorbereitet
+Stand 08.12.2026 · P01 umgesetzt und lokal geprüft
 
 Das Backend entsteht im Rahmen des letzten Backend-Projekts der Developer Akademie. Das Frontend wird separat betrieben und bleibt unverändert. Die Abgabe erfolgt als GitHub-Link zum Backend, nicht als öffentliches Deployment.
 
@@ -35,4 +35,4 @@ Das Backend entsteht im Rahmen des letzten Backend-Projekts der Developer Akadem
 - [Frontend](https://github.com/Developer-Akademie-Backendkurs/project.Videoflix/tree/eec23e014aabefacb22c02dbf1532aa3857ddd75): statische Analyse.
 - [Docker-Material](https://github.com/Developer-Akademie-Backendkurs/material.videoflix-docker-files): statische Analyse der README, Compose-Datei, Dockerfile, Entrypoint, Nginx- und Umgebungsdateien.
 
-Die Interviewentscheidungen sind eingearbeitet. Der lokale Projektordner und das GitHub-Repository sind eingerichtet. P01 wird in drei aufeinander aufbauenden Teilpaketen umgesetzt. Die Aufteilung steht im [Paketplan](11_ARBEITSPAKETE.plan.md). Ergänzungen zu nicht dokumentierten API-Fehlern und technischen Detailfragen sind als Vorschläge bzw. Prüfpunkte kenntlich gemacht. Die Ergebnisse der Komponententests für P01b stehen im [Testprotokoll](../docs/development/test_results.md). Der lokale Dockerstart und die Überprüfung der E-Mail-Designbilder stehen aus. Die [Entscheidungen](../docs/development/decisions.md) und [offenen Befunde](../docs/development/issues.md) werden mit der Umsetzung fortgeführt.
+Die Interviewentscheidungen sind eingearbeitet. Der lokale Projektordner und das GitHub-Repository sind eingerichtet. P01 wurde in drei aufeinander aufbauenden Teilpaketen umgesetzt. Die Aufteilung steht im [Paketplan](11_ARBEITSPAKETE.plan.md). Ergänzungen zu nicht dokumentierten API-Fehlern und technischen Detailfragen sind als Vorschläge bzw. Prüfpunkte kenntlich gemacht. Komponentenprüfungen, lokaler Docker-Build, Admin-Login, Tests und Datenbank-Persistenz nach Neuerstellen der Container sind im [Testprotokoll](../docs/development/test_results.md) dokumentiert. Als Nächstes folgt P02. Die Überprüfung der E-Mail-Designbilder steht aus. Die [Entscheidungen](../docs/development/decisions.md) und [offenen Befunde](../docs/development/issues.md) werden mit der Umsetzung fortgeführt.

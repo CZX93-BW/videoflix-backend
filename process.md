@@ -32,5 +32,23 @@ PostgreSQL erzwingt die Eindeutigkeit der E-Mail-Adresse.
 
 Die 19 Komponententests sind bestanden. Die Zeilenabdeckung liegt bei 100 %,
 die Zweigabdeckung bei 91,7 %. Der [Testbericht](docs/development/test_results.md)
-enthält die ausgeführten Prüfungen. Die lokale Übernahme steht aus, der vollständige
-Dockerstart folgt in P01c.
+enthält die ausgeführten Prüfungen. P01b wurde lokal übernommen und auf GitHub
+übertragen. Der vollständige Dockerstart folgt in P01c.
+
+## 08.12.2026 – P01c, Docker-Setup
+
+Die sieben Dateien aus dem Docker-Material wurden in der dokumentierten Revision
+übernommen. Die README beschreibt Konfiguration und Start unter Windows, Linux
+und macOS. Der Entrypoint erhält das Ausführungsrecht für den Bind-Mount.
+
+Die Komponentenprüfungen haben Superuser-Erstellung, Admin-Login, Staticfiles,
+Redis-Cache und einen echten RQ-Job abgedeckt. Das Paket wurde lokal übernommen
+und die .env eingerichtet. Der erste Startversuch scheiterte an der noch nicht
+erreichbaren Docker-Engine. Nach deren Start waren Build, Migrationen,
+Staticfiles und Admin-Login unter Windows erfolgreich.
+
+Die lokale Testausführung umfasst 19 bestandene Tests, 100 % Zeilenabdeckung
+und 91,7 % Zweigabdeckung. Systemcheck, Migrationsprüfung und Ruff sind bestanden.
+Nach down und up ohne Volume-Löschung erkennt der Entrypoint den bestehenden
+Admin-Account. Der erneute Login mit denselben Zugangsdaten funktioniert.
+Gunicorn und RQ starten ebenfalls erneut. P01 ist umgesetzt und lokal geprüft.
