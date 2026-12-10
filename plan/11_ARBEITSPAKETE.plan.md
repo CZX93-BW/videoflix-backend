@@ -34,14 +34,30 @@ Teilpaket werden die Änderungen lokal geprüft und der tatsächliche Stand doku
 Der erste reguläre Dockerstart erfolgt nach Übernahme des eigenen Benutzermodells
 und seiner Initialmigration.
 
-## Stand am 08.12.2026
+## Teilpakete für P02
+
+| Paket | Inhalt | Abhängigkeit |
+| --- | --- | --- |
+| P02a | Aktivierungstoken, GET-Aktivierung, Ablauf und einmalige Verwendung einschließlich paralleler Requests | P01 |
+| P02b | Aktivierungsmail als HTML/Text, Frontend-Link und RQ-Versand | P02a |
+| P02c | Registrierung, Validierung, inaktiver Account, Origin-Prüfung und Mailjob nach Commit | P02a–b |
+
+Die Reihenfolge schafft zuerst einen nutzbaren Aktivierungsendpunkt und danach
+den Versand. Die Registrierung führt beide Teile zusammen. Die Origin-Prüfung
+beginnt mit dem öffentlichen POST in P02c und wird in P03 für die weiteren
+Authentifizierungsendpunkte verwendet.
+
+## Stand am 10.12.2026
 
 P01a und P01b wurden lokal übernommen, versioniert und auf GitHub übertragen.
 P01c wurde lokal übernommen und unter Windows mit Docker Desktop geprüft.
 Build, Start, Admin-Login und Neuerstellen der Container sind erfolgreich.
 Der Admin-Account bleibt erhalten. 19 Tests, Systemcheck, Migrationsprüfung
 und Ruff sind bestanden. P01 ist damit umgesetzt und lokal geprüft.
-P02 folgt mit Registrierung, Aktivierung und Aktivierungsmail.
+P01c ist in drei Commits bis einschließlich 515d8ac auf GitHub übertragen.
+P02a wurde lokal übernommen. Alle 31 Tests gegen PostgreSQL sind im
+Windows-Docker-Setup bestanden. Systemcheck, Migrationsprüfung und Ruff sind
+sauber. P02b und P02c folgen anschließend.
 
 ## Startreihenfolge
 

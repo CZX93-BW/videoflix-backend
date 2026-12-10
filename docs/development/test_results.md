@@ -84,3 +84,37 @@ separaten Komponententest. Der Windows-Test bestätigt den Workerstart, aber noc
 keinen fachlichen Mail- oder Videojob. Medienpersistenz wird mit P05/P06 geprüft.
 Die genauen lokalen Image-Versionen werden zur Abnahme erfasst. Ein vollständiger
 Compose-Test auf einem Linux- oder macOS-Host wurde nicht durchgeführt.
+
+## 10.12.2026 · P02a, Kontoaktivierung
+
+Die Tests liefen mit Python 3.12.16 auf Alpine und einer separaten
+PostgreSQL-19.0-Instanz. Ausgangspunkt ist der geprüfte GitHub-Stand 515d8ac.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| TDD-Rotphase | Nach Ergänzung des Tokengenerators scheitern die neuen API-Fälle mit 404 am noch fehlenden Endpunkt. |
+| Django-Tests | 31 Tests in 2,598 Sekunden bestanden, davon zwölf neue Aktivierungstests. |
+| Aktivierungsvertrag | Gültiger Link liefert 200 mit der dokumentierten Meldung; Account wird aktiv. Passwort und Admin-Berechtigungen bleiben unverändert, keine Login-Cookies. |
+| Fehlerfälle | Ungültige oder unbekannte UID, manipulierter Token, falscher Zweck, fremder Account und geänderte E-Mail liefern dieselbe allgemeine 400-Antwort. |
+| Gültigkeit | Bei 24 Stunden gültig, danach abgelaufen. Unabhängigkeit von PASSWORD_RESET_TIMEOUT geprüft. |
+| Einmaligkeit | Wiederholung und bereits aktiver Account werden abgelehnt. |
+| Parallele Requests | Zwei unabhängige Datenbankverbindungen liefern einmal 200 und einmal 400. |
+| HTTP-Verhalten | HEAD und POST liefern 405 ohne Aktivierung. OPTIONS liefert 200 ohne Aktivierung. Erfolgs- und Fehlerantworten enthalten no-store. |
+| Zeilenabdeckung | 198 von 198 Anweisungen ausgeführt, 100 %. |
+| Zweigabdeckung | 13 von 14 Zweigen ausgeführt, 92,9 %. Offen bleibt manage.py, 16->exit. |
+| Kombinierte Coverage | 99,5 %, in der Konsolenausgabe als 99 % dargestellt. |
+| Systemcheck und Migrationen | Keine Fehler, keine Modelländerungen erkannt. |
+| Ruff und Funktionslänge | Lint bestanden, 45 Dateien formatiert. Eigene Funktionskörper halten die Grenze von 14 Zeilen ein. |
+
+### Lokaler Nachweis unter Windows
+
+Der Patch wurde lokal angewendet. Die übermittelten CMD-Ausgaben bestätigen
+31 bestandene Tests in 2,424 Sekunden unter Windows 10.0.26300.10248 mit
+Docker Desktop. Die PostgreSQL-Testdatenbank wurde angelegt und entfernt.
+198 von 198 Anweisungen sind abgedeckt, ebenso 13 von 14 Zweigen. Die kombinierte
+Coverage wird als 99 % angezeigt. Der Systemcheck ist fehlerfrei, die
+Migrationsprüfung erkennt keine Änderungen. Ruff meldet keine Befunde und
+45 bereits formatierte Dateien.
+
+P02a ist lokal geprüft. Registrierung, Mailversand und der Browser-Flow mit dem
+Kursfrontend gehören zu den folgenden Teilpaketen. P02 ist noch nicht abgeschlossen.

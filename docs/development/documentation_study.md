@@ -17,3 +17,15 @@
 Erster dokumentationsbasierter Befund: RQ benötigt bei verzögerten Retries einen Worker mit Scheduler; die DA-Vorlage startet keinen solchen Scheduler. FFmpeg schneidet HLS an geeigneten Keyframes, daher ist eine sechssekündige Zieldauer keine Garantie für exakt sechs Sekunden pro Segment. Diese Punkte sind vor der Implementierung weiter praktisch zu überprüfen.
 
 Eigene Lernnotizen, Befehle und beobachtete Ergebnisse werden während der entsprechenden Pakete ergänzt. Die Liste ist keine Bestätigung, dass alle Dokumentationen vollständig durchgearbeitet wurden.
+
+## 10.12.2026 – Aktivierungslinks
+
+[Django Signing](https://docs.djangoproject.com/en/5.2/topics/signing/) beschreibt
+zweckgetrennte Signaturen durch salt und zeitlich begrenzte Links mit max_age.
+P02a verwendet diese Funktionen für die Grenze von 24 Stunden. Signierte Inhalte
+sind gegen Änderungen geschützt, aber nicht verschlüsselt.
+
+[select_for_update](https://docs.djangoproject.com/en/5.2/ref/models/querysets/#select-for-update)
+hält die Accountzeile bis zum Transaktionsende gesperrt. Der Paralleltest verwendet
+TransactionTestCase und zwei unabhängige PostgreSQL-Verbindungen. Die beiden
+gleichzeitig gestarteten Requests liefern einmal 200 und einmal 400.

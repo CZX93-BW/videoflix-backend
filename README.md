@@ -26,6 +26,9 @@ Admin and the initial migration. The account manager normalises email addresses,
 and PostgreSQL enforces case-insensitive email uniqueness. Django Admin uses the
 internal username for login.
 
+Account activation accepts signed links for inactive accounts. Links expire after
+24 hours and cannot be reused after activation, including concurrent requests.
+
 The course Docker setup runs PostgreSQL, Redis, a Python 3.12 Alpine backend and
 Nginx. Gunicorn and the RQ worker share the backend container. FFmpeg and FFprobe
 are installed by the Dockerfile. Python dependencies are pinned in `requirements.txt`.
@@ -103,8 +106,14 @@ The browser demo follows the implementation of the authentication and video APIs
 
 ## API endpoints
 
-The current application exposes Django Admin at `/admin/`. The planned
-account and video endpoints are listed in the [API contract](plan/04_API_VERTRAG.plan.md).
+Django Admin is available at `/admin/`.
+
+| Method | Endpoint | Result |
+| --- | --- | --- |
+| GET | `/api/activate/<uidb64>/<token>/` | Activates the account once; returns 200 or a generic 400 for an invalid link. |
+
+Activation sets no login cookies. Registration and activation email delivery are
+the next parts of P02. The full contract is in the [API plan](plan/04_API_VERTRAG.plan.md).
 
 ## Development approach
 
@@ -154,6 +163,6 @@ the Developer Akademie course. The imported revision is `d7d4850`.
 
 ## Scope
 
-Videoflix is a local backend submission for the course. Registration, email
-activation, cookie-based JWT authentication and HLS playback follow in the
+Videoflix is a local backend submission for the course. Registration, activation
+email delivery, cookie-based JWT authentication and HLS playback follow in the
 remaining work packages.

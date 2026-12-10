@@ -35,3 +35,15 @@ Die Staticfiles-Konfiguration verwendet `STORAGES` mit WhiteNoise. Der private
 Dateispeicher liegt außerhalb von `MEDIA_ROOT` und bietet keine öffentliche URL.
 Die Testkonfiguration nutzt eine eigene PostgreSQL-Testdatenbank und die
 Redis-Datenbanken 2 und 3 für Queue und Cache.
+
+## Umsetzung in P02a
+
+Aktivierungslinks verwenden Djangos TimestampSigner über signing.dumps/loads.
+Ein eigener Salt trennt den Zweck von anderen Tokens. Die Gültigkeit beträgt
+24 Stunden und ist unabhängig von PASSWORD_RESET_TIMEOUT. Der Token ist an
+Account-ID und aktuelle E-Mail-Adresse gebunden; geprüft wird ein inaktiver Account.
+
+Prüfung und Aktivierung erfolgen in einer Transaktion mit select_for_update.
+Damit kann auch bei parallelen Requests nur ein Aufruf erfolgreich aktivieren.
+GET folgt dem API-Vertrag. HEAD und POST aktivieren keinen Account; OPTIONS bleibt
+für Preflights verfügbar. Antworten werden nicht gecacht und setzen keine Cookies.

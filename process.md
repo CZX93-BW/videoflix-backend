@@ -52,3 +52,21 @@ und 91,7 % Zweigabdeckung. Systemcheck, Migrationsprüfung und Ruff sind bestand
 Nach down und up ohne Volume-Löschung erkennt der Entrypoint den bestehenden
 Admin-Account. Der erneute Login mit denselben Zugangsdaten funktioniert.
 Gunicorn und RQ starten ebenfalls erneut. P01 ist umgesetzt und lokal geprüft.
+
+## 10.12.2026 – P02a, Kontoaktivierung
+
+P01c wurde in drei Commits bis 515d8ac auf GitHub übertragen. P02 ist in
+Kontoaktivierung, Aktivierungsmail und Registrierung aufgeteilt.
+
+Der Aktivierungsendpunkt prüft den signierten Link, seine Gültigkeit von
+24 Stunden und den inaktiven Account. Prüfung und Zustandswechsel liegen in
+einer Transaktion mit Zeilensperre. Zwei parallele Requests können den Account
+dadurch nur einmal aktivieren. Die Tests bestätigen außerdem allgemeine Fehler,
+unveränderte Passwörter und Berechtigungen sowie ausbleibende Login-Cookies.
+
+Nach der Rotphase mit fehlendem Endpunkt bestehen alle 31 Tests gegen PostgreSQL.
+Die Zeilenabdeckung beträgt 100 %. Systemcheck, Migrationsprüfung und Ruff sind
+bestanden. P02a wurde anschließend lokal übernommen. Im Windows-Docker-Setup
+bestehen alle 31 Tests in 2,424 Sekunden. Die Zeilenabdeckung bleibt bei 100 %,
+die Zweigabdeckung bei 92,9 %. Systemcheck, Migrationsprüfung und Ruff sind
+ebenfalls sauber. Mailversand und Registrierung folgen in den nächsten Teilpaketen.
