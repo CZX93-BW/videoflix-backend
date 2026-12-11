@@ -29,7 +29,12 @@ Response 201:
 ```json
 {"user":{"id":1,"email":"user@example.com"},"token":"activation_token"}
 ```
-Inaktiver Account, Aktivierungsmail in Queue. `token` enthält den dokumentierten Aktivierungstoken, keinen JWT. Das Sicherheitsrisiko dieser expliziten Vorgabe bleibt offen. Registrierung setzt keine Authentifizierungscookies.
+Inaktiver Account, Aktivierungsmail in Queue. `token` enthält den dokumentierten Aktivierungstoken, keinen JWT. Das Sicherheitsrisiko dieser expliziten Vorgabe bleibt offen. Registrierung setzt keine Authentifizierungscookies. P02c prüft den Origin gegen
+`CORS_ALLOWED_ORIGINS`. Fehlende oder verbotene Origins liefern 403. Ungültige
+JSON-Eingaben und Duplikate liefern 400 mit `{"detail":"Invalid registration data."}`.
+Fällt Redis beim Enqueue aus, antwortet der Endpunkt mit 503 und
+`{"detail":"Activation email could not be queued."}`. Das inaktive Konto bleibt
+zur Wiederaufnahme durch den Admin erhalten.
 
 ## API-02 – Activate
 

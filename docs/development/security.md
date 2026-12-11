@@ -2,7 +2,7 @@
 
 [Authentifizierungsplan](../../plan/05_AUTHENTIFIZIERUNG.plan.md)
 
-Stand P02b. E-Mail-Eindeutigkeit, Djangos Passwort-Hashing und die Trennung des privaten Dateispeichers sind im Grundgerüst umgesetzt und getestet. Die Aktivierung prüft Signatur, Zweck, Alter, Account und E-Mail-Adresse. Eine Transaktion mit Zeilensperre schützt die einmalige Verwendung bei parallelen Requests. Die folgende Übersicht beschreibt die Maßnahmen für den gesamten Projektumfang. Die weiteren Maßnahmen werden in den jeweiligen Arbeitspaketen geprüft.
+Stand P02c. E-Mail-Eindeutigkeit, Djangos Passwort-Hashing und die Trennung des privaten Dateispeichers sind im Grundgerüst umgesetzt und getestet. Die Aktivierung prüft Signatur, Zweck, Alter, Account und E-Mail-Adresse. Eine Transaktion mit Zeilensperre schützt die einmalige Verwendung bei parallelen Requests. Die folgende Übersicht beschreibt die Maßnahmen für den gesamten Projektumfang. Die weiteren Maßnahmen werden in den jeweiligen Arbeitspaketen geprüft.
 
 | Bereich | Geplante Maßnahme | Bekannte Grenze |
 | --- | --- | --- |
@@ -27,3 +27,11 @@ Token bleiben trotzdem intern in Redis vorhanden; RQ-Admin und Redis sind keine
 und darf nur lokal eingesetzt werden. Die Prüfung vor dem Versand verhindert
 keine Zustandsänderung während des anschließenden SMTP-Aufrufs; ein inzwischen
 ungültiger Link wird weiterhin vom Aktivierungsendpunkt abgelehnt.
+
+## P02c – Registrierung
+
+Der POST akzeptiert nur den exakt konfigurierten Origin. Fehlende, nicht erlaubte
+und `null`-Origins liefern 403. CORS-Preflights bleiben möglich. Der Response mit
+Aktivierungstoken erhält `no-store` und setzt keine Cookies. Duplikate und sonstige
+ungültige Registrierungen liefern denselben allgemeinen 400-Fehler. Die
+Unterscheidung zwischen 201 und 400 bleibt laut Kursvertrag bestehen.

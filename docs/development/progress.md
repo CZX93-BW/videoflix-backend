@@ -11,7 +11,8 @@
 | 08.12.2026 | P01c | Lokal übernommen. Docker-Build, Start, Admin-Login und Neuerstellen der Container unter Windows erfolgreich. Admin-Account bleibt erhalten. 19 Tests, Systemcheck, Migrationsprüfung und Ruff bestanden. |
 | 10.12.2026 | P02a | Aktivierungstoken und Aktivierungsendpunkt lokal übernommen. 31 Tests im Windows-Docker-Setup bestanden, davon zwölf Aktivierungstests. Systemcheck, Migrationsprüfung und Ruff sauber. |
 | 11.12.2026 | P02b | HTML/Text-Aktivierungsmail, eingebettetes Kurslogo und Versand über RQ umgesetzt. 48 Tests im Windows-Docker-Setup bestanden. Systemcheck, Migrationsprüfung und Ruff sauber. |
+| 11.12.2026 | P02c | Registrierung, Origin-Prüfung und Aktivierungsjob verbunden. 58 Tests im Windows-Docker-Setup bestanden. Systemcheck, Migrationsprüfung und Ruff sauber. |
 
-P01 und P02a sind lokal geprüft und bis 7e9f573 auf GitHub übertragen.
-P02b ist lokal geprüft. Als Nächstes folgt P02c mit Registrierung.
+P01 bis P02b sind lokal geprüft und bis 15dcb9a auf GitHub übertragen.
+P02 ist umgesetzt und lokal geprüft. Als Nächstes folgt P03 mit Login, Token-Refresh und Logout.
 Die Ergebnisse stehen im [Testprotokoll](test_results.md).

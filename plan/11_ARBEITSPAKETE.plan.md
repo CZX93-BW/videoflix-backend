@@ -59,8 +59,10 @@ P02a wurde lokal übernommen. Alle 31 Tests gegen PostgreSQL sind im
 Windows-Docker-Setup bestanden. Systemcheck, Migrationsprüfung und Ruff sind
 sauber. P02a ist bis 7e9f573 auf GitHub übertragen. P02b wurde lokal übernommen
 und unter Windows mit Docker Desktop geprüft. Alle 48 Tests, der Systemcheck,
-die Migrationsprüfung und Ruff sind bestanden. Als Nächstes folgt P02c mit
-Registrierung.
+die Migrationsprüfung und Ruff sind bestanden. P02b ist bis 15dcb9a auf GitHub.
+P02c verbindet Registrierung und Aktivierungsmail. Alle 58 Tests sowie
+Systemcheck, Migrationsprüfung und Ruff sind im Windows-Docker-Setup bestanden.
+Als Nächstes folgt P03.
 
 ## Startreihenfolge
 

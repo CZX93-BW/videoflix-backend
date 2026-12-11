@@ -30,9 +30,8 @@ internal username for login.
 
 Account activation accepts signed links for inactive accounts. Links expire after
 24 hours and cannot be reused after activation, including concurrent requests.
-Activation messages contain plain text, HTML and an embedded logo. RQ delivers
-them after database commit and skips obsolete links. Registration is not wired
-to this delivery service yet; that integration belongs to P02c.
+Registration creates an inactive account and queues a plain text and HTML
+activation message with an embedded logo. The RQ worker skips obsolete links.
 
 The course Docker setup runs PostgreSQL, Redis, a Python 3.12 Alpine backend and
 Nginx. Gunicorn and the RQ worker share the backend container. FFmpeg and FFprobe
@@ -115,9 +114,14 @@ Django Admin is available at `/admin/`.
 
 | Method | Endpoint | Result |
 | --- | --- | --- |
+| POST | `/api/register/` | Creates an inactive account and queues an activation email. Returns 201 with the account ID, email and activation token. |
 | GET | `/api/activate/<uidb64>/<token>/` | Activates the account once; returns 200 or a generic 400 for an invalid link. |
 
-Activation sets no login cookies. Registration is the next part of P02. The full contract is in the [API plan](plan/04_API_VERTRAG.plan.md).
+Send `email`, `password` and `confirmed_password` as JSON when registering.
+The browser's Origin must match an entry in `CORS_ALLOWED_ORIGINS` exactly.
+Set the same Origin header in Postman, for example `http://127.0.0.1:5500` for
+the default setup. Registration and activation set no login cookies.
+See the [API plan](plan/04_API_VERTRAG.plan.md) for request and response examples.
 
 ## Activation email delivery
 
@@ -128,10 +132,24 @@ inactive and the token still matches before rendering the message. Links use
 
 SMTP 4xx responses and connection failures request up to three immediate retries,
 without a scheduler. Permanent SMTP failures and exhausted retries leave a failed
-job. SMTP connections have a 20-second timeout. Enqueue errors propagate to the
-caller; the registration response and recovery path will be implemented in P02c.
+job. SMTP connections have a 20-second timeout.
 An SMTP retry can duplicate a message if the server accepted it before the
-connection failed; delivery is not guaranteed to happen exactly once.
+connection failed.
+
+If Redis rejects the activation job, registration returns 503 and logs the ID of
+the inactive account. After Redis recovers, check whether the job is already
+queued before arranging another send. Open `docker compose exec backend python
+manage.py shell` and use the ID from the log to queue a fresh link for that account.
+Replace the example ID `42` with that ID.
+
+```python
+from auth_app.models import User
+from auth_app.services.emails import enqueue_activation_email
+from auth_app.tokens import make_activation_token
+
+account = User.objects.get(pk=42, is_active=False)
+job = enqueue_activation_email(account.pk, make_activation_token(account))
+```
 
 The local default is the console backend, which writes mail contents to the
 backend logs. Keep those logs private. Automated tests use the in-memory backend
@@ -193,6 +211,5 @@ for independently written backend code.
 
 ## Scope
 
-Videoflix is a local backend submission for the course. Registration, real SMTP
-verification, cookie-based JWT authentication and HLS playback follow in the
-remaining work packages.
+Videoflix is a local backend submission for the course. Real SMTP verification,
+cookie-based JWT authentication and HLS playback follow in the remaining work packages.

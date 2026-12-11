@@ -8,8 +8,8 @@ Die folgenden Punkte stammen aus der statischen Analyse vom 07.12.2026 und den a
 | --- | --- | --- | --- |
 | I-01 | API-Fehlercodes teilweise nicht dokumentiert | Ergänzende Statuscodes in API-Plan freigeben | Offen |
 | I-02 | Aktivierungstoken im Response macht E-Mail-Besitz nicht nachweisbar | Vertrag beibehalten, Risiko dokumentieren | Akzeptiertes Risiko |
-| I-03 | Registrierung unterscheidet Erfolg und Duplikat | Allgemeine Fehler; verbleibende Enumeration-Grenze benennen | Offen / Vertragsgrenze |
-| I-04 | Frontend ohne CSRF-Header, credentialed requests | Strikte Origin-Prüfung + CORS + Cookie-Flags testen | Offen |
+| I-03 | Registrierung unterscheidet Erfolg und Duplikat | Eingabe- und Duplikatfehler liefern denselben 400-Body. Die Unterscheidung zwischen 201 und 400 bleibt. | Vertragsgrenze dokumentiert |
+| I-04 | Frontend ohne CSRF-Header, credentialed requests | Origin-Prüfung und CORS bei Registrierung geprüft. Weitere POSTs und Cookie-Flags folgen. | Teilweise geprüft |
 | I-05 | Logout-UI prüft Response-Status nicht | Backend-Fehler und Cookie-Löschung unabhängig testen | Offen |
 | I-06 | Blacklist sperrt Refresh, nicht Access | Sofortigen Widerruf bzw. Reset-Session-Strategie klären | Offen |
 | I-07 | Nginx `/media/` öffentlich | Private Dateien auf Bind-Mount außerhalb MEDIA_ROOT | Offen |
@@ -23,7 +23,7 @@ Die folgenden Punkte stammen aus der statischen Analyse vom 07.12.2026 und den a
 | I-15 | .dockerignore berücksichtigt .venv/private Daten nicht explizit | Build-Kontext sauber halten; Persistenz/Rebuild prüfen | Offen |
 | I-16 | Definition Mindestauflösung, Uploadgröße und Dauer noch nicht vollständig | Validierungsgrenzen vor P05 konkretisieren | Offen |
 | I-17 | E-Mail-Design und SMTP | Aktivierungsdesign in P02b geprüft und umgesetzt; Reset-Design, Mailclient-Darstellung und IONOS folgen | Teilweise geprüft |
-| I-18 | Enqueue-Fehler, Cache-Race und Worker-Abbruch | Recovery und sichere Invalidierung in Pakettests nachweisen | Offen |
+| I-18 | Enqueue-Fehler, Cache-Race und Worker-Abbruch | Registrierung meldet Enqueue-Fehler mit 503. Admin kann für dasselbe inaktive Konto erneut einreihen. Cache und Videojobs folgen. | Für Registrierung geprüft |
 | I-19 | Lizenz enthält Bedingungen und Laufzeitklausel | Attribution und Lizenzumfang für Abgabe/Weiterverwendung prüfen | Offen |
 | I-20 | P01-Dockerstart vor Custom User Model hätte Standard-User migriert | AUTH_USER_MODEL und Initialmigration vor dem ersten Start eingebunden. Lokale Migrationen und Admin-Login erfolgreich | Gelöst und geprüft |
 | I-21 | Docker COPY kann private Medien im Build-Kontext ins Image übernehmen | Vor Rebuild privaten Build-Kontext prüfen und sichere Vorgehensweise festlegen | Offen |

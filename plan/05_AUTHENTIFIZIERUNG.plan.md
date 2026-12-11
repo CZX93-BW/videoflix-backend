@@ -30,3 +30,10 @@ Die vorgeschriebene GET-Aktivierung ändert einen Zustand; sie kann nicht wie di
 - `SECRET_KEY` und Zugangsdaten lokal erzeugen; keine echten Schlüssel in Beispielen.
 
 Referenzen: [Django Auth](https://docs.djangoproject.com/en/5.2/topics/auth/default/), [Django Settings](https://docs.djangoproject.com/en/5.2/ref/settings/), [SimpleJWT](https://django-rest-framework-simplejwt.readthedocs.io/en/stable/).
+
+## Umsetzung in P02c
+
+Die DRF-Berechtigung `TrustedOrigin` nutzt `CORS_ALLOWED_ORIGINS` als Liste
+exakt erlaubter Origins. Fehlende und `null`-Origins werden abgelehnt. Auf einen
+Referer-Fallback wird verzichtet. Der Schutz greift zunächst beim
+Registrierungs-POST und wird in P03 und P04 wiederverwendet.

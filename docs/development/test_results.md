@@ -168,3 +168,37 @@ PostgreSQL als healthy.
 
 Der echte IONOS-Versand, die Darstellung im Mailclient und der vollständige
 Registrierungsablauf im Browser stehen noch aus.
+
+## 11.12.2026 · P02c, Registrierung
+
+Ausgangspunkt ist GitHub-Revision 15dcb9a. Der Komponentenlauf verwendet
+Python 3.12.16 auf Alpine, Django 5.2.20, PostgreSQL 19.0, Redis 8.12.1 und RQ 3.0.1.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| TDD-Rotphase | Die acht ersten Registrierungstests scheitern an der noch fehlenden Route. Die 48 vorhandenen Tests bestehen. |
+| Django-Tests | 58 Tests in 13,126 Sekunden bestanden, davon zehn neue Tests. |
+| Registrierung bis Aktivierung | 201 enthält nur Account-ID, E-Mail und Aktivierungstoken. Das Passwort ist gehasht, das Konto inaktiv und der Response enthält keine Cookies. Der echte Redis-Job erzeugt eine Mail im Speicher. Der Link enthält denselben Token und aktiviert das Konto über die API. |
+| Ungültige Eingaben | Fehlende oder falsch typisierte Felder, ungültige E-Mail, schwache oder abweichende Passwörter und kaputtes JSON liefern einen allgemeinen 400-Fehler ohne Job. |
+| Datenbank | Doppelte E-Mail-Adressen führen zu 400. Ein anderer Constraint-Fehler wird weitergegeben und erzeugt keinen Mailjob. |
+| Origin | Fehlende, abweichende oder `null`-Origins liefern 403. OPTIONS und CORS-Preflight vom konfigurierten Origin bleiben möglich. |
+| Redis-Fehler und Wiederaufnahme | Ein simulierter Redis-Verbindungsfehler beim Enqueue liefert 503. Das Konto bleibt inaktiv. Die protokollierte Konto-ID ermöglicht das erneute Einreihen und einen erfolgreichen Versand im Test. |
+| Coverage | 335 von 335 Anweisungen ausgeführt, 100 % Zeilenabdeckung. 37 von 38 Zweigen ausgeführt, 97,4 %. Kombiniert zeigt die Konsole 99 %. |
+| Checks | Systemcheck, Migrationsprüfung, Ruff und Grenze von 14 Zeilen pro Funktionskörper bestanden. |
+| Patch | Auf LF- und CRLF-Arbeitskopien von 15dcb9a geprüft. |
+
+### Lokaler Nachweis unter Windows
+
+Der Patch wurde unter Windows 10.0.26300.10248 angewendet. Docker Compose meldete
+alle vier Dienste als laufend und PostgreSQL als healthy.
+
+| Prüfung | Lokales Ergebnis |
+| --- | --- |
+| Django-Systemcheck und Migrationen | Keine Fehler, keine Modelländerungen erkannt. |
+| Django-Tests | 58 Tests in 7,261 Sekunden bestanden. Die PostgreSQL-Testdatenbank wurde angelegt und entfernt. |
+| Zeilenabdeckung | 335 von 335 Anweisungen ausgeführt, 100 %. |
+| Zweigabdeckung | 37 von 38 Zweigen ausgeführt, 97,4 %. Offen bleibt manage.py, 16->exit. |
+| Kombinierte Coverage | 99 % in der Konsolenausgabe. |
+| Ruff | Lint bestanden, 55 Dateien bereits korrekt formatiert. |
+
+Der Browserlauf mit dem Kursfrontend und der Versand über IONOS stehen noch aus.

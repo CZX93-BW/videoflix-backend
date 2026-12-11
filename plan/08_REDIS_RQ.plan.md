@@ -34,5 +34,13 @@ Rollback und sichtbare Redis-Fehler sind getestet. Temporäre SMTP-Fehler liefer
 RQ 3.0.1 ein Retry(max=3) zurück; das nutzt dessen begrenzte unmittelbare
 Wiederholung. Ein permanenter Versandfehler wird als allgemeiner RuntimeError
 ausgelöst und nicht wiederholt. Tests mit Redis und forkenden RQ-Workern prüfen
-den abschließenden Failed-Status und maximal drei Retries. Die separate
-Registrierungs-Recovery sowie Videojobs und deren Abbruchverhalten folgen später.
+den abschließenden Failed-Status und maximal drei Retries. Videojobs und deren
+Abbruchverhalten folgen später.
+
+## Registrierung und Wiederaufnahme
+
+P02c legt das inaktive Konto in einer Transaktion an. Erst nach Commit wird der
+Job eingereiht. Bei einem Redis-Fehler gibt der Endpunkt 503 zurück und
+protokolliert die Konto-ID. Das Konto bleibt erhalten. Der Admin kann nach
+Wiederherstellung von Redis einen Aktivierungsjob für dieses Konto einreihen.
+Die Schritte stehen in der [README](../README.md#activation-email-delivery).

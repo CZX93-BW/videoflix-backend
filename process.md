@@ -86,3 +86,17 @@ Testprotokoll. Die lokale Prüfung unter Windows mit Docker Desktop bestätigt
 48 bestandene Tests in 5,390 Sekunden. Systemcheck, Migrationsprüfung und Ruff
 sind sauber. Die Registrierung folgt in P02c. Der Versand über IONOS wird in
 P04 geprüft.
+
+## 11.12.2026 – P02c, Registrierung
+
+P02b ist mit Code und lokalem Testnachweis bis 15dcb9a auf GitHub übertragen.
+P02c ergänzt `POST /api/register/`. E-Mail und Passwort werden geprüft.
+PostgreSQL erzwingt eindeutige E-Mail-Adressen. Der neue Account bleibt bis zur
+Aktivierung inaktiv. Queue und 201-Antwort erhalten denselben Token.
+
+Der exakte Origin wird vor der Registrierung geprüft. Wenn Redis nach dem
+Commit ausfällt, meldet der Endpunkt 503 und protokolliert die Konto-ID für den
+erneuten Versand durch den Admin. Die Queue-Prüfung und der Link bis zur
+Aktivierung sind im Testprotokoll belegt. Unter Windows mit Docker Desktop
+bestehen alle 58 Tests in 7,261 Sekunden. Systemcheck, Migrationsprüfung und
+Ruff sind sauber. Der Browserlauf mit dem Kursfrontend steht noch aus.
