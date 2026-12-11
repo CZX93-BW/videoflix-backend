@@ -1,4 +1,4 @@
-"""Public account registration and activation endpoints."""
+"""Public account registration, activation and login endpoints."""
 
 from django.core.exceptions import ValidationError
 from django.utils.decorators import method_decorator
@@ -11,8 +11,9 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from auth_app.api.cookies import set_login_cookies
 from auth_app.api.permissions import TrustedOrigin
-from auth_app.api.serializers import RegistrationSerializer
+from auth_app.api.serializers import LoginSerializer, RegistrationSerializer
 from auth_app.services.activation import activate_account
 from auth_app.services.registration import register_account
 
@@ -61,3 +62,30 @@ class RegistrationView(APIView):
             {"user": {"id": user.pk, "email": user.email}, "token": token},
             status=201,
         )
+
+
+@method_decorator(never_cache, name="dispatch")
+class LoginView(APIView):
+    """Set API cookies after successful email login."""
+
+    authentication_classes = []
+    permission_classes = [TrustedOrigin]
+    parser_classes = [JSONParser]
+    http_method_names = ["post", "options"]
+
+    def post(self, request):
+        """Return the course login response and store both JWTs as cookies."""
+        try:
+            serializer = LoginSerializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+        except (ParseError, SerializerValidationError):
+            return Response({"detail": "Invalid email or password."}, status=401)
+        user = serializer.validated_data["user"]
+        response = Response(
+            {
+                "detail": "Login successful",
+                "user": {"id": user.pk, "username": user.email},
+            }
+        )
+        set_login_cookies(response, user)
+        return response

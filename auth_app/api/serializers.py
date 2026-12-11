@@ -1,17 +1,17 @@
-"""Validate the public registration request."""
+"""Validate registration and login credentials."""
 
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
 from auth_app.models import User
+from auth_app.services.login import authenticate_email
 
 
-class RegistrationSerializer(serializers.Serializer):
-    """Validate email and matching passwords before creating an account."""
+class CredentialsSerializer(serializers.Serializer):
+    """Use the same email and password field rules for public credentials."""
 
     email = serializers.EmailField(max_length=254)
     password = serializers.CharField(write_only=True, trim_whitespace=False)
-    confirmed_password = serializers.CharField(write_only=True, trim_whitespace=False)
 
     def to_internal_value(self, data):
         """Require strings instead of coercing JSON numbers into credentials."""
@@ -21,6 +21,12 @@ class RegistrationSerializer(serializers.Serializer):
                     raise serializers.ValidationError({name: "Expected a string."})
         return super().to_internal_value(data)
 
+
+class RegistrationSerializer(CredentialsSerializer):
+    """Validate matching passwords and Django's registration rules."""
+
+    confirmed_password = serializers.CharField(write_only=True, trim_whitespace=False)
+
     def validate(self, attrs):
         email = User.objects.normalize_email(attrs["email"])
         if attrs["password"] != attrs.pop("confirmed_password"):
@@ -28,3 +34,13 @@ class RegistrationSerializer(serializers.Serializer):
         validate_password(attrs["password"], User(email=email))
         attrs["email"] = email
         return attrs
+
+
+class LoginSerializer(CredentialsSerializer):
+    """Resolve and verify the active account for a login."""
+
+    def validate(self, attrs):
+        user = authenticate_email(attrs["email"], attrs["password"])
+        if user is None:
+            raise serializers.ValidationError("Invalid email or password.")
+        return {"user": user}
