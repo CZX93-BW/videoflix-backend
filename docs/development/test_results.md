@@ -118,3 +118,53 @@ Migrationsprüfung erkennt keine Änderungen. Ruff meldet keine Befunde und
 
 P02a ist lokal geprüft. Registrierung, Mailversand und der Browser-Flow mit dem
 Kursfrontend gehören zu den folgenden Teilpaketen. P02 ist noch nicht abgeschlossen.
+
+## 11.12.2026 · P02b, Aktivierungsmail
+
+Ausgangspunkt ist GitHub-Revision 7e9f573, anhand der Blob-Hashes mit der
+Arbeitskopie abgeglichen. Der Komponentenlauf verwendet Python 3.12.16 auf Alpine,
+Django 5.2.20, PostgreSQL 19.0, Redis 8.12.1 und RQ 3.0.1. Dies ist kein lokaler
+Windows-Docker-Nachweis und kein vollständiger Compose-Test auf Linux/macOS.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| TDD-Rotphase | Die neue Testdatei scheitert zunächst am fehlenden Mailmodul. Die bestehenden 31 Tests bestehen weiterhin. |
+| Django-Tests | 48 Tests in 10,711 Sekunden bestanden; 17 neue Mail-/Queue-Fälle. |
+| Mailinhalt | Empfänger, konfigurierter Absender, Betreff, Text/HTML, maskierte Anrede und eingebettetes PNG geprüft. |
+| Link | Frontend-Pfad, kodierte UID und unveränderter Token in Text und HTML geprüft. |
+| Veraltete Jobs | Kein Versand für gelöschten oder aktiven Account, geänderte E-Mail sowie ungültigen oder abgelaufenen Token. |
+| Commit und Rollback | Job erst nach Commit; Rollback verwirft den Callback. Enqueue-Fehler bleibt sichtbar. |
+| Echter Worker | Forkender RQ-Worker verarbeitet Redis-Job erfolgreich; LocMem meldet eine versendete Nachricht. Bereits aktivierter Account wird übersprungen. |
+| Temporäre Fehler | Simulierter SMTP-450-Fehler endet nach drei Retries im Failed-Status; keine weitere Nachricht in der Queue. |
+| Permanente Fehler | Simulierter SMTP-550-Fehler endet ohne Retry in Failed. Fehlertext enthält weder private SMTP-Antwort noch Token. |
+| Zeilenabdeckung | 257 von 257 Anweisungen ausgeführt, 100 %. |
+| Zweigabdeckung | 25 von 26 Zweigen ausgeführt, 96,2 %. Offen bleibt manage.py, 16->exit. |
+| Kombinierte Coverage | 99,6 %, in der Konsolenausgabe als 99 % dargestellt. |
+| Systemcheck, Migrationen und Staticfiles | Keine Fehler; Migrationen erfolgreich und keine neuen Modelländerungen erkannt. |
+| Ruff und Funktionslänge | Lint und Formatprüfung bestanden; eigene Funktionskörper höchstens 14 Zeilen, Tests und Docstrings ausgenommen. |
+| Kursdateien | Die sieben ursprünglichen Docker-/Nginx-/Template-Dateien bleiben unverändert. |
+| Patch | Auf separaten LF- und CRLF-Arbeitskopien des Ausgangsstands geprüft; anschließender Dateivergleich einschließlich PNG. |
+
+Die SMTP-Grenze wird bei Fehlerprüfungen simuliert. Erfolgsmails bleiben im
+Speicher; es wurde keine echte Mail versendet. Im Worker-Testaufbau wurde zunächst
+ein fehlender Konfigurationseintrag für die isolierte Testqueue korrigiert.
+Die finale Prüfung ist vollständig bestanden.
+
+### Lokaler Nachweis unter Windows
+
+Der Patch wurde unter Windows 10.0.26300.10248 angewendet. Git meldete sechs
+nachgestellte Leerzeichen in der übernommenen Kurslizenz. Die Übernahme war
+erfolgreich. Docker Compose meldete alle vier Dienste als laufend und
+PostgreSQL als healthy.
+
+| Prüfung | Lokales Ergebnis |
+| --- | --- |
+| Django-Systemcheck und Migrationen | Keine Fehler, keine Modelländerungen erkannt. |
+| Django-Tests | 48 Tests in 5,390 Sekunden bestanden, einschließlich der RQ-Worker-Tests. Die PostgreSQL-Testdatenbank wurde angelegt und entfernt. |
+| Zeilenabdeckung | 257 von 257 Anweisungen ausgeführt, 100 %. |
+| Zweigabdeckung | 25 von 26 Zweigen ausgeführt, 96,2 %. Offen bleibt manage.py, 16->exit. |
+| Kombinierte Coverage | 99 % in der Konsolenausgabe. |
+| Ruff | Lint bestanden, 51 Dateien bereits korrekt formatiert. |
+
+Der echte IONOS-Versand, die Darstellung im Mailclient und der vollständige
+Registrierungsablauf im Browser stehen noch aus.

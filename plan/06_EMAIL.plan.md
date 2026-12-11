@@ -45,3 +45,19 @@ Bei Aktivierung muss der per API zurückgegebene Token mit dem verschickten Toke
 - [IONOS Serverdaten](https://www.ionos.de/hilfe/e-mail/allgemeine-themen/serverinformationen-fuer-imap-pop3-und-smtp/): SMTP-Zugang beim Einrichten überprüfen.
 
 Test: Empfänger, Betreff, HTML/Text, Link, Gültigkeit, allgemeine Antworten, fehlender Account ohne Mail, Versandfehler. Reale Testmail an eigenes Testpostfach, Darstellung am Desktop und bei schmaler Ansicht sowie kompletter Link-Flow. Lernnotizen in [documentation_study.md](../docs/development/documentation_study.md) ergänzen.
+
+## Umsetzung in P02b
+
+Aktivierungsdesign visuell geprüft. Die Mail enthält HTML, Plain Text und das
+Kurslogo als eingebettetes PNG mit Content-ID. Quelle, Konvertierung und Lizenz
+sind unter auth_app/assets/README.md dokumentiert. Ohne Vornamen lautet die
+Anrede „Dear Videoflix user“. SMTP-Verbindungen haben 20 Sekunden Timeout.
+
+Der Job erhält Account-ID und den ursprünglichen Token. Fehlende, aktive oder
+inzwischen geänderte Accounts sowie ungültige oder abgelaufene Tokens führen
+zu keinem Versand. Der generische Jobtitel enthält keine Adresse oder Tokens.
+SMTP 4xx und Verbindungsfehler werden unmittelbar bis zu dreimal wiederholt;
+permanente SMTP-Fehler werden ohne vertrauliche Serverantwort weitergegeben.
+SMTP kann bei einer unterbrochenen Bestätigung doppelt zustellen; genau-einmaliger
+Versand wird nicht zugesichert. Reale Mailclient-Darstellung und IONOS-Test bleiben
+offen. Die Registrierung wird erst in P02c angebunden.

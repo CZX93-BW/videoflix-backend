@@ -70,3 +70,19 @@ bestanden. P02a wurde anschließend lokal übernommen. Im Windows-Docker-Setup
 bestehen alle 31 Tests in 2,424 Sekunden. Die Zeilenabdeckung bleibt bei 100 %,
 die Zweigabdeckung bei 92,9 %. Systemcheck, Migrationsprüfung und Ruff sind
 ebenfalls sauber. Mailversand und Registrierung folgen in den nächsten Teilpaketen.
+
+## 11.12.2026 – P02b, Aktivierungsmail
+
+Ausgangspunkt ist GitHub-Revision 7e9f573 mit abgeschlossener Kontoaktivierung.
+Die Mailtests wurden vor dem Versandcode angelegt; der erste Lauf scheitert am
+fehlenden Mailmodul. Danach wurden HTML/Text-Templates, das eingebettete Kurslogo,
+Frontend-Link und RQ-Job ergänzt. Die Kurslizenz liegt mit Quellenhinweis bei.
+
+Der Job prüft den Account und den ursprünglichen Token unmittelbar vor Versand.
+Temporäre SMTP-Fehler werden höchstens dreimal wiederholt, permanente Fehler
+beenden den Job. Enqueue läuft über den bestehenden Commit-Modus. Die Tests
+umfassen außerdem echte Redis-Jobs und forkende RQ-Worker. Ergebnisse stehen im
+Testprotokoll. Die lokale Prüfung unter Windows mit Docker Desktop bestätigt
+48 bestandene Tests in 5,390 Sekunden. Systemcheck, Migrationsprüfung und Ruff
+sind sauber. Die Registrierung folgt in P02c. Der Versand über IONOS wird in
+P04 geprüft.

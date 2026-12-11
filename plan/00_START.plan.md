@@ -1,6 +1,6 @@
 # Videoflix – Planungsübersicht
 
-Stand 10.12.2026 · P01 abgeschlossen, P02a lokal geprüft
+Stand 11.12.2026 · P02a abgeschlossen, P02b lokal geprüft
 
 Das Backend entsteht im Rahmen des letzten Backend-Projekts der Developer Akademie. Das Frontend wird separat betrieben und bleibt unverändert. Die Abgabe erfolgt als GitHub-Link zum Backend, nicht als öffentliches Deployment.
 
@@ -35,4 +35,4 @@ Das Backend entsteht im Rahmen des letzten Backend-Projekts der Developer Akadem
 - [Frontend](https://github.com/Developer-Akademie-Backendkurs/project.Videoflix/tree/eec23e014aabefacb22c02dbf1532aa3857ddd75): statische Analyse.
 - [Docker-Material](https://github.com/Developer-Akademie-Backendkurs/material.videoflix-docker-files): statische Analyse der README, Compose-Datei, Dockerfile, Entrypoint, Nginx- und Umgebungsdateien.
 
-Die Interviewentscheidungen sind eingearbeitet. P01 ist lokal geprüft und auf GitHub übertragen. P02a ergänzt die Kontoaktivierung und ist lokal im Windows-Docker-Setup geprüft. Die weitere Aufteilung steht im [Paketplan](11_ARBEITSPAKETE.plan.md). Ergänzungen zu nicht dokumentierten API-Fehlern und technischen Detailfragen sind als Vorschläge bzw. Prüfpunkte kenntlich gemacht. Bisherige Prüfungen und die 31 Tests aus P02a stehen im [Testprotokoll](../docs/development/test_results.md). Die Überprüfung der E-Mail-Designbilder folgt vor P02b. Die [Entscheidungen](../docs/development/decisions.md) und [offenen Befunde](../docs/development/issues.md) werden mit der Umsetzung fortgeführt.
+Die Interviewentscheidungen sind eingearbeitet. P01 ist lokal geprüft und auf GitHub übertragen. P02a ergänzt die Kontoaktivierung und ist lokal im Windows-Docker-Setup geprüft. Die weitere Aufteilung steht im [Paketplan](11_ARBEITSPAKETE.plan.md). Ergänzungen zu nicht dokumentierten API-Fehlern und technischen Detailfragen sind als Vorschläge bzw. Prüfpunkte kenntlich gemacht. Die Prüfungen einschließlich der 48 lokalen Tests aus P02b stehen im [Testprotokoll](../docs/development/test_results.md). Das Aktivierungsdesign wurde vor P02b visuell geprüft. P02b ergänzt HTML/Text-Mail und RQ-Versand und ist lokal im Windows-Docker-Setup geprüft. Registrierung und echter SMTP-Versand sind noch offen. Die [Entscheidungen](../docs/development/decisions.md) und [offenen Befunde](../docs/development/issues.md) werden mit der Umsetzung fortgeführt.

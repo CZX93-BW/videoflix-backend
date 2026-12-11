@@ -47,7 +47,7 @@ den Versand. Die Registrierung führt beide Teile zusammen. Die Origin-Prüfung
 beginnt mit dem öffentlichen POST in P02c und wird in P03 für die weiteren
 Authentifizierungsendpunkte verwendet.
 
-## Stand am 10.12.2026
+## Stand am 11.12.2026
 
 P01a und P01b wurden lokal übernommen, versioniert und auf GitHub übertragen.
 P01c wurde lokal übernommen und unter Windows mit Docker Desktop geprüft.
@@ -57,7 +57,10 @@ und Ruff sind bestanden. P01 ist damit umgesetzt und lokal geprüft.
 P01c ist in drei Commits bis einschließlich 515d8ac auf GitHub übertragen.
 P02a wurde lokal übernommen. Alle 31 Tests gegen PostgreSQL sind im
 Windows-Docker-Setup bestanden. Systemcheck, Migrationsprüfung und Ruff sind
-sauber. P02b und P02c folgen anschließend.
+sauber. P02a ist bis 7e9f573 auf GitHub übertragen. P02b wurde lokal übernommen
+und unter Windows mit Docker Desktop geprüft. Alle 48 Tests, der Systemcheck,
+die Migrationsprüfung und Ruff sind bestanden. Als Nächstes folgt P02c mit
+Registrierung.
 
 ## Startreihenfolge
 

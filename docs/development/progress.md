@@ -10,7 +10,8 @@
 | 07.12.2026 | P01b | Django-Grundgerüst, Benutzermodell, Admin und Initialmigration lokal übernommen, versioniert und auf GitHub übertragen. 19 Komponententests bestanden. |
 | 08.12.2026 | P01c | Lokal übernommen. Docker-Build, Start, Admin-Login und Neuerstellen der Container unter Windows erfolgreich. Admin-Account bleibt erhalten. 19 Tests, Systemcheck, Migrationsprüfung und Ruff bestanden. |
 | 10.12.2026 | P02a | Aktivierungstoken und Aktivierungsendpunkt lokal übernommen. 31 Tests im Windows-Docker-Setup bestanden, davon zwölf Aktivierungstests. Systemcheck, Migrationsprüfung und Ruff sauber. |
+| 11.12.2026 | P02b | HTML/Text-Aktivierungsmail, eingebettetes Kurslogo und Versand über RQ umgesetzt. 48 Tests im Windows-Docker-Setup bestanden. Systemcheck, Migrationsprüfung und Ruff sauber. |
 
-P01 ist abgeschlossen und auf GitHub übertragen. P02a ist lokal geprüft.
-Danach folgen P02b mit Aktivierungsmail und P02c mit Registrierung.
+P01 und P02a sind lokal geprüft und bis 7e9f573 auf GitHub übertragen.
+P02b ist lokal geprüft. Als Nächstes folgt P02c mit Registrierung.
 Die Ergebnisse stehen im [Testprotokoll](test_results.md).

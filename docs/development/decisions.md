@@ -47,3 +47,17 @@ Prüfung und Aktivierung erfolgen in einer Transaktion mit select_for_update.
 Damit kann auch bei parallelen Requests nur ein Aufruf erfolgreich aktivieren.
 GET folgt dem API-Vertrag. HEAD und POST aktivieren keinen Account; OPTIONS bleibt
 für Preflights verfügbar. Antworten werden nicht gecacht und setzen keine Cookies.
+
+## Umsetzung in P02b
+
+Die Mail wird aus zwei Django-Templates gebaut. Das Kurslogo ist als PNG per
+Content-ID eingebettet. Dadurch sind weder externe Bildabrufe noch neue
+Laufzeitabhängigkeiten notwendig. Anrede ohne Vornamen: „Videoflix user“.
+
+RQ bekommt Account-ID und den bereits erzeugten Aktivierungstoken; der Versand
+prüft beide erneut. Der bestehende Commit-Modus verhindert Jobs vor erfolgreichem
+Commit. Temporäre SMTP-Fehler verwenden den Retry-Rückgabewert von RQ 3.0.1
+(maximal drei unmittelbare Wiederholungen), permanente Fehler einen allgemeinen
+Fehler ohne SMTP-Details. Ein gescheitertes Enqueue bleibt für den Aufrufer sichtbar.
+P02c definiert dazu die API-Antwort und Wiederherstellung. Es gibt keine Outbox
+und keinen zusätzlichen Queue-Dienst.

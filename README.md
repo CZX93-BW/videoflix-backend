@@ -3,6 +3,7 @@
 
 Videoflix is a backend project from the Developer Akademie course. The course
 frontend runs separately and connects to the backend through its API.
+Developed as part of the Developer Akademie GmbH advanced training program.
 
 ## Table of contents
 
@@ -13,6 +14,7 @@ frontend runs separately and connects to the backend through its API.
 - [Start](#start)
 - [Frontend and demo](#frontend-and-demo)
 - [API endpoints](#api-endpoints)
+- [Activation email delivery](#activation-email-delivery)
 - [Development approach](#development-approach)
 - [Quality assurance](#quality-assurance)
 - [Project documentation](#project-documentation)
@@ -28,6 +30,9 @@ internal username for login.
 
 Account activation accepts signed links for inactive accounts. Links expire after
 24 hours and cannot be reused after activation, including concurrent requests.
+Activation messages contain plain text, HTML and an embedded logo. RQ delivers
+them after database commit and skips obsolete links. Registration is not wired
+to this delivery service yet; that integration belongs to P02c.
 
 The course Docker setup runs PostgreSQL, Redis, a Python 3.12 Alpine backend and
 Nginx. Gunicorn and the RQ worker share the backend container. FFmpeg and FFprobe
@@ -112,8 +117,25 @@ Django Admin is available at `/admin/`.
 | --- | --- | --- |
 | GET | `/api/activate/<uidb64>/<token>/` | Activates the account once; returns 200 or a generic 400 for an invalid link. |
 
-Activation sets no login cookies. Registration and activation email delivery are
-the next parts of P02. The full contract is in the [API plan](plan/04_API_VERTRAG.plan.md).
+Activation sets no login cookies. Registration is the next part of P02. The full contract is in the [API plan](plan/04_API_VERTRAG.plan.md).
+
+## Activation email delivery
+
+The default queue receives the account ID and the original activation token after
+commit. A rollback discards the job. The worker checks that the account is still
+inactive and the token still matches before rendering the message. Links use
+`FRONTEND_BASE_URL/pages/auth/activate.html?uid=...&token=...`.
+
+SMTP 4xx responses and connection failures request up to three immediate retries,
+without a scheduler. Permanent SMTP failures and exhausted retries leave a failed
+job. SMTP connections have a 20-second timeout. Enqueue errors propagate to the
+caller; the registration response and recovery path will be implemented in P02c.
+An SMTP retry can duplicate a message if the server accepted it before the
+connection failed; delivery is not guaranteed to happen exactly once.
+
+The local default is the console backend, which writes mail contents to the
+backend logs. Keep those logs private. Automated tests use the in-memory backend
+and do not send external emails. Real IONOS delivery is still pending.
 
 ## Development approach
 
@@ -136,7 +158,9 @@ docker compose exec backend python -m ruff format --check .
 
 Django creates a separate PostgreSQL test database. Tests use Redis DB 3 for the
 cache, DB 2 for the queue and Django's in-memory email backend. The test results
-record line coverage, branch coverage and the verified environments.
+record line coverage, branch coverage and the verified environments. Mail worker
+tests use isolated queue names in DB 2 and real forked RQ workers inside the Linux
+backend container. No separate test worker needs to be started.
 
 ## Project documentation
 
@@ -149,6 +173,12 @@ record line coverage, branch coverage and the verified environments.
 The seven Docker, Nginx and template files including `.gitattributes` come from
 the Developer Akademie course. The imported revision is `d7d4850`.
 [Course source](https://github.com/Developer-Akademie-Backendkurs/material.videoflix-docker-files/tree/d7d4850fad03c9ad09eacb845f4dd2e4acacc9fa).
+
+The activation email design and logo come from the course frontend at revision
+`eec23e0`; [asset details](auth_app/assets/README.md) identify their source.
+The [Developer Akademie Learning License](licenses/Developer-Akademie.md) applies
+to the supplied email assets and derived email design, not as a blanket license
+for independently written backend code.
 
 ## Troubleshooting
 
@@ -163,6 +193,6 @@ the Developer Akademie course. The imported revision is `d7d4850`.
 
 ## Scope
 
-Videoflix is a local backend submission for the course. Registration, activation
-email delivery, cookie-based JWT authentication and HLS playback follow in the
+Videoflix is a local backend submission for the course. Registration, real SMTP
+verification, cookie-based JWT authentication and HLS playback follow in the
 remaining work packages.

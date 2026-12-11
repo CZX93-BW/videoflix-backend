@@ -2,7 +2,7 @@
 
 [Authentifizierungsplan](../../plan/05_AUTHENTIFIZIERUNG.plan.md)
 
-Stand P02a. E-Mail-Eindeutigkeit, Djangos Passwort-Hashing und die Trennung des privaten Dateispeichers sind im Grundgerüst umgesetzt und getestet. Die Aktivierung prüft Signatur, Zweck, Alter, Account und E-Mail-Adresse. Eine Transaktion mit Zeilensperre schützt die einmalige Verwendung bei parallelen Requests. Die folgende Übersicht beschreibt die Maßnahmen für den gesamten Projektumfang. Die weiteren Maßnahmen werden in den jeweiligen Arbeitspaketen geprüft.
+Stand P02b. E-Mail-Eindeutigkeit, Djangos Passwort-Hashing und die Trennung des privaten Dateispeichers sind im Grundgerüst umgesetzt und getestet. Die Aktivierung prüft Signatur, Zweck, Alter, Account und E-Mail-Adresse. Eine Transaktion mit Zeilensperre schützt die einmalige Verwendung bei parallelen Requests. Die folgende Übersicht beschreibt die Maßnahmen für den gesamten Projektumfang. Die weiteren Maßnahmen werden in den jeweiligen Arbeitspaketen geprüft.
 
 | Bereich | Geplante Maßnahme | Bekannte Grenze |
 | --- | --- | --- |
@@ -16,3 +16,14 @@ Stand P02a. E-Mail-Eindeutigkeit, Djangos Passwort-Hashing und die Trennung des 
 | Missbrauch | Eingabevalidierung, begrenzte Jobs, Logging | Keine Rate Limits laut API-Vertrag; kein Produktionsbetrieb |
 
 Nachweis jeweils über Tests und Browser-/Docker-Prüfung ergänzen. Kein öffentliches Hosting vorgesehen.
+
+## P02b – Versand
+
+Vor dem Versand werden Accountstatus, E-Mail-Bindung und Tokenalter erneut geprüft.
+Templates maskieren die HTML-Anrede. RQ zeigt einen generischen Jobtitel, und
+permanente SMTP-Fehler enthalten keine Antwort des Mailservers. Account-ID und
+Token bleiben trotzdem intern in Redis vorhanden; RQ-Admin und Redis sind keine
+öffentlichen Schnittstellen. Console-Mail enthält bewusst den vollständigen Link
+und darf nur lokal eingesetzt werden. Die Prüfung vor dem Versand verhindert
+keine Zustandsänderung während des anschließenden SMTP-Aufrufs; ein inzwischen
+ungültiger Link wird weiterhin vom Aktivierungsendpunkt abgelehnt.

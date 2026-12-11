@@ -26,3 +26,13 @@ Bis zu drei Wiederholungsversuche nach dem ersten Versuch bei temporären Fehler
 Der 900-Sekunden-Timeout gilt pro Job. Ob drei Konvertierungen in einem Job zuverlässig möglich sind, wird mit echter FFmpeg-Laufzeit getestet. Bei Bedarf Auflösungen in kleinere Jobs aufteilen; das ist noch keine beschlossene Änderung der Architektur. Große Uploads, Queue-Wartezeit für E-Mails und fehlende separate Worker-Supervision sind Grenzen des Kurs-Setups.
 
 Referenzen: [Django RQ](https://github.com/rq/django-rq), [RQ Retries](https://python-rq.org/docs/exceptions/), [django-redis](https://github.com/jazzband/django-redis).
+
+## Nachweis in P02b
+
+Der vorhandene django-rq-Modus on_db_commit verschiebt das Enqueue bis zum Commit.
+Rollback und sichtbare Redis-Fehler sind getestet. Temporäre SMTP-Fehler liefern
+RQ 3.0.1 ein Retry(max=3) zurück; das nutzt dessen begrenzte unmittelbare
+Wiederholung. Ein permanenter Versandfehler wird als allgemeiner RuntimeError
+ausgelöst und nicht wiederholt. Tests mit Redis und forkenden RQ-Workern prüfen
+den abschließenden Failed-Status und maximal drei Retries. Die separate
+Registrierungs-Recovery sowie Videojobs und deren Abbruchverhalten folgen später.

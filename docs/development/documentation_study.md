@@ -29,3 +29,21 @@ sind gegen Änderungen geschützt, aber nicht verschlüsselt.
 hält die Accountzeile bis zum Transaktionsende gesperrt. Der Paralleltest verwendet
 TransactionTestCase und zwei unabhängige PostgreSQL-Verbindungen. Die beiden
 gleichzeitig gestarteten Requests liefern einmal 200 und einmal 400.
+
+## 11.12.2026 – Aktivierungsmail und Worker
+
+[Django Sending Email](https://docs.djangoproject.com/en/5.2/topics/email/):
+EmailMultiAlternatives verbindet einen Textkörper mit einer HTML-Alternative.
+Django-Templates maskieren variable HTML-Inhalte. Das Logo ist ein MIMEImage
+mit Content-ID; der äußere MIME-Typ ist multipart/related.
+
+[RQ Retries](https://python-rq.org/docs/exceptions/) und der installierte
+RQ-3.0.1-Code: Ein zurückgegebener Retry(max=3) wird durch den Worker unmittelbar
+wiederholt und endet nach Ausschöpfung in Failed. Deshalb wird Retry nur für
+vorübergehende SMTP-Fehler zurückgegeben. Dauerhafte Fehler werden ausgelöst.
+Die Worker-Tests verwenden echte Prozesse und Redis; SMTP-Fehler werden gezielt
+an der Versandgrenze simuliert, die Erfolgsmail geht an LocMem.
+
+Der installierte django-rq-4.2.0-Code bestätigt: Bei COMMIT_MODE=on_db_commit
+registriert enqueue_call einen Django-on_commit-Callback. Dieser wird bei
+Rollback verworfen. Die Tests prüfen dieses Verhalten mit PostgreSQL.

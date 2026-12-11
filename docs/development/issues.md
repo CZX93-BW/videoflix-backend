@@ -15,14 +15,14 @@ Die folgenden Punkte stammen aus der statischen Analyse vom 07.12.2026 und den a
 | I-07 | Nginx `/media/` öffentlich | Private Dateien auf Bind-Mount außerhalb MEDIA_ROOT | Offen |
 | I-08 | HLS-URI mit Segment-Slash, DA nennt Media-Playlist Master | Manifest und Routen kompatibel machen | Offen |
 | I-09 | Beispiel-Sortierung widerspricht Checkliste | DESC gemäß Checkliste | Geplant |
-| I-10 | RQ-Worker ohne Scheduler | Unmittelbare Retries und echte Fehler-/Timeout-Tests | Offen |
+| I-10 | RQ-Worker ohne Scheduler | Unmittelbare Mail-Retries mit echtem Worker geprüft; Video-Timeouts folgen | Für Mail geprüft |
 | I-11 | 900 s Timeout und einzelne Queue | Kurze Testdateien, Laufzeit messen, bei Bedarf Job-Zuschnitt klären | Offen |
 | I-12 | Entrypoint setzt username voraus | Manager unterstützt die Vorlage. Ersterstellung, Erkennung des bestehenden Accounts und Admin-Login lokal bestätigt | Gelöst und geprüft |
 | I-13 | DA-README nutzt ältere Staticfiles-Einstellung | STORAGES mit WhiteNoise konfiguriert. collectstatic beim ersten Start und nach Neuerstellen der Container erfolgreich | Gelöst und geprüft |
 | I-14 | Floating Image-Tags und Alpine | Paketinstallation und lokaler Build bestanden. Genaue lokale Image-Versionen zur Abnahme erfassen | Teilweise geprüft |
 | I-15 | .dockerignore berücksichtigt .venv/private Daten nicht explizit | Build-Kontext sauber halten; Persistenz/Rebuild prüfen | Offen |
 | I-16 | Definition Mindestauflösung, Uploadgröße und Dauer noch nicht vollständig | Validierungsgrenzen vor P05 konkretisieren | Offen |
-| I-17 | E-Mail-Designbilder noch nicht visuell geprüft; SMTP-Postfach nicht verifiziert | Vor P04 Bilder ansehen und IONOS einrichten | Offen |
+| I-17 | E-Mail-Design und SMTP | Aktivierungsdesign in P02b geprüft und umgesetzt; Reset-Design, Mailclient-Darstellung und IONOS folgen | Teilweise geprüft |
 | I-18 | Enqueue-Fehler, Cache-Race und Worker-Abbruch | Recovery und sichere Invalidierung in Pakettests nachweisen | Offen |
 | I-19 | Lizenz enthält Bedingungen und Laufzeitklausel | Attribution und Lizenzumfang für Abgabe/Weiterverwendung prüfen | Offen |
 | I-20 | P01-Dockerstart vor Custom User Model hätte Standard-User migriert | AUTH_USER_MODEL und Initialmigration vor dem ersten Start eingebunden. Lokale Migrationen und Admin-Login erfolgreich | Gelöst und geprüft |
