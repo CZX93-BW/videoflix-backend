@@ -1,13 +1,20 @@
-"""Public account activation endpoint."""
+"""Public account registration and activation endpoints."""
 
 from django.core.exceptions import ValidationError
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
+from redis.exceptions import RedisError
+from rest_framework.exceptions import ParseError
+from rest_framework.exceptions import ValidationError as SerializerValidationError
+from rest_framework.parsers import JSONParser
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from auth_app.api.permissions import TrustedOrigin
+from auth_app.api.serializers import RegistrationSerializer
 from auth_app.services.activation import activate_account
+from auth_app.services.registration import register_account
 
 
 @method_decorator(never_cache, name="dispatch")
@@ -27,3 +34,30 @@ class ActivationView(APIView):
                 {"detail": "Invalid or expired activation link."}, status=400
             )
         return Response({"message": "Account successfully activated."})
+
+
+@method_decorator(never_cache, name="dispatch")
+class RegistrationView(APIView):
+    """Accept registrations from the configured frontend."""
+
+    authentication_classes = []
+    permission_classes = [TrustedOrigin]
+    parser_classes = [JSONParser]
+    http_method_names = ["post", "options"]
+
+    def post(self, request):
+        """Return the public account data and its activation token."""
+        try:
+            serializer = RegistrationSerializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            user, token = register_account(**serializer.validated_data)
+        except (ParseError, SerializerValidationError, ValidationError):
+            return Response({"detail": "Invalid registration data."}, status=400)
+        except RedisError:
+            return Response(
+                {"detail": "Activation email could not be queued."}, status=503
+            )
+        return Response(
+            {"user": {"id": user.pk, "email": user.email}, "token": token},
+            status=201,
+        )
