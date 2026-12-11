@@ -47,6 +47,14 @@ den Versand. Die Registrierung führt beide Teile zusammen. Die Origin-Prüfung
 beginnt mit dem öffentlichen POST in P02c und wird in P03 für die weiteren
 Authentifizierungsendpunkte verwendet.
 
+## Teilpakete für P03
+
+| Paket | Inhalt | Abhängigkeit |
+| --- | --- | --- |
+| P03a | E-Mail-Login, Tokenpaar als HttpOnly-Cookies und Origin-Schutz | P02 |
+| P03b | Refresh aus dem Cookie und Prüfung von Access-Cookies für geschützte API-Endpunkte | P03a |
+| P03c | Logout, Refresh-Blacklist und Löschen der Cookies | P03b |
+
 ## Stand am 11.12.2026
 
 P01a und P01b wurden lokal übernommen, versioniert und auf GitHub übertragen.
@@ -62,7 +70,9 @@ und unter Windows mit Docker Desktop geprüft. Alle 48 Tests, der Systemcheck,
 die Migrationsprüfung und Ruff sind bestanden. P02b ist bis 15dcb9a auf GitHub.
 P02c verbindet Registrierung und Aktivierungsmail. Alle 58 Tests sowie
 Systemcheck, Migrationsprüfung und Ruff sind im Windows-Docker-Setup bestanden.
-Als Nächstes folgt P03.
+P02c ist bis bb4cc14 auf GitHub. P03a ergänzt den Login. Alle 65 Tests sowie
+Systemcheck, Migrationsprüfung und Ruff sind im Windows-Docker-Setup bestanden.
+Als Nächstes folgt P03b.
 
 ## Startreihenfolge
 

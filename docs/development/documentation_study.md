@@ -47,3 +47,17 @@ an der Versandgrenze simuliert, die Erfolgsmail geht an LocMem.
 Der installierte django-rq-4.2.0-Code bestätigt: Bei COMMIT_MODE=on_db_commit
 registriert enqueue_call einen Django-on_commit-Callback. Dieser wird bei
 Rollback verworfen. Die Tests prüfen dieses Verhalten mit PostgreSQL.
+
+## 11.12.2026 – JWT-Cookies beim Login
+
+[SimpleJWT: Creating tokens manually](https://django-rest-framework-simplejwt.readthedocs.io/en/stable/creating_tokens_manually.html)
+beschreibt die manuelle Ausstellung über `RefreshToken.for_user`. Weil der Aufruf
+das Konto nicht selbst auf Aktivität prüft, erfolgt diese Prüfung bereits beim
+E-Mail-Login. Der Refresh wird durch die vorhandene Blacklist-App als
+`OutstandingToken` erfasst. [Django: Request and response objects](https://docs.djangoproject.com/en/5.2/ref/request-response/#django.http.HttpResponse.set_cookie)
+dokumentiert die Attribute für Pfad, Laufzeit, HttpOnly, SameSite und Secure.
+
+Das Kursfrontend sendet E-Mail und Passwort als JSON mit `credentials: include`
+und entscheidet anhand des HTTP-Status über die Weiterleitung. Der Test prüft
+Response und Cookies direkt. Die Weiterleitung im Browser wird geprüft, sobald
+die dazugehörigen APIs verfügbar sind.

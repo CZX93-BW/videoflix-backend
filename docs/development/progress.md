@@ -12,7 +12,8 @@
 | 10.12.2026 | P02a | Aktivierungstoken und Aktivierungsendpunkt lokal übernommen. 31 Tests im Windows-Docker-Setup bestanden, davon zwölf Aktivierungstests. Systemcheck, Migrationsprüfung und Ruff sauber. |
 | 11.12.2026 | P02b | HTML/Text-Aktivierungsmail, eingebettetes Kurslogo und Versand über RQ umgesetzt. 48 Tests im Windows-Docker-Setup bestanden. Systemcheck, Migrationsprüfung und Ruff sauber. |
 | 11.12.2026 | P02c | Registrierung, Origin-Prüfung und Aktivierungsjob verbunden. 58 Tests im Windows-Docker-Setup bestanden. Systemcheck, Migrationsprüfung und Ruff sauber. |
+| 11.12.2026 | P03a | E-Mail-Login mit HttpOnly-Cookies umgesetzt und lokal im Windows-Docker-Setup geprüft. Alle 65 Tests, Systemcheck, Migrationsprüfung und Ruff bestanden. |
 
-P01 bis P02b sind lokal geprüft und bis 15dcb9a auf GitHub übertragen.
-P02 ist umgesetzt und lokal geprüft. Als Nächstes folgt P03 mit Login, Token-Refresh und Logout.
+P01 und P02 sind lokal geprüft und bis bb4cc14 auf GitHub übertragen.
+P03a ist lokal geprüft. Als Nächstes folgt P03b mit Token-Refresh und Prüfung der Access-Cookies.
 Die Ergebnisse stehen im [Testprotokoll](test_results.md).

@@ -202,3 +202,36 @@ alle vier Dienste als laufend und PostgreSQL als healthy.
 | Ruff | Lint bestanden, 55 Dateien bereits korrekt formatiert. |
 
 Der Browserlauf mit dem Kursfrontend und der Versand über IONOS stehen noch aus.
+
+## 11.12.2026 · P03a, E-Mail-Login
+
+Der Komponentenlauf setzt auf GitHub-Revision bb4cc14 auf und verwendet
+Python 3.12.16 auf Alpine, Django 5.2.20, PostgreSQL 19.0 und Redis 8.12.1.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| TDD-Rotphase | Die sieben neuen Login-Tests scheitern zunächst an der fehlenden Route. Die 58 vorhandenen Tests bestehen. |
+| Django-Tests | 65 Tests in 14,086 Sekunden bestanden. |
+| Loginvertrag | Aktiver Account mit richtigen Zugangsdaten erhält 200, E-Mail in user.username und zwei gültige JWT-Cookies. Groß-/Kleinschreibung der E-Mail und Leerzeichen im Passwort geprüft. |
+| Cookie-Attribute | Host-only, HttpOnly, SameSite=Lax und Path=/api/ geprüft. Access 30 Minuten, Refresh sieben Tage. Secure wird bei aktivierter Einstellung gesetzt. Der Refresh ist als OutstandingToken erfasst. |
+| Fehler und Origin | Falsche oder ungültige Daten und inaktive Konten liefern 401 ohne JWTs. Fehlender, abweichender und null-Origin liefern 403. CORS-Preflight und Origin-Header am Erfolg geprüft. |
+| Coverage | 384 von 384 Anweisungen ausgeführt, 100 % Zeilenabdeckung. 41 von 42 Zweigen ausgeführt, 97,6 %. Kombiniert zeigt die Konsole 99 %. |
+| Checks | Systemcheck, Migrationsprüfung, Ruff und Grenze von 14 Zeilen pro Funktionskörper bestanden. |
+| Patch | Auf LF- und CRLF-Arbeitskopien von bb4cc14 geprüft. |
+
+### Lokaler Nachweis unter Windows
+
+Der Patch wurde unter Windows 10.0.26300.10248 angewendet. Docker Compose meldete
+alle vier Dienste als laufend und PostgreSQL als healthy.
+
+| Prüfung | Lokales Ergebnis |
+| --- | --- |
+| Django-Systemcheck und Migrationen | Keine Fehler, keine Modelländerungen erkannt. |
+| Django-Tests | 65 Tests in 8,798 Sekunden bestanden. Die PostgreSQL-Testdatenbank wurde angelegt und entfernt. |
+| Zeilenabdeckung | 384 von 384 Anweisungen ausgeführt, 100 %. |
+| Zweigabdeckung | 41 von 42 Zweigen ausgeführt, 97,6 %. Offen bleibt manage.py, 16->exit. |
+| Kombinierte Coverage | 99 % in der Konsolenausgabe. |
+| Ruff | Lint bestanden, 58 Dateien bereits korrekt formatiert. |
+
+Der Browsertest mit dem Kursfrontend steht noch aus. Refresh, Logout und
+geschützte Folgeanfragen werden in P03b und P03c geprüft.

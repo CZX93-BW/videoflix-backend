@@ -100,3 +100,16 @@ erneuten Versand durch den Admin. Die Queue-Prüfung und der Link bis zur
 Aktivierung sind im Testprotokoll belegt. Unter Windows mit Docker Desktop
 bestehen alle 58 Tests in 7,261 Sekunden. Systemcheck, Migrationsprüfung und
 Ruff sind sauber. Der Browserlauf mit dem Kursfrontend steht noch aus.
+
+## 11.12.2026 – P03a, Login
+
+P02c ist mit lokalem Testnachweis bis bb4cc14 auf GitHub. P03a ergänzt
+`POST /api/login/`. E-Mail und Passwort werden geprüft, danach erhält ein aktives
+Konto das Tokenpaar als HttpOnly-Cookies. Der JSON-Response enthält die
+dokumentierten Kontodaten. Der Origin-Schutz wird aus der Registrierung übernommen.
+
+Die automatisierten Tests prüfen den Login, beide Cookie-Laufzeiten und die
+einheitlichen Fehlerantworten. Unter Windows mit Docker Desktop bestehen
+alle 65 Tests in 8,798 Sekunden. Systemcheck, Migrationsprüfung und Ruff sind
+sauber. Refresh,
+Access-Cookie-Prüfung und Logout werden in eigenen Teilpaketen umgesetzt.

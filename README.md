@@ -76,6 +76,8 @@ writes to the console during local development.
 
 The supplied `.env.template` is retained with the course files. `.env.example`
 contains the settings for this project and is the starting point for local setup.
+`AUTH_COOKIE_SECURE` defaults to `False` for local HTTP. Set it to `True` when the
+backend is served over HTTPS.
 
 ## Start
 
@@ -116,11 +118,18 @@ Django Admin is available at `/admin/`.
 | --- | --- | --- |
 | POST | `/api/register/` | Creates an inactive account and queues an activation email. Returns 201 with the account ID, email and activation token. |
 | GET | `/api/activate/<uidb64>/<token>/` | Activates the account once; returns 200 or a generic 400 for an invalid link. |
+| POST | `/api/login/` | Signs in an active account by email and password. Returns 200 and two HttpOnly cookies. |
 
 Send `email`, `password` and `confirmed_password` as JSON when registering.
 The browser's Origin must match an entry in `CORS_ALLOWED_ORIGINS` exactly.
 Set the same Origin header in Postman, for example `http://127.0.0.1:5500` for
 the default setup. Registration and activation set no login cookies.
+Login accepts `email` and `password` as JSON with the same Origin requirement.
+It returns the account ID and email in `user.username`. The two host-only cookies
+use `Path=/api/` and `SameSite=Lax`. Access expires after 30 minutes and refresh
+after seven days. The browser sends the cookies to the API. Keep the frontend
+and backend on the same host name locally, such as `127.0.0.1`.
+
 See the [API plan](plan/04_API_VERTRAG.plan.md) for request and response examples.
 
 ## Activation email delivery
@@ -212,4 +221,4 @@ for independently written backend code.
 ## Scope
 
 Videoflix is a local backend submission for the course. Real SMTP verification,
-cookie-based JWT authentication and HLS playback follow in the remaining work packages.
+token refresh, logout and HLS playback follow in the remaining work packages.

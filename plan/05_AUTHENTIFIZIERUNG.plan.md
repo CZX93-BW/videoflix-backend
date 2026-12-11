@@ -37,3 +37,17 @@ Die DRF-Berechtigung `TrustedOrigin` nutzt `CORS_ALLOWED_ORIGINS` als Liste
 exakt erlaubter Origins. Fehlende und `null`-Origins werden abgelehnt. Auf einen
 Referer-Fallback wird verzichtet. Der Schutz greift zunächst beim
 Registrierungs-POST und wird in P03 und P04 wiederverwendet.
+
+## Login in P03a
+
+Eine Suche über `Lower(email)` entspricht der vorhandenen Eindeutigkeitsregel.
+Der Login akzeptiert nur aktive Konten mit gültigem Passwort. Die
+Passwortprüfung verwendet Djangos Hashing. Für unbekannte Adressen wird ebenfalls
+ein Passwort-Hash berechnet. Der Django-Admin verwendet weiterhin den internen
+Benutzernamen.
+
+Nach der Passwortprüfung stellt SimpleJWT das Tokenpaar aus. Beide Cookies sind
+host-only, HttpOnly und SameSite=Lax mit Pfad `/api/`. Die Lebensdauer stammt
+aus dem jeweiligen Token. `AUTH_COOKIE_SECURE` ist für lokales HTTP standardmäßig
+deaktiviert und wird bei HTTPS aktiviert. Refresh, Logout und Prüfung des
+Access-Cookies folgen in den nächsten Teilpaketen.

@@ -35,3 +35,12 @@ und `null`-Origins liefern 403. CORS-Preflights bleiben möglich. Der Response m
 Aktivierungstoken erhält `no-store` und setzt keine Cookies. Duplikate und sonstige
 ungültige Registrierungen liefern denselben allgemeinen 400-Fehler. Die
 Unterscheidung zwischen 201 und 400 bleibt laut Kursvertrag bestehen.
+
+## P03a – Login
+
+Registrierung und Login verwenden dieselbe Origin-Prüfung. Bei falschem Passwort,
+unbekannter E-Mail oder inaktivem Konto antwortet der Login einheitlich mit 401.
+Bei unbekannten Konten gleicht ein Hash-Durchlauf die Passwortarbeit an. Das ist
+keine Garantie für identische Antwortzeiten. Erfolgreicher Login gibt die Tokens
+in HttpOnly-Cookies aus. Antworten erhalten `no-store`. Refresh, Blacklist beim Logout und Prüfung des Access-Cookies gehören zu den
+folgenden Teilpaketen.

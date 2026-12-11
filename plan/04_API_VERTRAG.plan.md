@@ -55,6 +55,10 @@ Response 200 und Set-Cookie für `access_token`, `refresh_token`:
 {"detail":"Login successful","user":{"id":1,"username":"user@example.com"}}
 ```
 Das JSON-Feld `username` enthält die E-Mail gemäß Dokumentation, nicht den internen Username.
+Beide JWTs stehen ausschließlich in den Cookies. P03a verwendet denselben
+Origin-Schutz wie die Registrierung. Falsche oder ungültige Anmeldedaten und
+inaktive Konten liefern 401 mit `{"detail":"Invalid email or password."}`.
+Ein verbotener Origin liefert 403 vor der Passwortprüfung.
 
 ## API-04 – Logout
 
