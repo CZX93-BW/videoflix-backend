@@ -44,3 +44,12 @@ Bei unbekannten Konten gleicht ein Hash-Durchlauf die Passwortarbeit an. Das ist
 keine Garantie für identische Antwortzeiten. Erfolgreicher Login gibt die Tokens
 in HttpOnly-Cookies aus. Antworten erhalten `no-store`. Refresh, Blacklist beim Logout und Prüfung des Access-Cookies gehören zu den
 folgenden Teilpaketen.
+
+## P03b – Refresh
+
+Der Refresh prüft den Origin und liest ausschließlich den Refresh-Cookie.
+Abgelaufene, gesperrte und für inaktive oder gelöschte Konten ausgestellte
+Tokens werden abgelehnt. Geschützte Endpunkte akzeptieren den gültigen
+Access-Cookie eines aktiven Kontos. Der Access-Token wird beim Refresh gemäß
+Kursvertrag zusätzlich im JSON ausgegeben. Das Response-JSON darf nicht in
+Logs oder dauerhaftem Browserspeicher landen. Antworten erhalten `no-store`.

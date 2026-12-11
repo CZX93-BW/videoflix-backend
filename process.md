@@ -113,3 +113,14 @@ einheitlichen Fehlerantworten. Unter Windows mit Docker Desktop bestehen
 alle 65 Tests in 8,798 Sekunden. Systemcheck, Migrationsprüfung und Ruff sind
 sauber. Refresh,
 Access-Cookie-Prüfung und Logout werden in eigenen Teilpaketen umgesetzt.
+
+## 11.12.2026 – P03b, Token-Refresh und Access-Cookie
+
+P03a ist mit lokalem Testnachweis bis 178cb29 auf GitHub. P03b ergänzt den
+Refresh-POST mit Origin-Prüfung. Bei gültigem Refresh wird nur der Access-Cookie
+erneuert. Inaktive und gelöschte Konten sowie gesperrte Tokens werden
+abgelehnt. Geschützte DRF-Views verwenden den Access-Cookie. Der
+Integrationstest reicht vom Login über einen abgelaufenen Access-Cookie
+bis zum erfolgreichen Zugriff nach dem Refresh. Unter Windows mit Docker
+Desktop bestehen alle 73 Tests in 9,432 Sekunden. Systemcheck, Migrationsprüfung
+und Ruff sind sauber. Der Logout folgt in P03c.

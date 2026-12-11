@@ -61,3 +61,15 @@ Das Kursfrontend sendet E-Mail und Passwort als JSON mit `credentials: include`
 und entscheidet anhand des HTTP-Status über die Weiterleitung. Der Test prüft
 Response und Cookies direkt. Die Weiterleitung im Browser wird geprüft, sobald
 die dazugehörigen APIs verfügbar sind.
+
+## 11.12.2026 – Refresh und Blacklist
+
+Die [SimpleJWT-Blacklist](https://django-rest-framework-simplejwt.readthedocs.io/en/stable/blacklist_app.html)
+wird schon bei der Validierung eines Refresh-Tokens geprüft. Der installierte
+SimpleJWT-Code stellt über `JWTAuthentication.get_user` sicher, dass das Konto
+weiterhin existiert und aktiv ist. Derselbe Kontocheck greift für gültig
+signierte Access-Tokens.
+
+`doRefresh` in `pages/video_list/video_list.js` sendet einen POST ohne Body
+mit `credentials: include`. Das Frontend verwendet die Cookies. Der Access-Wert
+im JSON bleibt aus Vertragsgründen enthalten.

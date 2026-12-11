@@ -9,7 +9,7 @@ Die folgenden Punkte stammen aus der statischen Analyse vom 07.12.2026 und den a
 | I-01 | API-Fehlercodes teilweise nicht dokumentiert | Ergänzende Statuscodes in API-Plan freigeben | Offen |
 | I-02 | Aktivierungstoken im Response macht E-Mail-Besitz nicht nachweisbar | Vertrag beibehalten, Risiko dokumentieren | Akzeptiertes Risiko |
 | I-03 | Registrierung unterscheidet Erfolg und Duplikat | Eingabe- und Duplikatfehler liefern denselben 400-Body. Die Unterscheidung zwischen 201 und 400 bleibt. | Vertragsgrenze dokumentiert |
-| I-04 | Frontend ohne CSRF-Header, credentialed requests | Origin-Prüfung und CORS bei Registrierung und Login geprüft. Login-Cookie-Flags getestet. Weitere POSTs folgen. | Teilweise geprüft |
+| I-04 | Frontend ohne CSRF-Header, credentialed requests | Origin-Prüfung und CORS bei Registrierung, Login und Refresh geprüft. Cookie-Attribute getestet. Logout und Reset folgen. | Teilweise geprüft |
 | I-05 | Logout-UI prüft Response-Status nicht | Backend-Fehler und Cookie-Löschung unabhängig testen | Offen |
 | I-06 | Blacklist sperrt Refresh, nicht Access | Sofortigen Widerruf bzw. Reset-Session-Strategie klären | Offen |
 | I-07 | Nginx `/media/` öffentlich | Private Dateien auf Bind-Mount außerhalb MEDIA_ROOT | Offen |

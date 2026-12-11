@@ -235,3 +235,36 @@ alle vier Dienste als laufend und PostgreSQL als healthy.
 
 Der Browsertest mit dem Kursfrontend steht noch aus. Refresh, Logout und
 geschützte Folgeanfragen werden in P03b und P03c geprüft.
+
+## 11.12.2026 · P03b, Token-Refresh und Access-Cookie
+
+Der Komponentenlauf setzt auf GitHub-Revision 178cb29 auf und verwendet
+Python 3.12.16 auf Alpine, Django 5.2.20, PostgreSQL 19.0 und Redis 8.12.1.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| TDD-Rotphase | Die acht neuen Tests scheitern zunächst an der fehlenden Refresh-Route. Die 65 vorhandenen Tests bestehen. |
+| Django-Tests | 73 Tests in 14,891 Sekunden bestanden. |
+| Login bis Refresh | Nach Ablauf des Access-Cookies liefert die geschützte Test-Route 401. Ein gültiger Refresh führt zu 200 und erneuert den Access-Cookie. Der Zugriff auf dieselbe Route gelingt wieder. |
+| Refresh-Vertrag | Das JSON-Feld access und der Cookie enthalten denselben neuen Token. Nur der Access-Cookie wird gesetzt. Der ursprüngliche Refresh behält seine Laufzeit und bleibt erneut verwendbar. |
+| Ablehnung | Fehlender Cookie liefert 400. Ungültige, abgelaufene, gesperrte oder falsche Token-Typen und inaktive oder gelöschte Konten liefern 401. Falscher Origin liefert 403, CORS-Preflight bleibt möglich. |
+| Geschützte Views | DRF-Standardauthentifizierung akzeptiert ausschließlich den Access-Cookie. Authorization-Header und Refresh-Cookie genügen nicht. Deaktivierte Konten verlieren den Zugriff. |
+| Coverage | 417 von 417 Anweisungen ausgeführt, 100 % Zeilenabdeckung. 45 von 46 Zweigen ausgeführt, 97,8 %. Kombiniert zeigt die Konsole 99 %. |
+| Checks | Systemcheck, Migrationsprüfung, Ruff und Grenze von 14 Zeilen pro Funktionskörper bestanden. |
+| Patch | Auf LF- und CRLF-Arbeitskopien von 178cb29 geprüft. |
+
+### Lokaler Nachweis unter Windows
+
+Docker Compose meldete alle vier Dienste als laufend und PostgreSQL als healthy.
+
+| Prüfung | Lokales Ergebnis |
+| --- | --- |
+| Django-Systemcheck und Migrationen | Keine Fehler, keine Modelländerungen erkannt. |
+| Django-Tests | 73 Tests in 9,432 Sekunden bestanden. Die PostgreSQL-Testdatenbank wurde angelegt und entfernt. |
+| Zeilenabdeckung | 417 von 417 Anweisungen ausgeführt, 100 %. |
+| Zweigabdeckung | 45 von 46 Zweigen ausgeführt, 97,8 %. Offen bleibt manage.py, 16->exit. |
+| Kombinierte Coverage | 99 % in der Konsolenausgabe. |
+| Ruff | Lint bestanden, 61 Dateien bereits korrekt formatiert. |
+
+Der Browsertest mit dem Kursfrontend steht noch aus. Die geschützte Prüfroute
+existiert nur im Test.

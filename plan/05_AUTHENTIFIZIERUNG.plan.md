@@ -51,3 +51,16 @@ host-only, HttpOnly und SameSite=Lax mit Pfad `/api/`. Die Lebensdauer stammt
 aus dem jeweiligen Token. `AUTH_COOKIE_SECURE` ist für lokales HTTP standardmäßig
 deaktiviert und wird bei HTTPS aktiviert. Refresh, Logout und Prüfung des
 Access-Cookies folgen in den nächsten Teilpaketen.
+
+## Refresh und Access-Cookie in P03b
+
+Beim Refresh prüft SimpleJWT Signatur, Typ, Ablauf, Blacklist und den aktuellen
+Kontostatus. Der POST nutzt den gleichen Origin-Schutz wie der Login. Ein
+abgelaufener Access-Cookie verhindert die Erneuerung nicht. Der bisherige
+Refresh-Cookie behält seine Laufzeit von sieben Tagen.
+
+Die DRF-Standardauthentifizierung nutzt den Access-Cookie. Der Authenticator
+übernimmt die Token- und Kontoprüfung von SimpleJWT. Öffentliche Endpunkte
+legen weiter eigene Berechtigungen fest. Die geschützte Route im Test existiert
+ausschließlich in der Test-URL-Konfiguration und nutzt die später für Video
+vorgesehene Standardauthentifizierung.

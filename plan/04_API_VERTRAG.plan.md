@@ -74,7 +74,12 @@ Kein Body erforderlich. Gültiger Refresh-Cookie erzeugt neuen Access-Cookie. Re
 ```json
 {"detail":"Token refreshed","access":"new_access_token"}
 ```
-Fehlender Refresh: 400; abgelaufen, manipuliert oder gesperrt: 401. Kein neuer Refresh-Cookie nach dokumentiertem Vertrag.
+Ein erlaubter Origin ist wie beim Login erforderlich. Der Refresh wird ausschließlich
+aus `refresh_token` gelesen. Ein fehlender oder leerer Cookie liefert 400. Ein
+ungültiger, abgelaufener oder gesperrter Token sowie ein gelöschtes oder inaktives
+Konto liefern 401. Der Refresh-Token und seine ursprüngliche Laufzeit bleiben erhalten.
+Der neue Access-Token steht zusätzlich im JSON-Feld `access`, wie im Kursvertrag
+vorgegeben. Die Antworten erhalten `Cache-Control: no-store`.
 
 ## API-06 – Password reset
 

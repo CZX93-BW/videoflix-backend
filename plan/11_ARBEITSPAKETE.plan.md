@@ -72,7 +72,9 @@ P02c verbindet Registrierung und Aktivierungsmail. Alle 58 Tests sowie
 Systemcheck, Migrationsprüfung und Ruff sind im Windows-Docker-Setup bestanden.
 P02c ist bis bb4cc14 auf GitHub. P03a ergänzt den Login. Alle 65 Tests sowie
 Systemcheck, Migrationsprüfung und Ruff sind im Windows-Docker-Setup bestanden.
-Als Nächstes folgt P03b.
+P03a ist bis 178cb29 auf GitHub. P03b ergänzt den Token-Refresh und die
+Prüfung des Access-Cookies. Alle 73 Tests sowie Systemcheck, Migrationsprüfung
+und Ruff sind im Windows-Docker-Setup bestanden. Als Nächstes folgt P03c.
 
 ## Startreihenfolge
 
