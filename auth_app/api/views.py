@@ -1,4 +1,4 @@
-"""Public account registration, activation and login endpoints."""
+"""Account registration, activation, login and token refresh endpoints."""
 
 from django.core.exceptions import ValidationError
 from django.utils.decorators import method_decorator
@@ -10,11 +10,18 @@ from rest_framework.parsers import JSONParser
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework_simplejwt.exceptions import AuthenticationFailed, TokenError
 
-from auth_app.api.cookies import set_login_cookies
+from auth_app.api.cookies import (
+    ACCESS_COOKIE_NAME,
+    REFRESH_COOKIE_NAME,
+    set_login_cookies,
+    set_token_cookie,
+)
 from auth_app.api.permissions import TrustedOrigin
 from auth_app.api.serializers import LoginSerializer, RegistrationSerializer
 from auth_app.services.activation import activate_account
+from auth_app.services.refresh import refresh_access_token
 from auth_app.services.registration import register_account
 
 
@@ -88,4 +95,26 @@ class LoginView(APIView):
             }
         )
         set_login_cookies(response, user)
+        return response
+
+
+@method_decorator(never_cache, name="dispatch")
+class RefreshView(APIView):
+    """Refresh access independently of the current access cookie."""
+
+    authentication_classes = []
+    permission_classes = [TrustedOrigin]
+    http_method_names = ["post", "options"]
+
+    def post(self, request):
+        """Keep the original refresh token and issue a new access cookie."""
+        raw_token = request.COOKIES.get(REFRESH_COOKIE_NAME)
+        if not raw_token:
+            return Response({"detail": "Refresh token missing."}, status=400)
+        try:
+            access = refresh_access_token(raw_token)
+        except (AuthenticationFailed, TokenError):
+            return Response({"detail": "Invalid or expired refresh token."}, status=401)
+        response = Response({"detail": "Token refreshed", "access": str(access)})
+        set_token_cookie(response, ACCESS_COOKIE_NAME, access)
         return response
