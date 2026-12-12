@@ -153,4 +153,6 @@ Reset-Anfrage und die HTML- und Text-Mail. Die öffentliche Antwort bleibt
 gleich, wenn ein Konto fehlt oder Redis den Job nicht annimmt. Der Worker
 prüft den ursprünglichen Token vor der Zustellung. Der Integrationstest
 folgt einer in Redis gespeicherten Testaufgabe bis zum Passwortwechsel.
-Der Versand an ein echtes IONOS-Postfach und der Browserlauf folgen in P04c.
+Unter Windows mit Docker Desktop bestehen alle 96 Tests in 11,197 Sekunden.
+Systemcheck, Migrationsprüfung und Ruff sind sauber. Der Versand an ein echtes
+IONOS-Postfach und der Browserlauf folgen in P04c.

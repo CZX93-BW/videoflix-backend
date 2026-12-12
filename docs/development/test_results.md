@@ -353,5 +353,17 @@ Python 3.12.16 auf Alpine, Django 5.2.20, PostgreSQL 19.0 und Redis 8.12.1.
 | Checks | Systemcheck, Migrationsprüfung, Ruff und Grenze von 14 Zeilen pro Funktionskörper bestanden. |
 | Patch | Auf LF- und CRLF-Arbeitskopien von 287e1ab geprüft. |
 
-Die lokale Windows-Docker-Prüfung steht noch aus. Versand über IONOS und
-Browsertest mit dem Kursfrontend folgen in P04c.
+### Lokaler Nachweis unter Windows
+
+Docker Compose meldete alle vier Dienste als laufend und PostgreSQL als healthy.
+
+| Prüfung | Lokales Ergebnis |
+| --- | --- |
+| Django-Systemcheck und Migrationen | Keine Fehler, keine Modelländerungen erkannt. |
+| Django-Tests | 96 Tests in 11,197 Sekunden bestanden. Die PostgreSQL-Testdatenbank wurde angelegt und entfernt. |
+| Zeilenabdeckung | 533 von 533 Anweisungen ausgeführt, 100 %. |
+| Zweigabdeckung | 57 von 58 Zweigen ausgeführt, 98,3 %. Offen bleibt manage.py, 16->exit. |
+| Kombinierte Coverage | 99 % in der Konsolenausgabe. |
+| Ruff | Lint bestanden, 66 Dateien bereits korrekt formatiert. |
+
+Versand über IONOS und Browsertest mit dem Kursfrontend folgen in P04c.
