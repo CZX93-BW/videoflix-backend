@@ -1,4 +1,4 @@
-"""Account authentication and password confirmation endpoints."""
+"""Account authentication and password reset endpoints."""
 
 from django.core.exceptions import ValidationError
 from django.utils.decorators import method_decorator
@@ -24,10 +24,14 @@ from auth_app.api.permissions import TrustedOrigin
 from auth_app.api.serializers import (
     LoginSerializer,
     PasswordConfirmSerializer,
+    PasswordResetSerializer,
     RegistrationSerializer,
 )
 from auth_app.services.activation import activate_account
-from auth_app.services.password_reset import confirm_password_reset
+from auth_app.services.password_reset import (
+    confirm_password_reset,
+    request_password_reset,
+)
 from auth_app.services.refresh import refresh_access_token
 from auth_app.services.registration import register_account
 
@@ -177,3 +181,23 @@ class PasswordConfirmView(APIView):
         except (ParseError, SerializerValidationError, ValidationError):
             return Response({"detail": "Invalid reset link or password."}, status=400)
         return Response({"detail": "Your Password has been successfully reset."})
+
+
+@method_decorator(never_cache, name="dispatch")
+class PasswordResetView(APIView):
+    """Accept an email address without disclosing whether it has an account."""
+
+    authentication_classes = []
+    permission_classes = [TrustedOrigin]
+    parser_classes = [JSONParser]
+    http_method_names = ["post", "options"]
+
+    def post(self, request):
+        """Return the course response for every valid email address."""
+        try:
+            serializer = PasswordResetSerializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+        except (ParseError, SerializerValidationError):
+            return Response({"detail": "Invalid email address."}, status=400)
+        request_password_reset(serializer.validated_data["email"])
+        return Response({"detail": "An email has been sent to reset your password."})

@@ -1,4 +1,4 @@
-"""Deliver valid activation messages through the default RQ worker."""
+"""Deliver valid account messages through the default RQ worker."""
 
 from smtplib import (
     SMTPException,
@@ -10,8 +10,8 @@ from smtplib import (
 from rq import Retry
 
 from auth_app.models import User
-from auth_app.services.emails import activation_message
-from auth_app.tokens import check_activation_token
+from auth_app.services.emails import activation_message, password_reset_message
+from auth_app.tokens import check_activation_token, check_password_reset_token
 
 
 def temporary_mail_error(error):
@@ -27,16 +27,16 @@ def temporary_mail_error(error):
     return isinstance(error, OSError) and not isinstance(error, SMTPException)
 
 
-def deliver_activation_message(message):
+def deliver_message(message, failure_message):
     """Bound temporary retries and keep SMTP response details out of errors."""
     try:
         sent = message.send()
     except OSError as error:
         if temporary_mail_error(error):
             return Retry(max=3)
-        raise RuntimeError("Activation email delivery failed.") from None
+        raise RuntimeError(failure_message) from None
     if sent != 1:
-        raise RuntimeError("Activation email delivery failed.")
+        raise RuntimeError(failure_message)
     return sent
 
 
@@ -45,4 +45,16 @@ def send_activation_email(user_id, token):
     user = User.objects.filter(pk=user_id, is_active=False).first()
     if user is None or not check_activation_token(user, token):
         return 0
-    return deliver_activation_message(activation_message(user, token))
+    return deliver_message(
+        activation_message(user, token), "Activation email delivery failed."
+    )
+
+
+def send_password_reset_email(user_id, token):
+    """Send only if the originally queued reset token is still valid."""
+    user = User.objects.filter(pk=user_id).first()
+    if user is None or not check_password_reset_token(user, token):
+        return 0
+    return deliver_message(
+        password_reset_message(user, token), "Password reset email delivery failed."
+    )

@@ -30,10 +30,11 @@ class AccountPasswordResetTokenGenerator(PasswordResetTokenGenerator):
 password_reset_token = AccountPasswordResetTokenGenerator()
 
 
+def can_reset_password(user):
+    """Allow password resets for active accounts with a usable password."""
+    return user.is_active and user.has_usable_password()
+
+
 def check_password_reset_token(user, token):
-    """Require an active account with a usable password and a valid token."""
-    return (
-        user.is_active
-        and user.has_usable_password()
-        and password_reset_token.check_token(user, token)
-    )
+    """Require an eligible account and a valid token."""
+    return can_reset_password(user) and password_reset_token.check_token(user, token)

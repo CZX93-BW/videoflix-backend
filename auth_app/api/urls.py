@@ -7,6 +7,7 @@ from auth_app.api.views import (
     LoginView,
     LogoutView,
     PasswordConfirmView,
+    PasswordResetView,
     RefreshView,
     RegistrationView,
 )
@@ -18,6 +19,7 @@ urlpatterns = [
     path("login/", LoginView.as_view(), name="login"),
     path("logout/", LogoutView.as_view(), name="logout"),
     path("token/refresh/", RefreshView.as_view(), name="token-refresh"),
+    path("password_reset/", PasswordResetView.as_view(), name="password-reset"),
     path(
         "password_confirm/<str:uidb64>/<str:token>/",
         PasswordConfirmView.as_view(),

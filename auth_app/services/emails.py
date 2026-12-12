@@ -1,4 +1,4 @@
-"""Build activation messages and enqueue delivery after database commit."""
+"""Build account emails and queue their delivery after database commit."""
 
 from email.mime.image import MIMEImage
 from pathlib import Path
@@ -12,11 +12,16 @@ from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 
 
-def activation_url(user, token):
-    """Point to the unchanged frontend with the original activation token."""
+def frontend_account_url(page, user, token):
+    """Put the signed link parameters on the existing frontend page."""
     parameters = {"uid": urlsafe_base64_encode(force_bytes(user.pk)), "token": token}
     base_url = settings.FRONTEND_BASE_URL.rstrip("/")
-    return f"{base_url}/pages/auth/activate.html?{urlencode(parameters)}"
+    return f"{base_url}/pages/auth/{page}.html?{urlencode(parameters)}"
+
+
+def activation_url(user, token):
+    """Point to the unchanged frontend with the original activation token."""
+    return frontend_account_url("activate", user, token)
 
 
 def attach_logo(message):
@@ -29,13 +34,11 @@ def attach_logo(message):
     message.attach(logo)
 
 
-def activation_message(user, token):
-    """Render text and HTML alternatives for one recipient."""
-    context = {"name": user.first_name or "Videoflix user"}
-    context["activation_url"] = activation_url(user, token)
-    template = "auth_app/emails/activation"
+def build_account_message(user, subject, template_name, context):
+    """Render text and HTML alternatives with the embedded logo."""
+    template = f"auth_app/emails/{template_name}"
     message = EmailMultiAlternatives(
-        subject="Confirm your email",
+        subject=subject,
         body=render_to_string(f"{template}.txt", context),
         from_email=settings.DEFAULT_FROM_EMAIL,
         to=[user.email],
@@ -47,6 +50,19 @@ def activation_message(user, token):
     return message
 
 
+def activation_message(user, token):
+    """Render the account activation mail for one recipient."""
+    context = {"name": user.first_name or "Videoflix user"}
+    context["activation_url"] = activation_url(user, token)
+    return build_account_message(user, "Confirm your email", "activation", context)
+
+
+def password_reset_message(user, token):
+    """Render the password reset mail for one recipient."""
+    context = {"reset_url": frontend_account_url("confirm_password", user, token)}
+    return build_account_message(user, "Reset your password", "password_reset", context)
+
+
 def enqueue_activation_email(user_id, token):
     """Let django-rq defer enqueueing until the current transaction commits."""
     return django_rq.get_queue("default").enqueue(
@@ -54,4 +70,14 @@ def enqueue_activation_email(user_id, token):
         user_id,
         token,
         description="Send activation email",
+    )
+
+
+def enqueue_password_reset_email(user_id, token):
+    """Queue the token issued for the account at request time."""
+    return django_rq.get_queue("default").enqueue(
+        "auth_app.tasks.send_password_reset_email",
+        user_id,
+        token,
+        description="Send password reset email",
     )

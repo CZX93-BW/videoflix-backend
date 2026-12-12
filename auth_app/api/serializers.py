@@ -60,3 +60,9 @@ class PasswordConfirmSerializer(StringInputSerializer):
         if attrs["new_password"] != attrs["confirm_password"]:
             raise serializers.ValidationError("Passwords do not match.")
         return attrs
+
+
+class PasswordResetSerializer(StringInputSerializer):
+    """Validate the email address from the reset request."""
+
+    email = serializers.EmailField(max_length=254)
