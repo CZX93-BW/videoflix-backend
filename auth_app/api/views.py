@@ -1,4 +1,4 @@
-"""Account registration, activation, login, refresh and logout endpoints."""
+"""Account authentication and password confirmation endpoints."""
 
 from django.core.exceptions import ValidationError
 from django.utils.decorators import method_decorator
@@ -21,8 +21,13 @@ from auth_app.api.cookies import (
     set_token_cookie,
 )
 from auth_app.api.permissions import TrustedOrigin
-from auth_app.api.serializers import LoginSerializer, RegistrationSerializer
+from auth_app.api.serializers import (
+    LoginSerializer,
+    PasswordConfirmSerializer,
+    RegistrationSerializer,
+)
 from auth_app.services.activation import activate_account
+from auth_app.services.password_reset import confirm_password_reset
 from auth_app.services.refresh import refresh_access_token
 from auth_app.services.registration import register_account
 
@@ -150,3 +155,25 @@ class LogoutView(APIView):
                 "Refresh token is now invalid."
             }
         )
+
+
+@method_decorator(never_cache, name="dispatch")
+class PasswordConfirmView(APIView):
+    """Change a password using a one-time reset link."""
+
+    authentication_classes = []
+    permission_classes = [TrustedOrigin]
+    parser_classes = [JSONParser]
+    http_method_names = ["post", "options"]
+
+    def post(self, request, uidb64, token):
+        """Return the course response without starting a session."""
+        try:
+            serializer = PasswordConfirmSerializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            confirm_password_reset(
+                uidb64, token, serializer.validated_data["new_password"]
+            )
+        except (ParseError, SerializerValidationError, ValidationError):
+            return Response({"detail": "Invalid reset link or password."}, status=400)
+        return Response({"detail": "Your Password has been successfully reset."})

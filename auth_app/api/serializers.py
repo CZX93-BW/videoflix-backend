@@ -1,4 +1,4 @@
-"""Validate registration and login credentials."""
+"""Validate registration, login and password confirmation input."""
 
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
@@ -7,11 +7,8 @@ from auth_app.models import User
 from auth_app.services.login import authenticate_email
 
 
-class CredentialsSerializer(serializers.Serializer):
-    """Use the same email and password field rules for public credentials."""
-
-    email = serializers.EmailField(max_length=254)
-    password = serializers.CharField(write_only=True, trim_whitespace=False)
+class StringInputSerializer(serializers.Serializer):
+    """Require text values for the credentials declared by the endpoint."""
 
     def to_internal_value(self, data):
         """Require strings instead of coercing JSON numbers into credentials."""
@@ -20,6 +17,13 @@ class CredentialsSerializer(serializers.Serializer):
                 if name in data and not isinstance(data[name], str):
                     raise serializers.ValidationError({name: "Expected a string."})
         return super().to_internal_value(data)
+
+
+class CredentialsSerializer(StringInputSerializer):
+    """Use the same email and password field rules for registration and login."""
+
+    email = serializers.EmailField(max_length=254)
+    password = serializers.CharField(write_only=True, trim_whitespace=False)
 
 
 class RegistrationSerializer(CredentialsSerializer):
@@ -44,3 +48,15 @@ class LoginSerializer(CredentialsSerializer):
         if user is None:
             raise serializers.ValidationError("Invalid email or password.")
         return {"user": user}
+
+
+class PasswordConfirmSerializer(StringInputSerializer):
+    """Require two matching new password values."""
+
+    new_password = serializers.CharField(write_only=True, trim_whitespace=False)
+    confirm_password = serializers.CharField(write_only=True, trim_whitespace=False)
+
+    def validate(self, attrs):
+        if attrs["new_password"] != attrs["confirm_password"]:
+            raise serializers.ValidationError("Passwords do not match.")
+        return attrs

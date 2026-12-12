@@ -1,5 +1,6 @@
-"""Signed activation links with a lifetime independent of password resets."""
+"""Issue and validate activation and password reset tokens."""
 
+from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from django.core import signing
 
 ACTIVATION_SALT = "auth_app.account_activation"
@@ -18,3 +19,21 @@ def check_activation_token(user, token):
     except signing.BadSignature:
         return False
     return not user.is_active and payload == {"id": user.pk, "email": user.email}
+
+
+class AccountPasswordResetTokenGenerator(PasswordResetTokenGenerator):
+    """Keep API reset links separate from Django's default reset links."""
+
+    key_salt = "auth_app.password_reset"
+
+
+password_reset_token = AccountPasswordResetTokenGenerator()
+
+
+def check_password_reset_token(user, token):
+    """Require an active account with a usable password and a valid token."""
+    return (
+        user.is_active
+        and user.has_usable_password()
+        and password_reset_token.check_token(user, token)
+    )
