@@ -124,3 +124,14 @@ Integrationstest reicht vom Login über einen abgelaufenen Access-Cookie
 bis zum erfolgreichen Zugriff nach dem Refresh. Unter Windows mit Docker
 Desktop bestehen alle 73 Tests in 9,432 Sekunden. Systemcheck, Migrationsprüfung
 und Ruff sind sauber. Der Logout folgt in P03c.
+
+## 12.12.2026 – P03c, Logout
+
+P03b ist mit lokalem Testnachweis bis 97ea01b auf GitHub. P03c ergänzt den
+Logout mit Origin-Prüfung und übernimmt die Cookie-Attribute aus dem Login.
+Bei Erfolg wird der Refresh serverseitig gesperrt. Beide Cookies laufen auch
+bei einem fehlenden oder ungültigen Refresh ab. Der Integrationstest prüft
+den Ablauf von der Anmeldung bis zur Ablehnung des gesperrten Refresh-Tokens.
+Unter Windows mit Docker Desktop bestehen alle 79 Tests in 10,115 Sekunden.
+Systemcheck, Migrationsprüfung und Ruff sind sauber. Der Browsertest steht
+noch aus. P04 ergänzt den Passwort-Reset.

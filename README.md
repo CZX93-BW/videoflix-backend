@@ -119,6 +119,7 @@ Django Admin is available at `/admin/`.
 | POST | `/api/register/` | Creates an inactive account and queues an activation email. Returns 201 with the account ID, email and activation token. |
 | GET | `/api/activate/<uidb64>/<token>/` | Activates the account once; returns 200 or a generic 400 for an invalid link. |
 | POST | `/api/login/` | Signs in an active account by email and password. Returns 200 and two HttpOnly cookies. |
+| POST | `/api/logout/` | Revokes the refresh token and expires both cookies. Returns 200 or 400 for a missing or invalid refresh cookie. |
 | POST | `/api/token/refresh/` | Uses the refresh cookie to issue a fresh access cookie. Returns 200, 400 for a missing cookie or 401 for an invalid refresh. |
 
 Send `email`, `password` and `confirmed_password` as JSON when registering.
@@ -135,6 +136,11 @@ Refresh requires the configured Origin and the `refresh_token` cookie. Send an
 empty POST body. The response includes the new access token as `access`, and the
 browser takes it from the `access_token` cookie. The original refresh cookie
 retains its expiry. Protected API views require an access cookie.
+
+Logout accepts an empty POST body with the configured Origin. It expires both
+cookies when the refresh cookie is missing or invalid as well. A refresh token
+revoked by logout can no longer renew access. An already issued access token
+remains valid until it expires.
 
 See the [API plan](plan/04_API_VERTRAG.plan.md) for request and response examples.
 
@@ -227,4 +233,4 @@ for independently written backend code.
 ## Scope
 
 Videoflix is a local backend submission for the course. Real SMTP verification,
-logout and HLS playback follow in the remaining work packages.
+password reset and HLS playback follow in the remaining work packages.

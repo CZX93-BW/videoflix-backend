@@ -64,3 +64,12 @@ Die DRF-Standardauthentifizierung nutzt den Access-Cookie. Der Authenticator
 legen weiter eigene Berechtigungen fest. Die geschützte Route im Test existiert
 ausschließlich in der Test-URL-Konfiguration und nutzt die später für Video
 vorgesehene Standardauthentifizierung.
+
+## Logout in P03c
+
+Der Logout nutzt den bestehenden Origin-Schutz. SimpleJWT sperrt den im
+Refresh-Cookie übermittelten gültigen Token. Beide Cookies laufen mit
+`Max-Age=0` und demselben Pfad sowie denselben Cookie-Attributen wie beim
+Login ab. Das gilt auch bei fehlendem oder ungültigem Refresh. Andere
+Refresh-Tokens desselben Kontos bleiben gültig. Bereits ausgestellte
+Access-Tokens laufen mit ihrer regulären Frist ab.

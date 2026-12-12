@@ -53,3 +53,11 @@ Tokens werden abgelehnt. Geschützte Endpunkte akzeptieren den gültigen
 Access-Cookie eines aktiven Kontos. Der Access-Token wird beim Refresh gemäß
 Kursvertrag zusätzlich im JSON ausgegeben. Das Response-JSON darf nicht in
 Logs oder dauerhaftem Browserspeicher landen. Antworten erhalten `no-store`.
+
+## P03c – Logout
+
+Der Logout sperrt den vorgelegten Refresh-Token. Die Antwort lässt beide
+API-Cookies ablaufen. Eine Anfrage mit fremdem oder fehlendem Origin darf
+weder einen Token sperren noch Cookies löschen. Die API arbeitet auch bei
+abgelaufenem Access-Token. Bereits ausgestellte Access-Tokens bleiben bis zu
+ihrem Ablauf gültig. Andere Sitzungen bleiben angemeldet.

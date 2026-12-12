@@ -14,7 +14,8 @@
 | 11.12.2026 | P02c | Registrierung, Origin-Prüfung und Aktivierungsjob verbunden. 58 Tests im Windows-Docker-Setup bestanden. Systemcheck, Migrationsprüfung und Ruff sauber. |
 | 11.12.2026 | P03a | E-Mail-Login mit HttpOnly-Cookies umgesetzt und lokal im Windows-Docker-Setup geprüft. Alle 65 Tests, Systemcheck, Migrationsprüfung und Ruff bestanden. |
 | 11.12.2026 | P03b | Token-Refresh und Prüfung des Access-Cookies umgesetzt und lokal im Windows-Docker-Setup geprüft. Alle 73 Tests, Systemcheck, Migrationsprüfung und Ruff bestanden. |
+| 12.12.2026 | P03c | Logout, Refresh-Blacklist und Ablauf der Cookies lokal im Windows-Docker-Setup geprüft. Alle 79 Tests, Systemcheck, Migrationsprüfung und Ruff bestanden. |
 
-P01 bis P03a sind lokal geprüft und bis 178cb29 auf GitHub übertragen.
-P03b ist lokal geprüft. Als Nächstes folgt P03c mit Logout.
+P01 bis P03b sind lokal geprüft und bis 97ea01b auf GitHub übertragen.
+P03c ist lokal geprüft. Als Nächstes folgt P04 mit Passwort-Reset.
 Die Ergebnisse stehen im [Testprotokoll](test_results.md).

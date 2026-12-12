@@ -73,3 +73,14 @@ signierte Access-Tokens.
 `doRefresh` in `pages/video_list/video_list.js` sendet einen POST ohne Body
 mit `credentials: include`. Das Frontend verwendet die Cookies. Der Access-Wert
 im JSON bleibt aus Vertragsgründen enthalten.
+
+## 12.12.2026 – Logout und Cookie-Ablauf
+
+SimpleJWT stellt `RefreshToken.blacklist()` für die Sperrung eines
+Refresh-Tokens bereit. Die Tests prüfen, dass der gesperrte Token keinen
+neuen Access-Token mehr erzeugt. [SimpleJWT: Blacklist app](https://django-rest-framework-simplejwt.readthedocs.io/en/stable/blacklist_app.html)
+
+Der Logout verwendet dieselbe Cookie-Funktion wie Login und Refresh.
+`Max-Age=0` lässt den Cookie ablaufen und die Funktion übernimmt Pfad,
+HttpOnly, SameSite und Secure aus der bestehenden Cookie-Konfiguration.
+[Django: HttpResponse.set_cookie](https://docs.djangoproject.com/en/5.2/ref/request-response/#django.http.HttpResponse.set_cookie)

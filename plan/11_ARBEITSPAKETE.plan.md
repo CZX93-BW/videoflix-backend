@@ -55,7 +55,7 @@ Authentifizierungsendpunkte verwendet.
 | P03b | Refresh aus dem Cookie und Prüfung von Access-Cookies für geschützte API-Endpunkte | P03a |
 | P03c | Logout, Refresh-Blacklist und Löschen der Cookies | P03b |
 
-## Stand am 11.12.2026
+## Stand am 12.12.2026
 
 P01a und P01b wurden lokal übernommen, versioniert und auf GitHub übertragen.
 P01c wurde lokal übernommen und unter Windows mit Docker Desktop geprüft.
@@ -74,7 +74,10 @@ P02c ist bis bb4cc14 auf GitHub. P03a ergänzt den Login. Alle 65 Tests sowie
 Systemcheck, Migrationsprüfung und Ruff sind im Windows-Docker-Setup bestanden.
 P03a ist bis 178cb29 auf GitHub. P03b ergänzt den Token-Refresh und die
 Prüfung des Access-Cookies. Alle 73 Tests sowie Systemcheck, Migrationsprüfung
-und Ruff sind im Windows-Docker-Setup bestanden. Als Nächstes folgt P03c.
+und Ruff sind im Windows-Docker-Setup bestanden. P03b ist bis 97ea01b auf
+GitHub. P03c ergänzt Logout und Refresh-Blacklist. Alle 79 Tests sowie
+Systemcheck, Migrationsprüfung und Ruff sind im Windows-Docker-Setup bestanden.
+Als Nächstes folgt der Passwort-Reset in P04.
 
 ## Startreihenfolge
 

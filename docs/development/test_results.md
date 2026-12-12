@@ -268,3 +268,35 @@ Docker Compose meldete alle vier Dienste als laufend und PostgreSQL als healthy.
 
 Der Browsertest mit dem Kursfrontend steht noch aus. Die geschützte Prüfroute
 existiert nur im Test.
+
+## 12.12.2026 · P03c, Logout und Refresh-Blacklist
+
+Der Komponentenlauf setzt auf GitHub-Revision 97ea01b auf und verwendet
+Python 3.12.16 auf Alpine, Django 5.2.20, PostgreSQL 19.0 und Redis 8.12.1.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| TDD-Rotphase | Die sechs neuen Tests scheitern zunächst an der fehlenden Logout-Route. Die 73 vorhandenen Tests bestehen. |
+| Django-Tests | 79 Tests in 14,955 Sekunden bestanden. |
+| Logout-Vertrag | Nach Login liefert Logout mit gültigem Refresh 200 und die dokumentierte JSON-Antwort. Ein abgelaufener Access-Token blockiert die Abmeldung nicht. |
+| Blacklist | Der gesperrte Refresh liefert am Refresh-Endpunkt 401. Ein anderer Refresh desselben Kontos wird nicht gesperrt. |
+| Cookie-Ablauf | Beide Cookies erhalten Max-Age=0, den Pfad /api/ und passende Attribute für HTTP und HTTPS. Danach liefert Refresh ohne Token 400. |
+| Fehler und Origin | Fehlender, ungültiger, abgelaufener, falsch typisierter oder bereits gesperrter Refresh liefert 400 und lässt beide Cookies ablaufen. Verbotener Origin liefert 403 vor Cookie-Änderung und Sperrung. CORS-Preflight bleibt möglich. |
+| Coverage | 441 von 441 Anweisungen ausgeführt, 100 % Zeilenabdeckung. 47 von 48 Zweigen ausgeführt, 97,9 %. Die Konsole zeigt 99 % kombiniert. |
+| Checks | Systemcheck, Migrationsprüfung, Ruff und Grenze von 14 Zeilen pro Funktionskörper bestanden. |
+| Patch | Auf LF- und CRLF-Arbeitskopien von 97ea01b geprüft. |
+
+### Lokaler Nachweis unter Windows
+
+Docker Compose meldete alle vier Dienste als laufend und PostgreSQL als healthy.
+
+| Prüfung | Lokales Ergebnis |
+| --- | --- |
+| Django-Systemcheck und Migrationen | Keine Fehler, keine Modelländerungen erkannt. |
+| Django-Tests | 79 Tests in 10,115 Sekunden bestanden. Die PostgreSQL-Testdatenbank wurde angelegt und entfernt. |
+| Zeilenabdeckung | 441 von 441 Anweisungen ausgeführt, 100 %. |
+| Zweigabdeckung | 47 von 48 Zweigen ausgeführt, 97,9 %. Offen bleibt manage.py, 16->exit. |
+| Kombinierte Coverage | 99 % in der Konsolenausgabe. |
+| Ruff | Lint bestanden, 62 Dateien bereits korrekt formatiert. |
+
+Der Browsertest mit dem Kursfrontend steht noch aus.

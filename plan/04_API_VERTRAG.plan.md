@@ -66,7 +66,12 @@ Kein Body erforderlich. Refresh-Cookie sperren, beide Cookies löschen. Response
 ```json
 {"detail":"Logout successful! All tokens will be deleted. Refresh token is now invalid."}
 ```
-Fehlender Refresh-Cookie: 400. Cookie-Löschung auch bei ungültigem Refresh ist als Fehlerbehandlung vorgesehen, siehe offene Detailentscheidung.
+Ein erlaubter Origin ist wie beim Login erforderlich. Bei fehlendem oder leerem
+Refresh-Cookie liefert der Logout 400 mit `{"detail":"Refresh token missing."}`.
+Ungültige, abgelaufene oder bereits gesperrte Refresh-Tokens liefern 400 mit
+`{"detail":"Invalid or expired refresh token."}`. Beide Cookies werden auch in
+diesen Fällen gelöscht. Ein verbotener Origin liefert 403 vor Sperrung und
+Cookie-Löschung. Ein abgelaufener Access-Cookie blockiert den Logout nicht.
 
 ## API-05 – Refresh
 
@@ -141,7 +146,6 @@ GET ohne Body, Response 200 mit `Content-Type: video/MP2T` und binärem MPEG-TS-
 | --- | --- |
 | Ungültige Registrierung / Passwort-Confirm / Reset-Eingabe | 400, JSON mit allgemeinem `detail` |
 | Login ungültig oder inaktiv | 401, einheitliche Meldung |
-| Logout mit ungültigem Refresh | 400, beide Cookies trotzdem löschen |
 | Nicht authentifizierte Playlist / Segment | 401 vor Dateizugriff |
 | Verbotener Origin | 403, JSON |
 | Unerwarteter Serverfehler | 500, keine internen Details |
