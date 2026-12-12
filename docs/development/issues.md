@@ -9,7 +9,7 @@ Die folgenden Punkte stammen aus der statischen Analyse vom 07.12.2026 und den a
 | I-01 | API-Fehlercodes teilweise nicht dokumentiert | Ergänzende Statuscodes in API-Plan freigeben | Offen |
 | I-02 | Aktivierungstoken im Response macht E-Mail-Besitz nicht nachweisbar | Vertrag beibehalten, Risiko dokumentieren | Akzeptiertes Risiko |
 | I-03 | Registrierung unterscheidet Erfolg und Duplikat | Eingabe- und Duplikatfehler liefern denselben 400-Body. Die Unterscheidung zwischen 201 und 400 bleibt. | Vertragsgrenze dokumentiert |
-| I-04 | Frontend ohne CSRF-Header, credentialed requests | Origin-Prüfung und CORS bei Registrierung, Login, Refresh, Logout und Passwortbestätigung geprüft. Cookie-Attribute getestet. Reset-Anforderung folgt. | Teilweise geprüft |
+| I-04 | Frontend ohne CSRF-Header, credentialed requests | Origin-Prüfung, CORS und Cookie-Attribute sind in den Backend-Tests geprüft. Prüfung im Browser folgt. | Backend geprüft |
 | I-05 | Logout-UI prüft Response-Status nicht | Backend-Fehler und Cookie-Ablauf in P03c geprüft. Die Anzeige im Browser wird separat geprüft. | Backend geprüft |
 | I-06 | Blacklist sperrt Refresh, nicht Access | Sofortigen Widerruf bzw. Reset-Session-Strategie klären | Offen |
 | I-07 | Nginx `/media/` öffentlich | Private Dateien auf Bind-Mount außerhalb MEDIA_ROOT | Offen |
@@ -22,7 +22,7 @@ Die folgenden Punkte stammen aus der statischen Analyse vom 07.12.2026 und den a
 | I-14 | Floating Image-Tags und Alpine | Paketinstallation und lokaler Build bestanden. Genaue lokale Image-Versionen zur Abnahme erfassen | Teilweise geprüft |
 | I-15 | .dockerignore berücksichtigt .venv/private Daten nicht explizit | Build-Kontext sauber halten; Persistenz/Rebuild prüfen | Offen |
 | I-16 | Definition Mindestauflösung, Uploadgröße und Dauer noch nicht vollständig | Validierungsgrenzen vor P05 konkretisieren | Offen |
-| I-17 | E-Mail-Design und SMTP | Aktivierungsdesign in P02b geprüft und umgesetzt; Reset-Design, Mailclient-Darstellung und IONOS folgen | Teilweise geprüft |
+| I-17 | E-Mail-Design und SMTP | Aktivierungs- und Reset-Design umgesetzt. Mailclient-Darstellung und IONOS folgen | Teilweise geprüft |
 | I-18 | Enqueue-Fehler, Cache-Race und Worker-Abbruch | Registrierung meldet Enqueue-Fehler mit 503. Admin kann für dasselbe inaktive Konto erneut einreihen. Cache und Videojobs folgen. | Für Registrierung geprüft |
 | I-19 | Lizenz enthält Bedingungen und Laufzeitklausel | Attribution und Lizenzumfang für Abgabe/Weiterverwendung prüfen | Offen |
 | I-20 | P01-Dockerstart vor Custom User Model hätte Standard-User migriert | AUTH_USER_MODEL und Initialmigration vor dem ersten Start eingebunden. Lokale Migrationen und Admin-Login erfolgreich | Gelöst und geprüft |

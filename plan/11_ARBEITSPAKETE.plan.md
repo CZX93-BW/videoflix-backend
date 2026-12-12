@@ -87,7 +87,8 @@ GitHub. P03c ergänzt Logout und Refresh-Blacklist. Alle 79 Tests sowie
 Systemcheck, Migrationsprüfung und Ruff sind im Windows-Docker-Setup bestanden.
 P03c ist bis 9fa2024 auf GitHub. P04a ergänzt die Passwortbestätigung.
 Alle 88 Tests, Systemcheck, Migrationsprüfung und Ruff sind im
-Windows-Docker-Setup bestanden. P04b bindet die Reset-Mail an.
+Windows-Docker-Setup bestanden. P04a ist bis 287e1ab auf GitHub. P04b ergänzt
+die Reset-Anfrage und den Mailjob. Die lokale Docker-Prüfung folgt vor P04c.
 
 ## Startreihenfolge
 

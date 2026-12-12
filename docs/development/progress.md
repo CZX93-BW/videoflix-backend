@@ -16,7 +16,8 @@
 | 11.12.2026 | P03b | Token-Refresh und Prüfung des Access-Cookies umgesetzt und lokal im Windows-Docker-Setup geprüft. Alle 73 Tests, Systemcheck, Migrationsprüfung und Ruff bestanden. |
 | 12.12.2026 | P03c | Logout, Refresh-Blacklist und Ablauf der Cookies lokal im Windows-Docker-Setup geprüft. Alle 79 Tests, Systemcheck, Migrationsprüfung und Ruff bestanden. |
 | 12.12.2026 | P04a | Passwortwechsel mit Reset-Link und Origin-Prüfung umgesetzt. Alle 88 Tests, Systemcheck, Migrationsprüfung und Ruff im Windows-Docker-Setup bestanden. |
+| 12.12.2026 | P04b | Reset-Anfrage und Reset-Mail über RQ umgesetzt. Lokale Docker-Prüfung offen. |
 
-P01 bis P03c sind lokal geprüft und bis 9fa2024 auf GitHub übertragen.
-P04a ist lokal geprüft. P04b ergänzt die Anforderung und den Versand von Reset-Mails.
+P01 bis P04a sind lokal geprüft und bis 287e1ab auf GitHub übertragen.
+P04b steht zur lokalen Prüfung bereit. P04c prüft den Browser- und SMTP-Ablauf.
 Die Ergebnisse stehen im [Testprotokoll](test_results.md).

@@ -81,6 +81,13 @@ Der Django-Generator verwendet einen eigenen Salt für API-Reset-Links und
 an der E-Mail-Adresse. Eine Transaktion mit Zeilensperre hält Tokenprüfung,
 Passwortvalidierung und Speichern zusammen. Bei gleichzeitigen Anfragen kann nur
 ein Passwortwechsel gelingen. Aktivierung und Passwortbestätigung teilen die
-UID-Auflösung, verwenden aber getrennte Tokens und Laufzeiten. Die Anforderung
-von Reset-Mails folgt in P04b. Die Behandlung bereits ausgestellter JWTs bei
-Passwort-Reset bleibt als eigene Entscheidung offen.
+UID-Auflösung, verwenden aber getrennte Tokens und Laufzeiten. Die Behandlung
+bereits ausgestellter JWTs bei Passwort-Reset bleibt als eigene Entscheidung offen.
+
+## Reset-Anfrage in P04b
+
+Die Reset-Anfrage prüft Eingabe und Origin. Login und Reset verwenden dieselbe
+E-Mail-Suche. Für jede gültige E-Mail-Adresse liefert der Endpunkt dieselbe
+200-Antwort. Die Queue erhält den beim Anfordern erzeugten Token für das
+zulässige Konto. Die bekannten Unterschiede in der Verarbeitungszeit bleiben
+als Prüfpunkte in der Sicherheitsdokumentation.

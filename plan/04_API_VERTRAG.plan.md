@@ -96,7 +96,11 @@ Response 200 für gültige E-Mail-Eingabe, unabhängig von Account-Existenz:
 ```json
 {"detail":"An email has been sent to reset your password."}
 ```
-Nur geeignete vorhandene Accounts erhalten eine Mail. Die Antwort bestätigt nicht, ob tatsächlich eine Mail versendet wurde.
+Nur aktive Konten mit verwendbarem Passwort erhalten einen Versandjob. Bei
+ungültiger Eingabe liefert der Endpunkt 400 mit `{"detail":"Invalid email address."}`,
+bei verbotenem Origin 403. Für alle gültigen Adressen bleibt die 200-Antwort
+gleich, auch wenn ein Job nicht in die Queue gestellt werden kann. Die Antwort
+enthält weder den Token noch Angaben zum Konto und bestätigt keine Zustellung.
 
 ## API-07 – Password confirm
 

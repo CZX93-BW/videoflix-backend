@@ -70,3 +70,12 @@ die parallele Verwendung desselben Links. Ein geändertes Passwort oder eine
 geänderte E-Mail-Adresse macht den Link ungültig. Noch offene Punkte sind die
 Antwortzeiten beim Anfordern einer Mail und die Behandlung bestehender JWTs
 nach einem Passwort-Reset.
+
+## P04b – Reset-Anfrage
+
+Gültige Adressen erhalten unabhängig vom Konto und von Redis-Fehlern dieselbe
+öffentliche Antwort. Nur für zulässige Konten wird ein Auftrag eingereiht.
+Dadurch sind Unterschiede in der Antwortzeit möglich. Der Worker prüft Konto
+und Token vor dem Versand. Der Jobtitel und die protokollierten Versandfehler
+enthalten keine Mailadresse, keinen Token und keine SMTP-Antwort. Lokale
+Console-Mails und Zugriffslogs mit Reset-Pfaden bleiben vertraulich.

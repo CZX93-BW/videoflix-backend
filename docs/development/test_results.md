@@ -334,3 +334,24 @@ Docker Compose meldete alle vier Dienste als laufend und PostgreSQL als healthy.
 
 Der vollständige Ablauf vom Anfordern der Reset-Mail bis zum Passwortwechsel
 folgt mit P04b und P04c.
+
+## 12.12.2026 · P04b, Reset-Anfrage und Reset-Mail
+
+Der Komponentenlauf setzt auf GitHub-Revision 287e1ab auf und verwendet
+Python 3.12.16 auf Alpine, Django 5.2.20, PostgreSQL 19.0 und Redis 8.12.1.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| TDD-Rotphase | Die neue Testdatei scheitert zunächst an der noch fehlenden Aufgabe für den Reset-Versand. Die 88 vorhandenen Tests bestehen. |
+| Django-Tests | 96 Tests in 16,315 Sekunden bestanden. |
+| Reset-Ablauf | Der Endpunkt reiht einen realen Redis-Job ein. Der ausgeführte Job hinterlegt die Mail im Testspeicher. Der Link führt zur Kursseite, wechselt das Passwort über die API und ist danach ungültig. |
+| Mail | Empfänger, Betreff, Plain Text, HTML, eingebettetes Logo und Frist von einer Stunde geprüft. |
+| Antwort und Versand | Unbekannte, inaktive und nicht nutzbare Konten erhalten dieselbe 200-Antwort ohne Job. Redis-Ausfall lässt den öffentlichen Response unverändert. Temporäre SMTP-Fehler führen zu bis zu drei Wiederholungen, dauerhafte Fehler werden ohne Originalantwort protokolliert. |
+| Verzögerter Job | Abgelaufene Links, geänderte E-Mail oder Passwörter sowie gelöschte oder deaktivierte Konten führen zu keinem Versand. |
+| Origin und Eingabe | Verbotene Origins liefern 403. Ungültige Eingaben liefern 400. CORS-Preflight bleibt möglich. |
+| Coverage | 533 von 533 Anweisungen ausgeführt, 100 % Zeilenabdeckung. 57 von 58 Zweigen ausgeführt, 98,3 %. Die Konsole zeigt 99 % kombiniert. |
+| Checks | Systemcheck, Migrationsprüfung, Ruff und Grenze von 14 Zeilen pro Funktionskörper bestanden. |
+| Patch | Auf LF- und CRLF-Arbeitskopien von 287e1ab geprüft. |
+
+Die lokale Windows-Docker-Prüfung steht noch aus. Versand über IONOS und
+Browsertest mit dem Kursfrontend folgen in P04c.

@@ -96,3 +96,13 @@ auf eine Stunde gesetzt. Das Limit für Aktivierungslinks bleibt separat.
 Beim Passwortwechsel wird `validate_password` mit dem konkreten Konto
 aufgerufen, damit auch die Ähnlichkeit zum Konto geprüft wird.
 [Django: Password validation](https://docs.djangoproject.com/en/5.2/topics/auth/passwords/#password-validation)
+
+## 12.12.2026 – Reset-Mail
+
+Django rendert die Text- und HTML-Vorlagen. Beide Account-Mails verwenden die
+gleiche Multipart-Funktion mit eingebettetem Kurslogo.
+[Django: Sending email](https://docs.djangoproject.com/en/5.2/topics/email/#sending-multiple-content-versions)
+
+Der Reset-Job verwendet den bei der Anfrage ausgestellten Token. Ein erneuter
+Kontocheck verhindert den Versand alter Links nach Passwort- oder E-Mail-Änderung.
+Die SMTP-Fehlerbehandlung wird mit der Aktivierungsmail geteilt.

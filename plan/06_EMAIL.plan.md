@@ -36,7 +36,7 @@ Aktivierung: `/pages/auth/activate.html?uid=<uidb64>&token=<token>`.
 
 Reset: `/pages/auth/confirm_password.html?uid=<uidb64>&token=<token>`.
 
-Bei Aktivierung muss der per API zurückgegebene Token mit dem verschickten Token übereinstimmen. Bei Reset soll ein verspäteter Job keinen veralteten oder inzwischen ungültigen Link verschicken. Der genaue Job-Payload wird unter Beachtung des Geheimnisschutzes festgelegt; RQ/Redis-Zugriff bleibt intern. Eine 200-/201-Antwort bestätigt die Annahme der Anfrage, nicht eine SMTP-Zustellung.
+Bei Aktivierung muss der per API zurückgegebene Token mit dem verschickten Token übereinstimmen. Bei Reset soll ein verspäteter Job keinen veralteten oder inzwischen ungültigen Link verschicken. Der Job erhält die Konto-ID und den ursprünglichen Token. RQ und Redis sind nur intern erreichbar. Eine 200-/201-Antwort bestätigt die Annahme der Anfrage, nicht eine SMTP-Zustellung.
 
 ## Lern- und Testpunkte
 
@@ -61,3 +61,12 @@ permanente SMTP-Fehler werden ohne vertrauliche Serverantwort weitergegeben.
 SMTP kann bei einer unterbrochenen Bestätigung doppelt zustellen; genau-einmaliger
 Versand wird nicht zugesichert. Reale Mailclient-Darstellung und IONOS-Test bleiben
 offen. Die Registrierung wird erst in P02c angebunden.
+
+## Umsetzung in P04b
+
+Die Reset-Mail verwendet die Text- und HTML-Ausgabe und das eingebettete Logo aus
+der gemeinsamen Mail-Logik. Button und Position des Logos folgen dem Kursdesign.
+Im Text steht eine Stunde, passend zur tatsächlichen Token-Laufzeit. Der Worker
+prüft den Token erneut und überspringt abgelaufene oder inzwischen ungültige
+Links. Der Link führt auf die Bestätigungsseite des Kursfrontends. Der Versand
+über IONOS und die Darstellung im Mailclient folgen in P04c.

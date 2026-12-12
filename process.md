@@ -145,3 +145,12 @@ Anfragen. Der Endpunkt nutzt die vorhandene Origin-Prüfung und prüft das
 neue Passwort gegen die Django-Validatoren. Unter Windows mit Docker Desktop
 bestehen alle 88 Tests in 10,558 Sekunden. Systemcheck, Migrationsprüfung und
 Ruff sind sauber. Anforderung und Versand der Reset-Mail folgen in P04b.
+
+## 12.12.2026 – P04b, Reset-Anfrage und Reset-Mail
+
+P04a ist mit lokalem Testnachweis bis 287e1ab auf GitHub. P04b ergänzt die
+Reset-Anfrage und die HTML- und Text-Mail. Die öffentliche Antwort bleibt
+gleich, wenn ein Konto fehlt oder Redis den Job nicht annimmt. Der Worker
+prüft den ursprünglichen Token vor der Zustellung. Der Integrationstest
+folgt einer in Redis gespeicherten Testaufgabe bis zum Passwortwechsel.
+Der Versand an ein echtes IONOS-Postfach und der Browserlauf folgen in P04c.
