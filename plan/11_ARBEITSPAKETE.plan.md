@@ -55,6 +55,14 @@ Authentifizierungsendpunkte verwendet.
 | P03b | Refresh aus dem Cookie und Prüfung von Access-Cookies für geschützte API-Endpunkte | P03a |
 | P03c | Logout, Refresh-Blacklist und Löschen der Cookies | P03b |
 
+## Teilpakete für P04
+
+| Paket | Inhalt | Abhängigkeit |
+| --- | --- | --- |
+| P04a | Einmaliger Passwortwechsel mit Reset-Link und Origin-Prüfung | P03 |
+| P04b | Anforderung eines Reset-Links, Reset-Mail und Versand über RQ | P04a, P02b |
+| P04c | Lokale Mail-Integration mit Kursfrontend und IONOS-Test | P04b |
+
 ## Stand am 12.12.2026
 
 P01a und P01b wurden lokal übernommen, versioniert und auf GitHub übertragen.
@@ -77,7 +85,9 @@ Prüfung des Access-Cookies. Alle 73 Tests sowie Systemcheck, Migrationsprüfung
 und Ruff sind im Windows-Docker-Setup bestanden. P03b ist bis 97ea01b auf
 GitHub. P03c ergänzt Logout und Refresh-Blacklist. Alle 79 Tests sowie
 Systemcheck, Migrationsprüfung und Ruff sind im Windows-Docker-Setup bestanden.
-Als Nächstes folgt der Passwort-Reset in P04.
+P03c ist bis 9fa2024 auf GitHub. P04a ergänzt die Passwortbestätigung.
+Alle 88 Tests, Systemcheck, Migrationsprüfung und Ruff sind im
+Windows-Docker-Setup bestanden. P04b bindet die Reset-Mail an.
 
 ## Startreihenfolge
 

@@ -300,3 +300,37 @@ Docker Compose meldete alle vier Dienste als laufend und PostgreSQL als healthy.
 | Ruff | Lint bestanden, 62 Dateien bereits korrekt formatiert. |
 
 Der Browsertest mit dem Kursfrontend steht noch aus.
+
+## 12.12.2026 · P04a, Passwortbestätigung
+
+Der Komponentenlauf setzt auf GitHub-Revision 9fa2024 auf und verwendet
+Python 3.12.16 auf Alpine, Django 5.2.20, PostgreSQL 19.0 und Redis 8.12.1.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| TDD-Rotphase | Die neue Testdatei scheitert zunächst am noch fehlenden Reset-Generator. Die 79 vorhandenen Tests bestehen. |
+| Django-Tests | 88 Tests in 15,846 Sekunden bestanden. |
+| Passwortwechsel | Der gültige Link ersetzt den Passwort-Hash und liefert 200 ohne Cookies. Danach gelingt der Login nur mit dem neuen Passwort. Ein zweiter Aufruf mit demselben Link liefert 400. |
+| Linkprüfung | Ungültige UID, manipulierte Tokens, abgelaufene Links, fremde Konten, andere Token-Zwecke und geänderte E-Mail liefern 400. Inaktive Konten und Konten ohne verwendbares Passwort sind ausgeschlossen. |
+| Laufzeit | Ein Link ist nach genau einer Stunde gültig. Eine Sekunde später ist er abgelaufen. |
+| Eingaben und Origin | Fehlerhafte Eingaben liefern 400 und verbrauchen den Link nicht. Fehlender oder verbotener Origin liefert 403, CORS-Preflight bleibt möglich. |
+| Parallele Anfragen | Zwei Anfragen mit demselben Link und unterschiedlichen Passwörtern liefern einmal 200 und einmal 400. Gespeichert wird das Passwort der erfolgreichen Anfrage. |
+| Coverage | 486 von 486 Anweisungen ausgeführt, 100 % Zeilenabdeckung. 51 von 52 Zweigen ausgeführt, 98,1 %. Die Konsole zeigt 99 % kombiniert. |
+| Checks | Systemcheck, Migrationsprüfung, Ruff und Grenze von 14 Zeilen pro Funktionskörper bestanden. |
+| Patch | Auf LF- und CRLF-Arbeitskopien von 9fa2024 geprüft. |
+
+### Lokaler Nachweis unter Windows
+
+Docker Compose meldete alle vier Dienste als laufend und PostgreSQL als healthy.
+
+| Prüfung | Lokales Ergebnis |
+| --- | --- |
+| Django-Systemcheck und Migrationen | Keine Fehler, keine Modelländerungen erkannt. |
+| Django-Tests | 88 Tests in 10,558 Sekunden bestanden. Die PostgreSQL-Testdatenbank wurde angelegt und entfernt. |
+| Zeilenabdeckung | 486 von 486 Anweisungen ausgeführt, 100 %. |
+| Zweigabdeckung | 51 von 52 Zweigen ausgeführt, 98,1 %. Offen bleibt manage.py, 16->exit. |
+| Kombinierte Coverage | 99 % in der Konsolenausgabe. |
+| Ruff | Lint bestanden, 65 Dateien bereits korrekt formatiert. |
+
+Der vollständige Ablauf vom Anfordern der Reset-Mail bis zum Passwortwechsel
+folgt mit P04b und P04c.

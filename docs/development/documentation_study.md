@@ -84,3 +84,15 @@ Der Logout verwendet dieselbe Cookie-Funktion wie Login und Refresh.
 `Max-Age=0` lässt den Cookie ablaufen und die Funktion übernimmt Pfad,
 HttpOnly, SameSite und Secure aus der bestehenden Cookie-Konfiguration.
 [Django: HttpResponse.set_cookie](https://docs.djangoproject.com/en/5.2/ref/request-response/#django.http.HttpResponse.set_cookie)
+
+## 12.12.2026 – Reset-Token und Passwortvalidierung
+
+Der Django-Generator bindet den Token an Kontodaten einschließlich
+Passwort-Hash, E-Mail und Zeitstempel. Ein separater Salt grenzt die API-Links
+vom Standardgenerator ab. Die Laufzeit ist im
+[Setting PASSWORD_RESET_TIMEOUT](https://docs.djangoproject.com/en/5.2/ref/settings/#password-reset-timeout)
+auf eine Stunde gesetzt. Das Limit für Aktivierungslinks bleibt separat.
+
+Beim Passwortwechsel wird `validate_password` mit dem konkreten Konto
+aufgerufen, damit auch die Ähnlichkeit zum Konto geprüft wird.
+[Django: Password validation](https://docs.djangoproject.com/en/5.2/topics/auth/passwords/#password-validation)

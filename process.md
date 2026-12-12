@@ -135,3 +135,13 @@ den Ablauf von der Anmeldung bis zur Ablehnung des gesperrten Refresh-Tokens.
 Unter Windows mit Docker Desktop bestehen alle 79 Tests in 10,115 Sekunden.
 Systemcheck, Migrationsprüfung und Ruff sind sauber. Der Browsertest steht
 noch aus. P04 ergänzt den Passwort-Reset.
+
+## 12.12.2026 – P04a, Passwortbestätigung
+
+P03c ist mit lokalem Testnachweis bis 9fa2024 auf GitHub. P04a ergänzt die
+Passwortbestätigung mit einem eine Stunde gültigen Django-Token. Die
+Zeilensperre verhindert den doppelten Passwortwechsel bei parallelen
+Anfragen. Der Endpunkt nutzt die vorhandene Origin-Prüfung und prüft das
+neue Passwort gegen die Django-Validatoren. Unter Windows mit Docker Desktop
+bestehen alle 88 Tests in 10,558 Sekunden. Systemcheck, Migrationsprüfung und
+Ruff sind sauber. Anforderung und Versand der Reset-Mail folgen in P04b.

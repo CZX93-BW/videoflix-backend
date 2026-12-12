@@ -61,3 +61,12 @@ API-Cookies ablaufen. Eine Anfrage mit fremdem oder fehlendem Origin darf
 weder einen Token sperren noch Cookies löschen. Die API arbeitet auch bei
 abgelaufenem Access-Token. Bereits ausgestellte Access-Tokens bleiben bis zu
 ihrem Ablauf gültig. Andere Sitzungen bleiben angemeldet.
+
+## P04a – Passwortbestätigung
+
+Die Passwortbestätigung verlangt den erlaubten Origin und einen gültigen,
+zweckgebundenen Reset-Token für ein aktives Konto. Die Zeilensperre verhindert
+die parallele Verwendung desselben Links. Ein geändertes Passwort oder eine
+geänderte E-Mail-Adresse macht den Link ungültig. Noch offene Punkte sind die
+Antwortzeiten beim Anfordern einer Mail und die Behandlung bestehender JWTs
+nach einem Passwort-Reset.

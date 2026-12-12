@@ -108,7 +108,13 @@ Response 200:
 ```json
 {"detail":"Your Password has been successfully reset."}
 ```
-UID, Token, Gültigkeit und Passwort prüfen; Hash ersetzen; Token darf nicht erneut verwendet werden.
+Ein erlaubter Origin ist wie beim Login erforderlich. UID und Token bezeichnen
+ein aktives Konto mit verwendbarem Passwort. Der Reset-Token ist eine Stunde
+gültig. Die Passwortfelder müssen übereinstimmen und das neue Passwort muss die
+Django-Validatoren erfüllen. Ein Fehler im Link oder in der Eingabe liefert
+400 mit `{"detail":"Invalid reset link or password."}`. Ein verbotener Origin
+liefert 403. Nach Erfolg ist der Link ungültig. Die Antwort setzt keine Cookies
+und erhält `Cache-Control: no-store`.
 
 ## API-08 – Video list
 

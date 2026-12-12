@@ -73,3 +73,14 @@ Refresh-Cookie übermittelten gültigen Token. Beide Cookies laufen mit
 Login ab. Das gilt auch bei fehlendem oder ungültigem Refresh. Andere
 Refresh-Tokens desselben Kontos bleiben gültig. Bereits ausgestellte
 Access-Tokens laufen mit ihrer regulären Frist ab.
+
+## Passwortbestätigung in P04a
+
+Der Django-Generator verwendet einen eigenen Salt für API-Reset-Links und
+`PASSWORD_RESET_TIMEOUT=3600`. Der Token hängt unter anderem am Passwort-Hash und
+an der E-Mail-Adresse. Eine Transaktion mit Zeilensperre hält Tokenprüfung,
+Passwortvalidierung und Speichern zusammen. Bei gleichzeitigen Anfragen kann nur
+ein Passwortwechsel gelingen. Aktivierung und Passwortbestätigung teilen die
+UID-Auflösung, verwenden aber getrennte Tokens und Laufzeiten. Die Anforderung
+von Reset-Mails folgt in P04b. Die Behandlung bereits ausgestellter JWTs bei
+Passwort-Reset bleibt als eigene Entscheidung offen.
