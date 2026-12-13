@@ -383,3 +383,33 @@ Kursfrontend lief lokal auf 127.0.0.1:5500 und nutzte die API auf 127.0.0.1:8000
 Der vollständige Browserlauf mit Logout und der Vergleich der Maildarstellung
 auf schmalen Geräten bleiben für die spätere Abnahme offen. Mailadresse,
 Passwörter und Links gehören nicht in dieses Protokoll.
+
+## 14.12.2026 · P05a, Videodatenmodell
+
+Der Komponentenlauf setzt auf GitHub-Revision b78e5cf auf und verwendet
+Python 3.12.16 auf Alpine, Django 5.2.20, PostgreSQL 19.0 und Redis 8.12.1.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| TDD-Rotphase | Die neue Testdatei scheitert zunächst am fehlenden Modellmodul. Die 96 vorhandenen Tests bestehen. |
+| Django-Tests | 101 Tests in 16,431 Sekunden bestanden. |
+| Migration | `video_app.0001_initial` auf einer frischen PostgreSQL-Datenbank angewendet. Migrationsprüfung meldet keine offenen Modelländerungen. |
+| Video und Kategorie | Jedes Video gehört zu einer Kategorie und startet als Pending. PostgreSQL lehnt leere Namen, leere Titel, doppelte Kategorienamen und unbekannte Statuswerte ab. Belegte Kategorien sind vor dem Löschen geschützt. |
+| Sortierung | Neuere Videos kommen zuerst. Bei gleichem Erstellungsdatum entscheidet der höhere Primärschlüssel. |
+| Coverage | 561 von 561 Anweisungen ausgeführt, 100 % Zeilenabdeckung. 57 von 58 Zweigen ausgeführt, 98,3 %. Die Konsole zeigt 99 % kombiniert. |
+| Checks | Systemcheck, Migrationsprüfung, Ruff und Grenze von 14 Zeilen pro Funktionskörper bestanden. |
+| Patch | Auf LF- und CRLF-Arbeitskopien von b78e5cf geprüft. |
+
+### Lokaler Nachweis unter Windows
+
+| Prüfung | Lokales Ergebnis |
+| --- | --- |
+| Migration | `video_app.0001_initial` in Docker angewendet. Migrationsprüfung meldet keine offenen Modelländerungen. |
+| Django-Tests | 101 Tests in 11,497 Sekunden bestanden. Die PostgreSQL-Testdatenbank wurde angelegt und entfernt. |
+| Systemcheck | Im Testlauf ohne Befund. |
+| Zeilenabdeckung | 561 von 561 Anweisungen ausgeführt, 100 %. |
+| Zweigabdeckung | 57 von 58 Zweigen ausgeführt, 98,3 %. Offen bleibt manage.py, 16->exit. |
+| Kombinierte Coverage | 99 % in der Konsolenausgabe. |
+| Ruff | Lint bestanden, 71 Dateien bereits korrekt formatiert. |
+
+Dateispeicherung, Upload-Validierung und Admin-Upload folgen in P05b und P05c.

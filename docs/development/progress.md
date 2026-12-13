@@ -18,7 +18,8 @@
 | 12.12.2026 | P04a | Passwortwechsel mit Reset-Link und Origin-Prüfung umgesetzt. Alle 88 Tests, Systemcheck, Migrationsprüfung und Ruff im Windows-Docker-Setup bestanden. |
 | 12.12.2026 | P04b | Reset-Anfrage und Reset-Mail über RQ umgesetzt. Alle 96 Tests, Systemcheck, Migrationsprüfung und Ruff im Windows-Docker-Setup bestanden. |
 | 14.12.2026 | P04c | Aktivierung und Passwort-Reset im Kursfrontend geprüft. Testmail im IONOS-Postfach und Login nach Reset bestätigt. |
+| 14.12.2026 | P05a | Kategorien, Videometadaten und Status mit PostgreSQL-Migration umgesetzt. Migration, 101 Tests, Migrationsprüfung und Ruff im Windows-Docker-Setup bestanden. |
 
-P01 bis P04b sind lokal geprüft und bis edea941 auf GitHub übertragen.
-P04c dokumentiert die lokale Mail-Integration. Als Nächstes folgt P05.
+P01 bis P04c sind lokal geprüft und bis b78e5cf auf GitHub übertragen.
+P05a ist lokal geprüft. P05b ergänzt Dateispeicherung und Upload-Validierung.
 Die Ergebnisse stehen im [Testprotokoll](test_results.md).

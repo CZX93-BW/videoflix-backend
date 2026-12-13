@@ -61,3 +61,10 @@ Commit. Temporäre SMTP-Fehler verwenden den Retry-Rückgabewert von RQ 3.0.1
 Fehler ohne SMTP-Details. Ein gescheitertes Enqueue bleibt für den Aufrufer sichtbar.
 P02c definiert dazu die API-Antwort und Wiederherstellung. Es gibt keine Outbox
 und keinen zusätzlichen Queue-Dienst.
+
+## P05a – Metadaten und Kategorien
+
+Videos referenzieren genau eine Kategorie. `PROTECT` hält die Zuordnung beim
+Löschversuch intakt. Kategorienamen sind eindeutig. PostgreSQL schützt außerdem
+die Pflichtwerte und die zulässigen Videostatus. Die Sortierung verwendet den
+absteigenden Primärschlüssel bei gleichem Erstellungsdatum.

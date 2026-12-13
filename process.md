@@ -166,3 +166,12 @@ ab, da der Benutzername noch ein Platzhalter war. Nach der Korrektur in der
 lokalen Konfiguration kam die Testmail an. Aktivierung und Login mit dem
 IONOS-Testkonto sowie der Login nach dem Reset waren erfolgreich. Die
 Maildarstellung auf schmalen Geräten bleibt für die Abnahme offen.
+
+## 14.12.2026 – P05a, Videodatenmodell
+
+P04c ist bis b78e5cf auf GitHub. P05a legt die erste Migration für Kategorien
+und Videometadaten an. Die Tests prüfen die Statuswerte, den Schutz belegter
+Kategorien und die Sortierung bei gleichem Erstellungsdatum. Unter Windows
+mit Docker Desktop wurde die Migration angewendet. Alle 101 Tests bestanden
+in 11,497 Sekunden. Die Migrationsprüfung und Ruff sind sauber. Dateifelder
+und Upload-Validierung folgen in P05b. Der Admin-Upload folgt in P05c.

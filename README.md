@@ -33,6 +33,11 @@ Account activation accepts signed links for inactive accounts. Links expire afte
 Registration creates an inactive account and queues a plain text and HTML
 activation message with an embedded logo. The RQ worker skips obsolete links.
 
+The video catalogue stores categories, video metadata and processing status in
+PostgreSQL. A new video starts as pending. The catalogue sorts videos by
+creation time with the higher ID first on a tie. Private file storage and admin
+uploads follow in P05b and P05c.
+
 The course Docker setup runs PostgreSQL, Redis, a Python 3.12 Alpine backend and
 Nginx. Gunicorn and the RQ worker share the backend container. FFmpeg and FFprobe
 are installed by the Dockerfile. Python dependencies are pinned in `requirements.txt`.

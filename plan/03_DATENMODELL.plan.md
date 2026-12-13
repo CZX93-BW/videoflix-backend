@@ -39,7 +39,7 @@ E-Mail-Validierung und Datenbank-Constraint müssen Groß-/Kleinschreibung konsi
 | created_at | Erstellungsdatum |
 | updated_at | Änderungsdatum |
 
-Relation Category 1:n Video; eine Kategorie pro Video. Vorschlag: `PROTECT` verhindert das versehentliche Löschen belegter Kategorien. HLS-Pfade werden aus Video-ID und erlaubter Auflösung gebildet, nicht aus ungeprüften Request-Pfaden. Keine Segment-Modelle erforderlich. Die erforderliche Job-/Generationskennung und ein möglicher Fehlerstatus-Text werden bei der Umsetzung festgelegt, falls nötig zur sicheren Wiederholung und Bereinigung.
+Relation Category 1:n Video; eine Kategorie pro Video. `PROTECT` verhindert das versehentliche Löschen belegter Kategorien. HLS-Pfade werden aus Video-ID und erlaubter Auflösung gebildet, nicht aus ungeprüften Request-Pfaden. Keine Segment-Modelle erforderlich. Die erforderliche Job-/Generationskennung und ein möglicher Fehlerstatus-Text werden bei der Umsetzung festgelegt, falls nötig zur sicheren Wiederholung und Bereinigung.
 
 ## Zustände
 
@@ -52,4 +52,11 @@ stateDiagram-v2
   failed --> pending: erneute Verarbeitung
 ```
 
-Nur Ready-Videos dürfen in der Liste erscheinen und über Streaming-Endpunkte ausgeliefert werden. Bei Fehlern bleiben keine teilweise veröffentlichten HLS-Dateien erreichbar. Standardreihenfolge `-created_at`; für gleiche Zeitstempel wird `-id` als stabiler Tie-Breaker vorgeschlagen.
+Nur Ready-Videos dürfen in der Liste erscheinen und über Streaming-Endpunkte ausgeliefert werden. Bei Fehlern bleiben keine teilweise veröffentlichten HLS-Dateien erreichbar. Die Standardreihenfolge ist `-created_at`, dann der absteigende Primärschlüssel bei gleichem Zeitstempel.
+
+## Umsetzung in P05a
+
+Die erste Migration legt Kategorien und Videometadaten an. Datenbankregeln
+prüfen eindeutige und nicht leere Kategorienamen, nicht leere Videotitel und
+zulässige Statuswerte. Der Anfangsstatus ist Pending. Die Felder für Videoquelle
+und Thumbnail folgen zusammen mit den Speicherpfaden in P05b.
