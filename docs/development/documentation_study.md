@@ -106,3 +106,16 @@ gleiche Multipart-Funktion mit eingebettetem Kurslogo.
 Der Reset-Job verwendet den bei der Anfrage ausgestellten Token. Ein erneuter
 Kontocheck verhindert den Versand alter Links nach Passwort- oder E-Mail-Änderung.
 Die SMTP-Fehlerbehandlung wird mit der Aktivierungsmail geteilt.
+
+## 14.12.2026 – Dateispeicher und FFprobe
+
+Django speichert mit `FileField` den Dateipfad relativ zum Storage. Die
+Quelle und das Thumbnail nutzen eigene Pfadfunktionen. Die ID für die
+Pfadbildung steht nach dem ersten Speichern des Datensatzes zur Verfügung.
+[Django FileField](https://docs.djangoproject.com/en/5.2/ref/models/fields/#filefield)
+
+FFprobe gibt ausgewählte Metadaten als JSON aus. `V:0` wählt die erste
+Videospur ohne eingebettetes Titelbild, `rotation` beschreibt die Ausrichtung
+der Spur. Die Containerliste allein unterscheidet MP4 und QuickTime nicht.
+Die Formatkennung `major_brand` ergänzt diese Prüfung.
+[FFprobe](https://ffmpeg.org/ffprobe.html)

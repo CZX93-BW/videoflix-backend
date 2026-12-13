@@ -175,3 +175,13 @@ Kategorien und die Sortierung bei gleichem Erstellungsdatum. Unter Windows
 mit Docker Desktop wurde die Migration angewendet. Alle 101 Tests bestanden
 in 11,497 Sekunden. Die Migrationsprüfung und Ruff sind sauber. Dateifelder
 und Upload-Validierung folgen in P05b. Der Admin-Upload folgt in P05c.
+
+## 14.12.2026 – P05b, Videodateien
+
+P05a ist bis 692941c auf GitHub. P05b legt private Pfade für die Quelle und
+öffentliche Pfade für das Vorschaubild fest. Die FFprobe-Prüfung berücksichtigt
+Rotation und begrenzt MP4-Quellen auf 250 MiB und fünf Minuten. Migration und
+113 Tests bestehen im Komponentenlauf. Synthetische Videos bestätigen die
+Prüfung mit FFprobe. Lokal unter Windows wurde die Migration angewendet.
+113 Tests bestanden in 11,489 Sekunden. Migrationsprüfung und Ruff sind
+sauber. P05c bindet die Prüfung an den Django Admin.

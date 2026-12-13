@@ -21,7 +21,7 @@ Die folgenden Punkte stammen aus der statischen Analyse vom 07.12.2026 und den a
 | I-13 | DA-README nutzt ältere Staticfiles-Einstellung | STORAGES mit WhiteNoise konfiguriert. collectstatic beim ersten Start und nach Neuerstellen der Container erfolgreich | Gelöst und geprüft |
 | I-14 | Floating Image-Tags und Alpine | Paketinstallation und lokaler Build bestanden. Genaue lokale Image-Versionen zur Abnahme erfassen | Teilweise geprüft |
 | I-15 | .dockerignore berücksichtigt .venv/private Daten nicht explizit | Build-Kontext sauber halten; Persistenz/Rebuild prüfen | Offen |
-| I-16 | Definition Mindestauflösung, Uploadgröße und Dauer noch nicht vollständig | Validierungsgrenzen vor P05 konkretisieren | Offen |
+| I-16 | Mindestauflösung, Uploadgröße und Dauer | P05b definiert 1080 Pixel sichtbare Höhe, 250 MiB und fünf Minuten. Verarbeitungszeit in P06 prüfen. | Erledigt |
 | I-17 | E-Mail-Design und SMTP | SMTP-Zustellung und Nutzung der Links über IONOS geprüft. Vergleich der Maildarstellung auf schmalen Geräten steht aus. | Versand geprüft |
 | I-18 | Enqueue-Fehler, Cache-Race und Worker-Abbruch | Registrierung meldet Enqueue-Fehler mit 503. Admin kann für dasselbe inaktive Konto erneut einreihen. Cache und Videojobs folgen. | Für Registrierung geprüft |
 | I-19 | Lizenz enthält Bedingungen und Laufzeitklausel | Attribution und Lizenzumfang für Abgabe/Weiterverwendung prüfen | Offen |

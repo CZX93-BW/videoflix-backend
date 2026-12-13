@@ -35,8 +35,13 @@ activation message with an embedded logo. The RQ worker skips obsolete links.
 
 The video catalogue stores categories, video metadata and processing status in
 PostgreSQL. A new video starts as pending. The catalogue sorts videos by
-creation time with the higher ID first on a tie. Private file storage and admin
-uploads follow in P05b and P05c.
+creation time with the higher ID first on a tie.
+
+Original videos use private storage at `protected_media/videos/<id>/original.mp4`.
+Generated thumbnails use `media/thumbnails/<id>.jpg`. FFprobe checks that an
+upload is an MP4 with a video track and at least 1080 pixels of visible height
+after rotation. The local limits are 250 MiB and five minutes. The admin upload
+workflow will connect this validator in P05c.
 
 The course Docker setup runs PostgreSQL, Redis, a Python 3.12 Alpine backend and
 Nginx. Gunicorn and the RQ worker share the backend container. FFmpeg and FFprobe

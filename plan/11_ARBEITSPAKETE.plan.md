@@ -101,7 +101,10 @@ Migrationsprüfung und Ruff sind im Windows-Docker-Setup bestanden. P04b ist
 bis edea941 auf GitHub. In P04c wurden Aktivierung, Login, Passwort-Reset und
 die IONOS-Zustellung lokal geprüft. P04c ist bis b78e5cf auf GitHub.
 P05a legt Kategorien und Videometadaten an. Migration, 101 Tests,
-Migrationsprüfung und Ruff sind im Windows-Docker-Setup bestanden.
+Migrationsprüfung und Ruff sind im Windows-Docker-Setup bestanden. P05a ist bis
+692941c auf GitHub. P05b ergänzt Dateifelder und FFprobe-Prüfung. Migration,
+113 Tests, Migrationsprüfung und Ruff sind im Windows-Docker-Setup bestanden. P05c verbindet die
+Prüfung mit dem Admin-Upload.
 
 ## Startreihenfolge
 

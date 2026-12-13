@@ -4,7 +4,14 @@
 
 ## Upload und Dateistruktur
 
-Verwaltung im Django Admin. MP4 mit gültigem Videostream und mindestens 1080p, geprüft über FFprobe und nicht allein anhand der Endung. Keine künstliche Hochskalierung. Vorschlag für die Definition: bei 16:9 mindestens 1920 × 1080; andere Seitenverhältnisse bei Umsetzung so prüfen, dass alle Zielhöhen ohne Upscaling erzeugbar sind. Rotation, ungerade Pixelmaße und Videos ohne Audio gesondert testen. Nginx erlaubt Uploads bis 2G; die zulässige Anwendungsgrenze und Laufzeitgrenze sind vor Freigabe der Upload-Validierung festzulegen.
+P05b prüft MP4-Format, Videospur, Dauer und sichtbare Höhe mit FFprobe.
+Die Mindesthöhe beträgt 1080 Pixel nach Drehung. Andere Seitenverhältnisse,
+ungerade Pixelmaße und Videos ohne Audio sind zulässig. Die Konvertierung
+soll die Zielhöhen ohne Hochskalierung erzeugen.
+
+Für die lokale Abgabe gelten 250 MiB pro Datei, fünf Minuten Videodauer und
+15 Sekunden je FFprobe-Aufruf. Die Nginx-Grenze von 2G stammt aus der
+Docker-Vorlage. P05c bindet die Prüfung in das Upload-Formular im Admin ein.
 
 ```text
 protected_media/videos/<id>/original.mp4

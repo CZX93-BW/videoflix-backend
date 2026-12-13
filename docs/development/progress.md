@@ -19,7 +19,8 @@
 | 12.12.2026 | P04b | Reset-Anfrage und Reset-Mail über RQ umgesetzt. Alle 96 Tests, Systemcheck, Migrationsprüfung und Ruff im Windows-Docker-Setup bestanden. |
 | 14.12.2026 | P04c | Aktivierung und Passwort-Reset im Kursfrontend geprüft. Testmail im IONOS-Postfach und Login nach Reset bestätigt. |
 | 14.12.2026 | P05a | Kategorien, Videometadaten und Status mit PostgreSQL-Migration umgesetzt. Migration, 101 Tests, Migrationsprüfung und Ruff im Windows-Docker-Setup bestanden. |
+| 14.12.2026 | P05b | Dateifelder, Speicherpfade und FFprobe-Prüfung umgesetzt. Migration, 113 Tests, Migrationsprüfung und Ruff im Windows-Docker-Setup bestanden. |
 
-P01 bis P04c sind lokal geprüft und bis b78e5cf auf GitHub übertragen.
-P05a ist lokal geprüft. P05b ergänzt Dateispeicherung und Upload-Validierung.
+P05a ist lokal geprüft und bis 692941c auf GitHub übertragen.
+P05b ist lokal geprüft. Der Admin-Upload folgt in P05c.
 Die Ergebnisse stehen im [Testprotokoll](test_results.md).

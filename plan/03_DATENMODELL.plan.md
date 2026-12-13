@@ -60,3 +60,11 @@ Die erste Migration legt Kategorien und Videometadaten an. Datenbankregeln
 prüfen eindeutige und nicht leere Kategorienamen, nicht leere Videotitel und
 zulässige Statuswerte. Der Anfangsstatus ist Pending. Die Felder für Videoquelle
 und Thumbnail folgen zusammen mit den Speicherpfaden in P05b.
+
+## Umsetzung in P05b
+
+Die Quelldatei liegt im geschützten Speicher, das später erzeugte Thumbnail
+im öffentlichen Medienspeicher. Beide Pfade verwenden die ID des gespeicherten
+Videos. Bestehende Datensätze erhalten leere Dateifelder. Das Thumbnail ist
+im Formular nicht bearbeitbar. Der Admin-Upload und die Erzeugung des
+Thumbnails folgen in P05c und P06.

@@ -413,3 +413,32 @@ Python 3.12.16 auf Alpine, Django 5.2.20, PostgreSQL 19.0 und Redis 8.12.1.
 | Ruff | Lint bestanden, 71 Dateien bereits korrekt formatiert. |
 
 Dateispeicherung, Upload-Validierung und Admin-Upload folgen in P05b und P05c.
+
+## 14.12.2026 · P05b, Videodateien
+
+Der Komponentenlauf setzt auf 692941c auf und verwendet Python 3.12.16 auf
+Alpine, Django 5.2.20, PostgreSQL 19.0, Redis 8.12.1 und FFprobe 8.1.4.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| TDD-Rotphase | Die neue Testdatei scheitert zunächst am fehlenden Validierungsmodul. Die 101 vorhandenen Tests bestehen. |
+| Django-Tests | 113 Tests in 16,437 Sekunden bestanden. |
+| Migration | `video_app.0002_video_thumbnail_video_video_file` auf PostgreSQL angewendet. Migrationsprüfung meldet keine offenen Modelländerungen. |
+| Speicherung | Quelle und Thumbnail verwenden Pfade mit Video-ID. Die Quelle hat keine öffentliche URL. Die Datei wird für die Prüfung nur bei einem In-Memory-Upload kurzzeitig auf die Festplatte kopiert. |
+| Upload-Prüfung | Endung, Container, Videospur, Dauer, Dateigröße, Rotation und Mindesthöhe geprüft. FFprobe-Fehler und Timeout liefern Validierungsfehler. |
+| FFprobe mit Testdateien | Sechs synthetische Dateien geprüft. Angenommen wurden eine 1080p-MP4 ohne Ton und eine auf 1080 Pixel sichtbare Höhe gedrehte MP4. Abgelehnt wurden zwei zu niedrige Videos, eine umbenannte MOV-Datei und eine MP4 mit reiner Tonspur. |
+| Coverage | 648 von 648 Anweisungen und 83 von 84 Zweigen ausgeführt. Die Konsole zeigt 99 % kombiniert. |
+| Checks | Systemcheck, Migrationsprüfung, Ruff und Grenze von 14 Zeilen pro Funktionskörper bestanden. |
+| Patch | Auf LF- und CRLF-Arbeitskopien von 692941c geprüft. |
+
+### Lokaler Nachweis unter Windows
+
+| Prüfung | Lokales Ergebnis |
+| --- | --- |
+| Migration | `video_app.0002_video_thumbnail_video_video_file` erfolgreich angewendet. Migrationsprüfung meldet keine offenen Modelländerungen. |
+| Django-Tests | 113 Tests in 11,489 Sekunden bestanden. Die PostgreSQL-Testdatenbank wurde angelegt und entfernt. |
+| Systemcheck | Im Testlauf ohne Befund. |
+| Coverage | 648 von 648 Anweisungen und 83 von 84 Zweigen ausgeführt. Die Konsole zeigt 99 % kombiniert. |
+| Ruff | Lint bestanden, 74 Dateien bereits korrekt formatiert. |
+
+Der Upload im Admin folgt in P05c.
