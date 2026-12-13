@@ -2,6 +2,12 @@
 
 from django.db import models
 
+from video_app.storage import (
+    protected_video_storage,
+    video_source_path,
+    video_thumbnail_path,
+)
+
 
 class Category(models.Model):
     """Group videos by genre."""
@@ -37,6 +43,12 @@ class Video(models.Model):
     )
     title = models.CharField(max_length=200)
     description = models.TextField()
+    video_file = models.FileField(
+        upload_to=video_source_path, storage=protected_video_storage, blank=True
+    )
+    thumbnail = models.FileField(
+        upload_to=video_thumbnail_path, blank=True, editable=False
+    )
     status = models.CharField(
         max_length=10, choices=VideoStatus, default=VideoStatus.PENDING
     )
