@@ -8,7 +8,7 @@ select = ["E", "F", "I", "UP"]
 
 [tool.coverage.run]
 branch = true
-source = ["auth_app", "core", "manage"]
+source = ["auth_app", "core", "manage", "video_app"]
 omit = ["*/migrations/*", "*/tests/*"]
 
 [tool.coverage.report]
