@@ -156,3 +156,13 @@ folgt einer in Redis gespeicherten Testaufgabe bis zum Passwortwechsel.
 Unter Windows mit Docker Desktop bestehen alle 96 Tests in 11,197 Sekunden.
 Systemcheck, Migrationsprüfung und Ruff sind sauber. Der Versand an ein echtes
 IONOS-Postfach und der Browserlauf folgen in P04c.
+
+## 14.12.2026 – P04c, Mail-Integration
+
+P04b ist bis edea941 auf GitHub. Im Kursfrontend funktionierten die
+Aktivierung und der Passwortwechsel mit Console-Mail. Der Login akzeptierte
+anschließend das neue Passwort. IONOS lehnte den ersten SMTP-Versuch mit 535
+ab, da der Benutzername noch ein Platzhalter war. Nach der Korrektur in der
+lokalen Konfiguration kam die Testmail an. Aktivierung und Login mit dem
+IONOS-Testkonto sowie der Login nach dem Reset waren erfolgreich. Die
+Maildarstellung auf schmalen Geräten bleibt für die Abnahme offen.

@@ -367,3 +367,19 @@ Docker Compose meldete alle vier Dienste als laufend und PostgreSQL als healthy.
 | Ruff | Lint bestanden, 66 Dateien bereits korrekt formatiert. |
 
 Versand über IONOS und Browsertest mit dem Kursfrontend folgen in P04c.
+
+## 14.12.2026 · P04c, Kursfrontend und IONOS
+
+Manueller Test unter Windows mit Docker Desktop auf Basis von `edea941`. Das
+Kursfrontend lief lokal auf 127.0.0.1:5500 und nutzte die API auf 127.0.0.1:8000.
+
+| Prüfung | Beobachtung |
+| --- | --- |
+| Aktivierung mit Console-Backend | Der RQ-Job schrieb die Aktivierungsmail ins Docker-Protokoll. Die Kursseite bestätigte die Aktivierung. |
+| Reset mit Console-Backend | Reset-Mail im Protokoll gefunden. Link zeigte das Passwortformular. Änderung wurde bestätigt. Das alte Passwort wurde abgelehnt, der Login mit dem neuen gelang. |
+| SMTP-Test | IONOS Webmail war erreichbar. Der erste Versand scheiterte mit SMTP 535, weil der SMTP-Benutzer in der lokalen Konfiguration noch ein Platzhalter war. Nach Korrektur und Neuerstellung des Backend-Containers meldete Django eine versendete Nachricht. Die Testmail wurde im Postfach bestätigt. |
+| IONOS und Kursfrontend | Registrierung mit der Testpostfachadresse, Aktivierung und Login waren erfolgreich. Nach dem Reset wurde der Login erneut bestätigt. |
+
+Der vollständige Browserlauf mit Logout und der Vergleich der Maildarstellung
+auf schmalen Geräten bleiben für die spätere Abnahme offen. Mailadresse,
+Passwörter und Links gehören nicht in dieses Protokoll.

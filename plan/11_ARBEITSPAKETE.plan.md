@@ -63,7 +63,7 @@ Authentifizierungsendpunkte verwendet.
 | P04b | Anforderung eines Reset-Links, Reset-Mail und Versand über RQ | P04a, P02b |
 | P04c | Lokale Mail-Integration mit Kursfrontend und IONOS-Test | P04b |
 
-## Stand am 12.12.2026
+## Stand am 14.12.2026
 
 P01a und P01b wurden lokal übernommen, versioniert und auf GitHub übertragen.
 P01c wurde lokal übernommen und unter Windows mit Docker Desktop geprüft.
@@ -89,8 +89,9 @@ P03c ist bis 9fa2024 auf GitHub. P04a ergänzt die Passwortbestätigung.
 Alle 88 Tests, Systemcheck, Migrationsprüfung und Ruff sind im
 Windows-Docker-Setup bestanden. P04a ist bis 287e1ab auf GitHub. P04b ergänzt
 die Reset-Anfrage und den Mailjob. Alle 96 Tests sowie Systemcheck,
-Migrationsprüfung und Ruff sind im Windows-Docker-Setup bestanden. In P04c
-folgen Browserlauf und IONOS-Test.
+Migrationsprüfung und Ruff sind im Windows-Docker-Setup bestanden. P04b ist
+bis edea941 auf GitHub. In P04c wurden Aktivierung, Login, Passwort-Reset und
+die IONOS-Zustellung lokal geprüft. Als Nächstes folgt P05.
 
 ## Startreihenfolge
 

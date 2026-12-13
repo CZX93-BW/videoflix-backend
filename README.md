@@ -107,8 +107,8 @@ artifacts. The course Dockerfile copies the build context into the image.
 ## Frontend and demo
 
 The course frontend uses `http://127.0.0.1:5500` and calls the API at
-`http://127.0.0.1:8000/api/`. The current local smoke test uses Django Admin.
-The browser demo follows the implementation of the authentication and video APIs.
+`http://127.0.0.1:8000/api/`. Registration, activation and the password reset
+flow were checked with the course frontend on Windows.
 
 ## API endpoints
 
@@ -190,7 +190,17 @@ public response. Try the request again once the queue is available.
 
 The local default is the console backend, which writes mail contents to the
 backend logs. Keep those logs private. Automated tests use the in-memory backend
-and do not send external emails. Real IONOS delivery is still pending.
+and do not send external emails. Delivery through an IONOS mailbox was verified
+from Docker using `smtp.ionos.de` on port 587 with STARTTLS. Use the complete
+mailbox address as both `EMAIL_HOST_USER` and `DEFAULT_FROM_EMAIL`. Set
+`EMAIL_USE_TLS=True`, `EMAIL_USE_SSL=False` and
+`EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend` in your local `.env`.
+Use the mailbox password for `EMAIL_HOST_PASSWORD`. Recreate the backend after
+changing the environment.
+
+```sh
+docker compose up -d --no-deps --force-recreate backend
+```
 
 ## Development approach
 
@@ -248,5 +258,5 @@ for independently written backend code.
 
 ## Scope
 
-Videoflix is a local backend submission for the course. IONOS SMTP verification
-and HLS playback follow in the remaining work packages.
+Videoflix is a local backend submission for the course. HLS playback follows
+in the remaining work packages.

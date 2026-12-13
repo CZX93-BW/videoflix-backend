@@ -70,3 +70,12 @@ Im Text steht eine Stunde, passend zur tatsächlichen Token-Laufzeit. Der Worker
 prüft den Token erneut und überspringt abgelaufene oder inzwischen ungültige
 Links. Der Link führt auf die Bestätigungsseite des Kursfrontends. Der Versand
 über IONOS und die Darstellung im Mailclient folgen in P04c.
+
+## Prüfung in P04c
+
+Aktivierung und Passwort-Reset wurden zuerst mit dem Console-Backend im
+Kursfrontend geprüft. Die echte Testmail kam anschließend über
+`smtp.ionos.de:587` mit STARTTLS im IONOS-Postfach an. Aktivierung und Login
+funktionierten auch mit dem IONOS-Testkonto. Der Login nach dem Reset wurde
+bestätigt. Der Vergleich der Darstellung auf schmalen Geräten bleibt offen.
+Details stehen im [Testprotokoll](../docs/development/test_results.md).

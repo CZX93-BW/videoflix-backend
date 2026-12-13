@@ -17,7 +17,8 @@
 | 12.12.2026 | P03c | Logout, Refresh-Blacklist und Ablauf der Cookies lokal im Windows-Docker-Setup geprüft. Alle 79 Tests, Systemcheck, Migrationsprüfung und Ruff bestanden. |
 | 12.12.2026 | P04a | Passwortwechsel mit Reset-Link und Origin-Prüfung umgesetzt. Alle 88 Tests, Systemcheck, Migrationsprüfung und Ruff im Windows-Docker-Setup bestanden. |
 | 12.12.2026 | P04b | Reset-Anfrage und Reset-Mail über RQ umgesetzt. Alle 96 Tests, Systemcheck, Migrationsprüfung und Ruff im Windows-Docker-Setup bestanden. |
+| 14.12.2026 | P04c | Aktivierung und Passwort-Reset im Kursfrontend geprüft. Testmail im IONOS-Postfach und Login nach Reset bestätigt. |
 
-P01 bis P04a sind lokal geprüft und bis 287e1ab auf GitHub übertragen.
-P04b ist lokal geprüft. P04c prüft den Browser- und SMTP-Ablauf.
+P01 bis P04b sind lokal geprüft und bis edea941 auf GitHub übertragen.
+P04c dokumentiert die lokale Mail-Integration. Als Nächstes folgt P05.
 Die Ergebnisse stehen im [Testprotokoll](test_results.md).
