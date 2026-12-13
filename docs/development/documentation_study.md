@@ -119,3 +119,10 @@ Videospur ohne eingebettetes Titelbild, `rotation` beschreibt die Ausrichtung
 der Spur. Die Containerliste allein unterscheidet MP4 und QuickTime nicht.
 Die Formatkennung `major_brand` ergänzt diese Prüfung.
 [FFprobe](https://ffmpeg.org/ffprobe.html)
+
+## 14.12.2026 – Upload im Admin
+
+Das Admin-Formular prüft die Datei vor dem Speichern. `save_model` speichert
+zuerst das Video, damit die anschließende Dateiablage dessen Datenbank-ID
+verwenden kann. Die Quelle hat keinen öffentlichen Link im Formular.
+[Django ModelAdmin](https://docs.djangoproject.com/en/5.2/ref/contrib/admin/#django.contrib.admin.ModelAdmin.save_model)

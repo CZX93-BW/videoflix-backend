@@ -66,5 +66,6 @@ und Thumbnail folgen zusammen mit den Speicherpfaden in P05b.
 Die Quelldatei liegt im geschützten Speicher, das später erzeugte Thumbnail
 im öffentlichen Medienspeicher. Beide Pfade verwenden die ID des gespeicherten
 Videos. Bestehende Datensätze erhalten leere Dateifelder. Das Thumbnail ist
-im Formular nicht bearbeitbar. Der Admin-Upload und die Erzeugung des
-Thumbnails folgen in P05c und P06.
+im Formular nicht bearbeitbar. Der Admin nimmt seit P05c beim Anlegen oder
+beim Ergänzen einer fehlenden Quelle genau eine validierte MP4-Datei an. Die
+Video-ID wird vor dem Speichern der Datei vergeben. Das Thumbnail entsteht in P06.

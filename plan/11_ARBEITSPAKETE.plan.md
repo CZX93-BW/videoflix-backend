@@ -103,8 +103,10 @@ die IONOS-Zustellung lokal geprüft. P04c ist bis b78e5cf auf GitHub.
 P05a legt Kategorien und Videometadaten an. Migration, 101 Tests,
 Migrationsprüfung und Ruff sind im Windows-Docker-Setup bestanden. P05a ist bis
 692941c auf GitHub. P05b ergänzt Dateifelder und FFprobe-Prüfung. Migration,
-113 Tests, Migrationsprüfung und Ruff sind im Windows-Docker-Setup bestanden. P05c verbindet die
-Prüfung mit dem Admin-Upload.
+113 Tests, Migrationsprüfung und Ruff sind im Windows-Docker-Setup bestanden.
+P05b ist bis 5bf5a39 auf GitHub. P05c verbindet die Prüfung mit dem Admin-Upload
+und lässt neue Videos auf Pending. Der Browsertest, 121 Tests, Migrationsprüfung
+und Ruff sind im Windows-Docker-Setup bestanden. P06 ergänzt die Verarbeitung.
 
 ## Startreihenfolge
 

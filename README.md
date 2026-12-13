@@ -40,8 +40,13 @@ creation time with the higher ID first on a tie.
 Original videos use private storage at `protected_media/videos/<id>/original.mp4`.
 Generated thumbnails use `media/thumbnails/<id>.jpg`. FFprobe checks that an
 upload is an MP4 with a video track and at least 1080 pixels of visible height
-after rotation. The local limits are 250 MiB and five minutes. The admin upload
-workflow will connect this validator in P05c.
+after rotation. The local limits are 250 MiB and five minutes.
+
+Sign in to Django Admin at `http://localhost:8000/admin/` with the admin
+username. Under **Video app**, create a category, then add a video with a title,
+description, category and MP4 source. Django validates the upload before saving
+it and shows the video as **Pending**. You can edit the metadata afterward.
+Processing and file cleanup follow in P06. The saved source is read-only.
 
 The course Docker setup runs PostgreSQL, Redis, a Python 3.12 Alpine backend and
 Nginx. Gunicorn and the RQ worker share the backend container. FFmpeg and FFprobe

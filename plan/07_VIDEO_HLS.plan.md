@@ -11,7 +11,8 @@ soll die Zielhöhen ohne Hochskalierung erzeugen.
 
 Für die lokale Abgabe gelten 250 MiB pro Datei, fünf Minuten Videodauer und
 15 Sekunden je FFprobe-Aufruf. Die Nginx-Grenze von 2G stammt aus der
-Docker-Vorlage. P05c bindet die Prüfung in das Upload-Formular im Admin ein.
+Docker-Vorlage. Das Admin-Formular prüft die Datei vor dem Speichern
+und zeigt FFprobe-Validierungsfehler am Upload-Feld an.
 
 ```text
 protected_media/videos/<id>/original.mp4
@@ -22,7 +23,10 @@ protected_media/videos/<id>/1080p/...
 media/thumbnails/<id>.jpg
 ```
 
-Geschützter Storage außerhalb von MEDIA_ROOT, auf `/app/protected_media` im bestehenden Bind-Mount. Temporäre Verarbeitung in privaten Arbeitsverzeichnissen, keine Pfade aus Originaldateinamen übernehmen. Ein Upload wird erst nach erfolgreicher Validierung gespeichert und nach DB-Commit verarbeitet.
+Geschützter Storage außerhalb von MEDIA_ROOT, auf `/app/protected_media` im bestehenden Bind-Mount. Temporäre Verarbeitung in privaten Arbeitsverzeichnissen, keine Pfade aus Originaldateinamen übernehmen. Ein Upload wird erst nach erfolgreicher Validierung gespeichert.
+P05c lässt das Video auf Pending. P06 ergänzt den Start der Verarbeitung nach
+DB-Commit. Bis die Dateibereinigung verfügbar ist, erlaubt der Admin weder
+den Austausch einer gespeicherten Quelle noch das Löschen von Videos mit Dateien.
 
 ## Konvertierung
 

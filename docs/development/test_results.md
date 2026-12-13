@@ -442,3 +442,31 @@ Alpine, Django 5.2.20, PostgreSQL 19.0, Redis 8.12.1 und FFprobe 8.1.4.
 | Ruff | Lint bestanden, 74 Dateien bereits korrekt formatiert. |
 
 Der Upload im Admin folgt in P05c.
+
+## 14.12.2026 · P05c, Video-Upload im Admin
+
+Der Komponentenlauf setzt auf 5bf5a39 auf und verwendet Python 3.12.16 auf
+Alpine, Django 5.2.20, PostgreSQL 19.0, Redis 8.12.1 und FFprobe 8.1.4.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| TDD-Rotphase | Der neue Admin-Testblock scheitert zunächst an der fehlenden Admin-URL für Videos. Die 113 vorhandenen Tests bestehen. |
+| Django-Tests | 121 Tests in 18,075 Sekunden bestanden. |
+| Admin mit FFprobe | Über die Admin-Ansicht und mit CSRF-Prüfung wurde eine Kategorie angelegt. Eine synthetische 720p-Datei wurde mit Feldfehler abgelehnt. Eine 1080p-Datei wurde privat gespeichert und das Video blieb Pending. |
+| Bestand und Fehler | Ein vorhandener Datensatz ohne Quelle kann seine erste MP4 erhalten. Metadatenänderungen behalten die Datei. Schlägt das Speichern des Dateiverweises fehl, wird die neue Quelldatei entfernt und die Datenbanktransaktion zurückgerollt. |
+| Berechtigungen und Speicherung | Upload ohne Admin-Berechtigung oder CSRF-Token abgelehnt. Die Quelle erscheint ohne Download-Link. Videos mit Dateien sind vor dem Löschen geschützt, bis P06 die Bereinigung ergänzt. |
+| Coverage | 702 von 702 Anweisungen und 93 von 94 Zweigen ausgeführt. Die Konsole zeigt 99 % kombiniert. |
+| Checks | Systemcheck, Migrationsprüfung, Ruff und Grenze von 14 Zeilen pro Funktionskörper bestanden. |
+| Patch | Auf LF- und CRLF-Arbeitskopien von 5bf5a39 geprüft. |
+
+### Lokaler Nachweis unter Windows
+
+| Prüfung | Lokales Ergebnis |
+| --- | --- |
+| Kategorie | Kategorie `Test` im Django Admin angelegt. |
+| 1080p-Upload | Synthetische MP4 im Admin gespeichert. Der Status war Pending. |
+| 720p-Upload | Admin zeigte am Upload-Feld an, dass die Video-Höhe mindestens 1080 Pixel betragen muss. |
+| Django-Tests | 121 Tests in 13,243 Sekunden bestanden. Die PostgreSQL-Testdatenbank wurde angelegt und entfernt. |
+| Systemcheck und Migrationsprüfung | Systemcheck im Testlauf ohne Befund. Keine offenen Modelländerungen. |
+| Coverage | 702 von 702 Anweisungen und 93 von 94 Zweigen ausgeführt. Die Konsole zeigt 99 % kombiniert. |
+| Ruff | Lint bestanden, 76 Dateien bereits korrekt formatiert. |

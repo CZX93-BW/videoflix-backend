@@ -185,3 +185,13 @@ Rotation und begrenzt MP4-Quellen auf 250 MiB und fünf Minuten. Migration und
 Prüfung mit FFprobe. Lokal unter Windows wurde die Migration angewendet.
 113 Tests bestanden in 11,489 Sekunden. Migrationsprüfung und Ruff sind
 sauber. P05c bindet die Prüfung an den Django Admin.
+
+## 14.12.2026 – P05c, Video-Upload im Admin
+
+P05b ist bis 5bf5a39 auf GitHub. Im Admin lassen sich Kategorien anlegen und
+MP4-Quellen mit Metadaten speichern. FFprobe prüft die Datei im Formular.
+Erfolgreiche Uploads legen die Quelle im privaten Speicher ab und belassen das
+Video auf Pending. Der lokale Browsertest bestätigt die Kategorie-Verwaltung,
+den gültigen 1080p-Upload und die Ablehnung einer 720p-Datei. Unter Windows
+bestanden 121 Tests in 13,243 Sekunden sowie Migrationsprüfung und Ruff. P06
+ergänzt Konvertierung und Dateibereinigung.
