@@ -17,10 +17,15 @@ def conversion_directory(video):
     return video_directory(video) / f".processing-{video.processing_id.hex}"
 
 
+def thumbnail_path(video):
+    """Resolve the standard public JPEG path for this video."""
+    name = video_thumbnail_path(video, "")
+    return Path(video.thumbnail.storage.path(name))
+
+
 def thumbnail_paths(video):
     """Resolve the final JPEG and its staging path on the same filesystem."""
-    name = video_thumbnail_path(video, "")
-    final = Path(video.thumbnail.storage.path(name))
+    final = thumbnail_path(video)
     temporary = final.with_name(f".{video.processing_id.hex}.tmp")
     return temporary, final
 

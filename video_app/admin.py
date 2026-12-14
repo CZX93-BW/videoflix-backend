@@ -1,9 +1,13 @@
 """Manage video categories and private source uploads in Django Admin."""
 
-from django import forms
-from django.contrib import admin
+from functools import partial
 
-from video_app.models import Category, Video
+from django import forms
+from django.contrib import admin, messages
+from django.db import transaction
+
+from video_app.maintenance import enqueue_video_cleanup, requeue_conversion
+from video_app.models import Category, Video, VideoStatus
 from video_app.tasks import schedule_conversion
 from video_app.validation import validate_video_upload
 
@@ -54,7 +58,26 @@ class VideoAdmin(admin.ModelAdmin):
     list_filter = ("category", "status")
     search_fields = ("title",)
     list_select_related = ("category",)
-    actions = None
+    actions = ("retry_conversions",)
+
+    def get_actions(self, request):
+        """Use single-video deletion so Django locks the confirmed record."""
+        actions = super().get_actions(request)
+        actions.pop("delete_selected", None)
+        return actions
+
+    @admin.action(
+        description="Retry selected video conversions", permissions=["change"]
+    )
+    def retry_conversions(self, request, queryset):
+        """Request one new conversion for each eligible video."""
+        video_ids = list(queryset.values_list("pk", flat=True))
+        count = sum(requeue_conversion(video_id) for video_id in video_ids)
+        self.message_user(
+            request,
+            f"Requested {count} conversion(s). Skipped {len(video_ids) - count}.",
+            level=messages.SUCCESS if count else messages.WARNING,
+        )
 
     def get_queryset(self, request):
         """Prevent concurrent edits or deletes from racing source attachment."""
@@ -84,7 +107,14 @@ class VideoAdmin(admin.ModelAdmin):
             raise
 
     def has_delete_permission(self, request, obj=None):
-        """Defer deletion of saved files to the processing cleanup workflow."""
-        if obj and (obj.video_file or obj.thumbnail):
+        """Keep videos that a worker has already claimed available to it."""
+        if obj and obj.status == VideoStatus.PROCESSING:
             return False
         return super().has_delete_permission(request, obj)
+
+    def delete_model(self, request, obj):
+        """Delete the record before scheduling removal of its files."""
+        generation = str(obj.processing_id) if obj.processing_id else None
+        cleanup = partial(enqueue_video_cleanup, obj.pk, generation)
+        super().delete_model(request, obj)
+        transaction.on_commit(cleanup, robust=True)

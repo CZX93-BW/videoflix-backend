@@ -135,10 +135,12 @@ class VideoAdminTests(TestCase):
         self.assertFalse(Video.objects.exists())
         self.assertEqual(list(self.root.rglob("*.mp4")), [])
 
-    def test_video_deletion_requires_cleanup_for_saved_files(self):
+    def test_processing_video_cannot_be_deleted(self):
         video = Video.objects.create(**self.video_data(category=self.category))
         upload = self.source_upload()
         video.video_file.save(upload.name, upload)
+        video.status = VideoStatus.PROCESSING
+        video.save(update_fields=("status",))
         url = reverse("admin:video_app_video_delete", args=[video.pk])
         self.assertEqual(self.client.post(url, {"post": "yes"}).status_code, 403)
         self.assertTrue(Video.objects.filter(pk=video.pk).exists())

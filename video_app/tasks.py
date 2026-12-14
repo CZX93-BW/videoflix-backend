@@ -47,7 +47,7 @@ def enqueue_conversion(video_id, generation):
             CONVERSION_TASK,
             video_id,
             str(generation),
-            job_id=f"video-{generation.hex}",
+            job_id=conversion_job_id(generation),
             on_failure=conversion_failed,
             on_stopped=conversion_failed,
         )
@@ -55,6 +55,11 @@ def enqueue_conversion(video_id, generation):
         pending = job_video(video_id, generation, VideoStatus.PENDING)
         pending.update(status=VideoStatus.FAILED, updated_at=Now())
         logger.error("Could not enqueue video %s for conversion.", video_id)
+
+
+def conversion_job_id(generation):
+    """Derive the Redis job ID from a video processing generation."""
+    return f"video-{generation.hex}"
 
 
 def job_video(video_id, generation, *statuses):
