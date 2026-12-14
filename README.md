@@ -34,8 +34,11 @@ Registration creates an inactive account and queues a plain text and HTML
 activation message with an embedded logo. The RQ worker skips obsolete links.
 
 The video catalogue stores categories, video metadata and processing status in
-PostgreSQL. A new video starts as pending. The catalogue sorts videos by
-creation time with the higher ID first on a tie.
+PostgreSQL. A new video starts as pending. `GET /api/video/` returns the
+ready videos to viewers with a valid access cookie. The response is a JSON
+array ordered by creation time, newest first, with the higher ID first on
+a tie. Each entry holds the video ID, timestamp, title, description, absolute
+thumbnail URL and category name.
 
 Original videos use private storage at `protected_media/videos/<id>/original.mp4`.
 Generated thumbnails use `media/thumbnails/<id>.jpg`. FFprobe checks that an

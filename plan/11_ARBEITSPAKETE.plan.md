@@ -79,6 +79,14 @@ Authentifizierungsendpunkte verwendet.
 | P06b | RQ-Anbindung, Statusübergänge und Veröffentlichung der fertigen Dateien | P06a |
 | P06c | Wiederholung im Admin und Bereinigung beim Löschen | P06b |
 
+## Teilpakete für P07
+
+| Paket | Inhalt | Abhängigkeit |
+| --- | --- | --- |
+| P07a | Authentifizierte Videoliste für das Kursfrontend | P03, P06 |
+| P07b | Redis-Cache für Videometadaten und Invalidierung | P07a |
+| P07c | Geschützte HLS-Playlists und Segmente | P07a, P06 |
+
 ## Stand am 14.12.2026
 
 P01a und P01b wurden lokal übernommen, versioniert und auf GitHub übertragen.
@@ -123,7 +131,10 @@ erreichte lokal Ready. Migration, 141 Tests, Migrationsprüfung und Ruff sind
 im Windows-Docker-Setup bestanden. P06b ist bis 6497e06 auf GitHub. P06c
 ergänzt die Wiederholung im Admin und die Dateibereinigung über RQ. Beide
 Abläufe, 149 Tests, Migrationsprüfung und Ruff sind im Windows-Docker-Setup
-bestanden. P07 bindet die fertigen Videos an die Video-API an.
+bestanden. P06c ist bis 3bce417 auf GitHub. P07a stellt fertige Videos über
+`GET /api/video/` bereit. Der Browsertest, 156 Tests, Migrationsprüfung und
+Ruff sind im Windows-Docker-Setup bestanden. Cache und HLS-Endpunkte folgen in
+P07b und P07c.
 
 ## Startreihenfolge
 

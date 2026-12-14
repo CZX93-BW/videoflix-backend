@@ -558,3 +558,33 @@ Alpine, Django 5.2.20, PostgreSQL 19.0, Redis 8.12.1, RQ 3.0.1 und FFmpeg 8.1.4.
 | Systemcheck und Migrationsprüfung | Systemcheck im Testlauf ohne Befund. Keine offenen Modelländerungen. |
 | Coverage | 998 von 1008 Anweisungen und 151 von 158 Zweigen ausgeführt. Die Konsole zeigt 99 % kombiniert. |
 | Ruff | Lint bestanden, 84 Dateien bereits korrekt formatiert. |
+
+## 14.12.2026 · P07a, Videoliste
+
+Der Komponentenlauf setzt auf 3bce417 auf und verwendet Python 3.12.16 auf
+Alpine, Django 5.2.20, PostgreSQL 19.0 und Redis 8.12.1. Die Erwartungen an
+das Antwortformat wurden mit dem Kursfrontend an Revision eec23e0 abgeglichen.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| TDD-Rotphase | Die sieben neuen Tests scheitern zunächst an der noch fehlenden Video-Route. Die 149 vorhandenen Tests bestehen. |
+| Anmeldung | Der Login setzt den Access-Cookie. Die Videoliste akzeptiert ihn und liefert beim konfigurierten Frontend-Origin die CORS-Header für Cookies. |
+| Antwortformat | Ausschließlich Ready-Videos, neueste zuerst, bei gleichem Zeitstempel höhere ID zuerst. Die JSON-Felder stimmen mit dem Vertrag überein. Kategorie als Name, Thumbnail als absolute URL und Datum als UTC-Zeitstempel. |
+| Leere Liste und Rechte | Ohne fertige Videos kommt `[]`. Fehlende, abgelaufene, ungültige oder falsche Cookies und ein reiner Bearer-Header liefern 401. POST liefert 405. |
+| Abfrage und Fehler | Der Katalog lädt die Kategorien in derselben Datenbankabfrage. Ein Fehler beim Laden liefert 500 mit einer allgemeinen JSON-Meldung. |
+| Django-Tests | 156 Tests in 21,890 Sekunden bestanden. |
+| Coverage | 1032 von 1042 Anweisungen und 151 von 158 Zweigen ausgeführt. Die Konsole zeigt 99 % kombiniert. |
+| Checks | Systemcheck, Migrationsprüfung und Ruff bestanden. |
+| Patch | Auf LF- und CRLF-Arbeitskopien von 3bce417 geprüft. |
+
+### Lokaler Nachweis unter Windows
+
+| Prüfung | Lokales Ergebnis |
+| --- | --- |
+| Kursfrontend | Nach Anmeldung war das Ready-Testvideo mit Titel und Thumbnail in der Kategorie Test sichtbar. |
+| Django-Tests | 156 Tests in 17,312 Sekunden bestanden. Die PostgreSQL-Testdatenbank wurde angelegt und entfernt. |
+| Systemcheck und Migrationsprüfung | Systemcheck im Testlauf ohne Befund. Keine offenen Modelländerungen. |
+| Coverage | 1032 von 1042 Anweisungen und 151 von 158 Zweigen ausgeführt. Die Konsole zeigt 99 % kombiniert. Die neuen Video-API-Module erreichen 100 %. |
+| Ruff | Lint bestanden, 89 Dateien bereits korrekt formatiert. |
+
+Die Wiedergabe im Kursfrontend folgt mit den HLS-Endpunkten in P07c.

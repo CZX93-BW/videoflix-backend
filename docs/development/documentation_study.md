@@ -156,3 +156,11 @@ die Änderungsberechtigung. Der Einzel-Löschvorgang erfasst die Video-ID, bevor
 Django den Datensatz löscht. `transaction.on_commit` reiht die Dateibereinigung
 nach dem Commit ein. Ein Rollback verwirft den Callback.
 [Django Admin Actions](https://docs.djangoproject.com/en/5.2/ref/contrib/admin/actions/#setting-permissions-for-actions) · [Django on_commit](https://docs.djangoproject.com/en/5.2/topics/db/transactions/#performing-actions-after-commit)
+
+## 14.12.2026 – Videoliste im Kursfrontend
+
+Das Kursfrontend ruft `GET /api/video/` mit Browser-Cookies auf. Das Dashboard
+verarbeitet das Ergebnis als Array, gruppiert nach Kategorienamen und verwendet
+die absolute Thumbnail-URL direkt. Die Listenansicht nutzt die vorhandene
+Access-Cookie-Authentifizierung und lädt die Kategorien gemeinsam mit den Videos.
+[Kursfrontend an Revision eec23e0](https://github.com/Developer-Akademie-Backendkurs/project.Videoflix/tree/eec23e014aabefacb22c02dbf1532aa3857ddd75) · [DRF Permissions](https://www.django-rest-framework.org/api-guide/permissions/)

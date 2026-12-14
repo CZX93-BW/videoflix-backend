@@ -129,7 +129,12 @@ GET ohne Body. Response 200 (Beispieldaten, neuestes Video zuerst):
   {"id":1,"created_at":"2023-01-01T12:00:00Z","title":"Movie Title","description":"Movie Description","thumbnail_url":"http://127.0.0.1:8000/media/thumbnails/1.jpg","category":"Drama"}
 ]
 ```
-Keine Pagination oder zusätzliche Felder, sofern das unveränderte Frontend und Vertrag sie nicht verlangen. Leere Liste: `[]`. Nur Ready, Reihenfolge DESC.
+Das Kursfrontend verarbeitet ein JSON-Array ohne Pagination. Leere Listen
+werden als `[]` ausgegeben. Die Liste enthält nur Ready-Videos, neueste zuerst.
+Bei gleichem Zeitstempel entscheidet die höhere ID. Die Kategorie steht als
+Name in der Antwort, die Thumbnail-URL wird mit dem Host der Anfrage gebildet.
+Ohne gültigen Access-Cookie liefert der Endpunkt 401. Ein Datenbankfehler beim
+Laden des Katalogs liefert 500 mit einer allgemeinen JSON-Meldung.
 
 ## API-09 – Playlist
 

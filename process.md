@@ -232,3 +232,14 @@ erreichte das separate Testvideo nach einem simulierten Failed-Status wieder
 Ready. Nach dem Löschen waren sein privates Videoverzeichnis und sein
 Thumbnail entfernt. Alle 149 Tests bestanden in 16,822 Sekunden.
 Migrationsprüfung und Ruff sind sauber.
+
+## 14.12.2026 – P07a, Videoliste
+
+P06c ist bis 3bce417 auf GitHub. Die Video-API listet fertige Videos nach
+Anmeldung. Ein Datenbankzugriff lädt die Videometadaten mit dem Namen der
+Kategorie. Der Serializer gibt die absolute URL des öffentlichen Thumbnails
+aus. Die Tests prüfen den Login, das Antwortformat, den Ready-Filter und die
+Sortierung. Im Kursfrontend erschien das Testvideo mit Titel und Thumbnail
+in der Kategorie Test. Lokal unter Windows bestanden 156 Tests in 17,312
+Sekunden. Migrationsprüfung und Ruff sind sauber. Cache und Streaming folgen
+in P07b und P07c.
