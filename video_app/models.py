@@ -52,6 +52,7 @@ class Video(models.Model):
     status = models.CharField(
         max_length=10, choices=VideoStatus, default=VideoStatus.PENDING
     )
+    processing_id = models.UUIDField(null=True, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

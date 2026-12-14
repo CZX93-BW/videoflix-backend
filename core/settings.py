@@ -123,7 +123,10 @@ RQ_QUEUES = {
         "REDIS_CLIENT_KWARGS": {},
     },
 }
-RQ = {"COMMIT_MODE": "on_db_commit"}
+RQ = {
+    "COMMIT_MODE": "on_db_commit",
+    "WORKER_CLASS": "video_app.worker.VideoWorker",
+}
 
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"

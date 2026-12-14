@@ -4,6 +4,7 @@ from django import forms
 from django.contrib import admin
 
 from video_app.models import Category, Video
+from video_app.tasks import schedule_conversion
 from video_app.validation import validate_video_upload
 
 
@@ -72,11 +73,15 @@ class VideoAdmin(admin.ModelAdmin):
         upload = form.cleaned_data["source"]
         if upload:
             obj.video_file.save(upload.name, upload, save=False)
-            try:
+        try:
+            if upload:
                 obj.save(update_fields=("video_file",))
-            except Exception:
+            if obj.video_file and obj.processing_id is None:
+                schedule_conversion(obj.pk)
+        except Exception:
+            if upload:
                 obj.video_file.delete(save=False)
-                raise
+            raise
 
     def has_delete_permission(self, request, obj=None):
         """Defer deletion of saved files to the processing cleanup workflow."""
