@@ -36,10 +36,11 @@ E-Mail-Validierung und Datenbank-Constraint müssen Groß-/Kleinschreibung konsi
 | video_file | Geschützt gespeicherte MP4-Quelle |
 | thumbnail | Öffentliches JPEG (erst nach Generierung vorhanden) |
 | status | pending / processing / ready / failed |
+| processing_id | UUID der aktuellen Verarbeitungsrunde, leer vor dem ersten Auftrag |
 | created_at | Erstellungsdatum |
 | updated_at | Änderungsdatum |
 
-Relation Category 1:n Video; eine Kategorie pro Video. `PROTECT` verhindert das versehentliche Löschen belegter Kategorien. HLS-Pfade werden aus Video-ID und erlaubter Auflösung gebildet, nicht aus ungeprüften Request-Pfaden. Keine Segment-Modelle erforderlich. Die erforderliche Job-/Generationskennung und ein möglicher Fehlerstatus-Text werden bei der Umsetzung festgelegt, falls nötig zur sicheren Wiederholung und Bereinigung.
+Relation Category 1:n Video; eine Kategorie pro Video. `PROTECT` verhindert das versehentliche Löschen belegter Kategorien. HLS-Pfade werden aus Video-ID und erlaubter Auflösung gebildet, nicht aus ungeprüften Request-Pfaden. Keine Segment-Modelle erforderlich. Die Verarbeitungskennung grenzt aktuelle und ältere Jobs ab. Fehlerdetails stehen im Worker-Protokoll.
 
 ## Zustände
 
@@ -48,6 +49,8 @@ stateDiagram-v2
   [*] --> pending
   pending --> processing
   processing --> ready
+  processing --> pending: automatischer Wiederholungsversuch
+  pending --> failed: Fehler beim Einreihen
   processing --> failed
   failed --> pending: erneute Verarbeitung
 ```

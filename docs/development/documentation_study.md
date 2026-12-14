@@ -139,3 +139,12 @@ FFprobe prüft die Originaldatei vor dem Start. FFmpeg legt H.264 und bei
 vorhandener Tonspur AAC als MPEG-TS ab. Für das JPEG wird ungefähr bei zehn
 Prozent der Laufzeit ein Bild gewählt. Die Wiedergabe der Testvarianten wurde
 durch vollständiges Dekodieren mit FFmpeg geprüft.
+
+## 14.12.2026 – Videoaufträge in RQ
+
+`transaction.on_commit` startet das Einreihen erst nach dem erfolgreichen
+Speichern der Videozeile. Jeder Auftrag führt die Kennung der Verarbeitung mit
+und ändert nur den Status dieser Runde. RQ 3.0.1 kann einen zurückgegebenen
+`Retry` unmittelbar erneut einreihen. Beim letzten Fehler wird eine Exception
+ausgelöst, damit sowohl der Videostatus als auch der RQ-Auftrag auf Failed gehen.
+[Django on_commit](https://docs.djangoproject.com/en/5.2/topics/db/transactions/#performing-actions-after-commit) · [RQ Results](https://python-rq.org/docs/results/) · [RQ Exceptions](https://python-rq.org/docs/exceptions/)

@@ -51,3 +51,19 @@ Der Reset-Job verwendet dieselbe Queue und dieselben Wiederholungsregeln wie die
 Aktivierungsmail. Ein Redis-Fehler beim Einreihen wird ohne E-Mail-Adresse und
 Token protokolliert. Die API antwortet weiterhin generisch. Sobald Redis wieder
 erreichbar ist, kann der Benutzer einen neuen Reset-Link anfordern.
+
+## Videojobs in P06b
+
+Der Admin reserviert eine UUID für Pending-Videos mit Quelle. Das Einreihen
+in die vorhandene `default`-Queue erfolgt nach dem PostgreSQL-Commit. Schlägt
+das Einreihen fehl, erscheint das Video als Failed und der Fehler wird im
+Backend protokolliert. Der Worker beansprucht einen Auftrag per atomarem
+Statuswechsel. Überholte Aufträge können keine fertigen Dateien veröffentlichen.
+
+Vorübergehende Betriebssystemfehler erlauben bis zu drei unmittelbare
+Wiederholungen. Bei anderen Fehlern oder ausgeschöpften Versuchen setzt
+der Job Failed und entfernt unvollständige Ausgaben. RQ meldet gestoppte
+und verwaiste Jobs über Rückrufe. Die Worker-Klasse behandelt außerdem
+einen abrupt beendeten Konvertierungsprozess. Ein verwaister Auftrag wird
+bei der nächsten RQ-Registry-Bereinigung erkannt. P06c ergänzt die manuelle
+Wiederholung im Admin.

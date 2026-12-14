@@ -117,7 +117,11 @@ und lässt neue Videos auf Pending. Der Browsertest, 121 Tests, Migrationsprüfu
 und Ruff sind im Windows-Docker-Setup bestanden. P05c ist bis 3a4cc8b auf GitHub.
 P06a erzeugt die HLS-Varianten und das Thumbnail. Die lokale Konvertierung,
 130 Tests, Migrationsprüfung und Ruff sind im Windows-Docker-Setup bestanden.
-RQ-Anbindung und Veröffentlichung folgen in P06b.
+P06a ist bis a17d8ed auf GitHub. P06b reiht neue Uploads nach Commit ein und
+veröffentlicht die Dateien vor dem Status Ready. Das vorhandene Testvideo
+erreichte lokal Ready. Migration, 141 Tests, Migrationsprüfung und Ruff sind
+im Windows-Docker-Setup bestanden. P06c ergänzt die manuelle Wiederholung
+und die Bereinigung beim Löschen.
 
 ## Startreihenfolge
 

@@ -205,3 +205,17 @@ FFmpeg-Fehler und unvollständige Ausgaben führen zur Bereinigung des
 Arbeitsverzeichnisses. Lokal im Windows-Docker-Setup erzeugte das Testvideo
 alle drei Varianten und das JPEG. Die 130 Tests bestanden in 13,361 Sekunden.
 Migrationsprüfung und Ruff sind sauber. Die RQ-Anbindung folgt in P06b.
+
+## 14.12.2026 – P06b, Videoverarbeitung über RQ
+
+P06a ist bis a17d8ed auf GitHub. Neue Quellen landen nach Commit in der
+`default`-Queue. Bereits vorhandene Pending-Quellen lassen sich durch
+Speichern im Admin einreihen. Die UUID schützt Status und Ausgaben vor
+überholten Aufträgen. Der Worker veröffentlicht die geprüften HLS-Dateien
+und das JPEG vor dem Status Ready. Fehler beim Einreihen und Fehler in der
+Verarbeitung werden als Failed sichtbar. Die originale MP4 bleibt für
+die Wiederholung vorhanden. Nach der lokalen Migration und dem Neustart des
+Backend-Containers erreichte das vorhandene Testvideo durch Speichern im
+Admin den Status Ready. Alle 141 Tests bestanden in 14,649 Sekunden.
+Migrationsprüfung und Ruff sind sauber. P06c ergänzt die Wiederholung im
+Admin und die Bereinigung beim Löschen.

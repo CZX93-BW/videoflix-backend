@@ -501,3 +501,33 @@ Die gemessenen Segmentlängen stammen aus den Testdateien.
 | Ruff | Lint bestanden, 78 Dateien bereits korrekt formatiert. |
 
 Verarbeitung über RQ und Wiedergabe im Kursfrontend folgen.
+
+## 14.12.2026 · P06b, Videoverarbeitung über RQ
+
+Der Komponentenlauf setzt auf a17d8ed auf und verwendet Python 3.12.16 auf
+Alpine, Django 5.2.20, PostgreSQL 19.0, Redis 8.12.1, RQ 3.0.1 und FFmpeg 8.1.4.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| TDD-Rotphase | Die neue Testdatei scheitert zunächst am fehlenden Auftragsmodul. Die 130 vorhandenen Tests bestehen. |
+| Migration | `video_app.0003_video_processing_id` angewendet. Migrationsprüfung meldet keine offenen Modelländerungen. |
+| Admin, Redis und FFmpeg | Synthetisches MP4 im Admin hochgeladen. Die `default`-Queue nahm nach dem Commit einen Job an. Der echte RQ-Worker erzeugte drei HLS-Varianten und das JPEG und setzte Ready. |
+| Transaktionen und Generationen | Rollback verhindert das Einreihen. Doppeltes Speichern erzeugt keinen weiteren Auftrag. Alte und bereits beanspruchte Generationen werden übersprungen. |
+| Fehler und Wiederholung | Redis-Fehler, permanente Konvertierungsfehler und Publikationsfehler setzen Failed. Temporäre Betriebssystemfehler erlauben drei Wiederholungen. Worker-Timeout und abrupter Prozessabbruch setzen Failed und entfernen Teilergebnisse. |
+| Django-Tests | 141 Tests in 19,252 Sekunden bestanden. |
+| Coverage | 921 von 927 Anweisungen und 139 von 144 Zweigen ausgeführt. Die Konsole zeigt 99 % kombiniert. |
+| Checks | Systemcheck, Migrationsprüfung, Ruff und Grenze von 14 Zeilen pro Funktionskörper bestanden. |
+| Patch | Auf LF- und CRLF-Arbeitskopien von a17d8ed geprüft. |
+
+### Lokaler Nachweis unter Windows
+
+| Prüfung | Lokales Ergebnis |
+| --- | --- |
+| Migration | `video_app.0003_video_processing_id` erfolgreich angewendet. Migrationsprüfung meldet keine offenen Modelländerungen. |
+| Admin und Worker | Backend-Container neu gestartet. Das vorhandene Pending-Testvideo im Admin gespeichert. Der Status wechselte auf Ready. |
+| Django-Tests | 141 Tests in 14,649 Sekunden bestanden. Die PostgreSQL-Testdatenbank wurde angelegt und entfernt. |
+| Systemcheck | Im Testlauf ohne Befund. |
+| Coverage | 921 von 927 Anweisungen und 139 von 144 Zweigen ausgeführt. Die Konsole zeigt 99 % kombiniert. |
+| Ruff | Lint bestanden, 82 Dateien bereits korrekt formatiert. |
+
+Die Wiedergabe im Kursfrontend folgt mit den Streaming-Endpunkten in P07.

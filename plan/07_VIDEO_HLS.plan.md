@@ -24,9 +24,11 @@ media/thumbnails/<id>.jpg
 ```
 
 Geschützter Storage außerhalb von MEDIA_ROOT, auf `/app/protected_media` im bestehenden Bind-Mount. Temporäre Verarbeitung in privaten Arbeitsverzeichnissen, keine Pfade aus Originaldateinamen übernehmen. Ein Upload wird erst nach erfolgreicher Validierung gespeichert.
-P05c lässt das Video auf Pending. P06 ergänzt den Start der Verarbeitung nach
-DB-Commit. Bis die Dateibereinigung verfügbar ist, erlaubt der Admin weder
-den Austausch einer gespeicherten Quelle noch das Löschen von Videos mit Dateien.
+P06b reiht nach DB-Commit einen RQ-Job ein. Der Worker nimmt eine Pending-Quelle
+einmalig in Arbeit und schreibt die Ausgaben in sein Arbeitsverzeichnis. Beim
+Veröffentlichen prüft er die Verarbeitungskennung unter Datenbanksperre. Erst
+nach dem Verschieben der drei HLS-Verzeichnisse und des JPEG setzt er Ready.
+Bis P06c bleiben Videos mit Dateien vor dem Löschen geschützt.
 
 ## Konvertierung
 
