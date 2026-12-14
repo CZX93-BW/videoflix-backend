@@ -126,3 +126,16 @@ Das Admin-Formular prüft die Datei vor dem Speichern. `save_model` speichert
 zuerst das Video, damit die anschließende Dateiablage dessen Datenbank-ID
 verwenden kann. Die Quelle hat keinen öffentlichen Link im Formular.
 [Django ModelAdmin](https://docs.djangoproject.com/en/5.2/ref/contrib/admin/#django.contrib.admin.ModelAdmin.save_model)
+
+## 14.12.2026 – HLS und Thumbnail
+
+Der HLS-Muxer schneidet an einem Keyframe nach der Zielzeit. Ein erzwungener
+Keyframe alle sechs Sekunden hält die Varianten auf ähnlichen Segmentgrenzen.
+Der VOD-Modus enthält sämtliche Segmente. Der Scale-Filter bestimmt die
+gerade Breite aus der Zielhöhe und verwendet quadratische Pixel.
+[FFmpeg HLS](https://ffmpeg.org/ffmpeg-formats.html#hls-2) · [FFmpeg Keyframes](https://ffmpeg.org/ffmpeg.html#Advanced-Video-options) · [FFmpeg Scale](https://ffmpeg.org/ffmpeg-filters.html#scale)
+
+FFprobe prüft die Originaldatei vor dem Start. FFmpeg legt H.264 und bei
+vorhandener Tonspur AAC als MPEG-TS ab. Für das JPEG wird ungefähr bei zehn
+Prozent der Laufzeit ein Bild gewählt. Die Wiedergabe der Testvarianten wurde
+durch vollständiges Dekodieren mit FFmpeg geprüft.

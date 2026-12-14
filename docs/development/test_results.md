@@ -470,3 +470,34 @@ Alpine, Django 5.2.20, PostgreSQL 19.0, Redis 8.12.1 und FFprobe 8.1.4.
 | Systemcheck und Migrationsprüfung | Systemcheck im Testlauf ohne Befund. Keine offenen Modelländerungen. |
 | Coverage | 702 von 702 Anweisungen und 93 von 94 Zweigen ausgeführt. Die Konsole zeigt 99 % kombiniert. |
 | Ruff | Lint bestanden, 76 Dateien bereits korrekt formatiert. |
+
+## 14.12.2026 · P06a, HLS-Konvertierung
+
+Der Komponentenlauf setzt auf 3a4cc8b auf und verwendet Python 3.12.16 auf
+Alpine, Django 5.2.20, PostgreSQL 19.0, Redis 8.12.1 und FFmpeg 8.1.4.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| TDD-Rotphase | Die neue Testdatei scheitert zunächst am fehlenden Konvertierungsmodul. Die 121 vorhandenen Tests bestehen. |
+| Django-Tests | 130 Tests in 17,209 Sekunden bestanden. |
+| FFmpeg mit Ton | Ein synthetischer 13-Sekunden-Clip erzeugte in 480p, 720p und 1080p H.264-Video, AAC-Ton und drei MPEG-TS-Segmente von 6, 6 und 1 Sekunde. Alle Playlists wurden mit FFmpeg vollständig dekodiert. |
+| FFmpeg ohne Ton | Gedrehter Clip und Einbild-Clip lieferten je Auflösung eine dekodierbare einsekündige Variante ohne Ton. Seitenverhältnis und gerade Breite mit FFprobe geprüft. |
+| Thumbnail | Alle drei Testquellen lieferten ein lesbares JPEG. Der Einbild-Clip verwendet das erste Bild, wenn die Suche bei zehn Prozent kein Bild liefert. |
+| Fehlerfälle | Ungültige Quellen, unvollständige Playlists, fehlerhafte Segmentpfade, fehlende Ausgaben und FFmpeg-Fehler geprüft. Ein bereits vorhandenes Zielverzeichnis und die Originaldatei werden nicht überschrieben. |
+| Coverage | 786 von 786 Anweisungen und 109 von 110 Zweigen ausgeführt. Die Konsole zeigt 99 % kombiniert. |
+| Checks | Systemcheck, Migrationsprüfung, Ruff und Grenze von 14 Zeilen pro Funktionskörper bestanden. |
+| Patch | Auf LF- und CRLF-Arbeitskopien von 3a4cc8b geprüft. |
+
+Die gemessenen Segmentlängen stammen aus den Testdateien.
+
+### Lokaler Nachweis unter Windows
+
+| Prüfung | Lokales Ergebnis |
+| --- | --- |
+| FFmpeg-Konvertierung | Das im Admin hochgeladene 1080p-Testvideo erzeugte in Docker für 480p, 720p und 1080p jeweils `index.m3u8` und `000.ts`. Die Ausgabe enthielt auch `thumbnail.jpg`. |
+| Django-Tests | 130 Tests in 13,361 Sekunden bestanden. Die PostgreSQL-Testdatenbank wurde angelegt und entfernt. |
+| Systemcheck und Migrationsprüfung | Systemcheck im Testlauf ohne Befund. Keine offenen Modelländerungen. |
+| Coverage | 786 von 786 Anweisungen und 109 von 110 Zweigen ausgeführt. Die Konsole zeigt 99 % kombiniert und 100 % für das Konvertierungsmodul. |
+| Ruff | Lint bestanden, 78 Dateien bereits korrekt formatiert. |
+
+Verarbeitung über RQ und Wiedergabe im Kursfrontend folgen.

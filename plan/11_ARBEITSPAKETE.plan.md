@@ -71,6 +71,14 @@ Authentifizierungsendpunkte verwendet.
 | P05b | Dateifelder, Speicherpfade und Upload-Validierung mit FFprobe | P05a |
 | P05c | Kategorien und Video-Upload im Django Admin | P05b |
 
+## Teilpakete für P06
+
+| Paket | Inhalt | Abhängigkeit |
+| --- | --- | --- |
+| P06a | FFmpeg-Konvertierung, HLS-Prüfung und Thumbnail im privaten Arbeitsverzeichnis | P05c |
+| P06b | RQ-Anbindung, Statusübergänge und Veröffentlichung der fertigen Dateien | P06a |
+| P06c | Wiederholung im Admin und Bereinigung beim Löschen | P06b |
+
 ## Stand am 14.12.2026
 
 P01a und P01b wurden lokal übernommen, versioniert und auf GitHub übertragen.
@@ -106,7 +114,10 @@ Migrationsprüfung und Ruff sind im Windows-Docker-Setup bestanden. P05a ist bis
 113 Tests, Migrationsprüfung und Ruff sind im Windows-Docker-Setup bestanden.
 P05b ist bis 5bf5a39 auf GitHub. P05c verbindet die Prüfung mit dem Admin-Upload
 und lässt neue Videos auf Pending. Der Browsertest, 121 Tests, Migrationsprüfung
-und Ruff sind im Windows-Docker-Setup bestanden. P06 ergänzt die Verarbeitung.
+und Ruff sind im Windows-Docker-Setup bestanden. P05c ist bis 3a4cc8b auf GitHub.
+P06a erzeugt die HLS-Varianten und das Thumbnail. Die lokale Konvertierung,
+130 Tests, Migrationsprüfung und Ruff sind im Windows-Docker-Setup bestanden.
+RQ-Anbindung und Veröffentlichung folgen in P06b.
 
 ## Startreihenfolge
 

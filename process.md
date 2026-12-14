@@ -195,3 +195,13 @@ Video auf Pending. Der lokale Browsertest bestätigt die Kategorie-Verwaltung,
 den gültigen 1080p-Upload und die Ablehnung einer 720p-Datei. Unter Windows
 bestanden 121 Tests in 13,243 Sekunden sowie Migrationsprüfung und Ruff. P06
 ergänzt Konvertierung und Dateibereinigung.
+
+## 14.12.2026 – P06a, HLS-Konvertierung
+
+P05c ist bis 3a4cc8b auf GitHub. P06a erzeugt HLS in 480p, 720p und 1080p
+sowie ein JPEG in einem frischen privaten Arbeitsverzeichnis. Synthetische
+Dateien prüfen die Segmentgrenzen, die Ausrichtung und die optionale Tonspur.
+FFmpeg-Fehler und unvollständige Ausgaben führen zur Bereinigung des
+Arbeitsverzeichnisses. Lokal im Windows-Docker-Setup erzeugte das Testvideo
+alle drei Varianten und das JPEG. Die 130 Tests bestanden in 13,361 Sekunden.
+Migrationsprüfung und Ruff sind sauber. Die RQ-Anbindung folgt in P06b.

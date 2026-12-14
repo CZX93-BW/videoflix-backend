@@ -21,7 +21,8 @@
 | 14.12.2026 | P05a | Kategorien, Videometadaten und Status mit PostgreSQL-Migration umgesetzt. Migration, 101 Tests, Migrationsprüfung und Ruff im Windows-Docker-Setup bestanden. |
 | 14.12.2026 | P05b | Dateifelder, Speicherpfade und FFprobe-Prüfung umgesetzt. Migration, 113 Tests, Migrationsprüfung und Ruff im Windows-Docker-Setup bestanden. |
 | 14.12.2026 | P05c | Kategorien und MP4-Upload im Admin umgesetzt. Browsertest mit 1080p und 720p bestätigt. 121 Tests, Migrationsprüfung und Ruff im Windows-Docker-Setup bestanden. |
+| 14.12.2026 | P06a | HLS in drei Auflösungen und JPEG im privaten Arbeitsverzeichnis umgesetzt. Lokale FFmpeg-Ausgabe in drei Auflösungen und JPEG bestätigt. 130 Tests, Migrationsprüfung und Ruff im Windows-Docker-Setup bestanden. |
 
-P05b ist lokal geprüft und bis 5bf5a39 auf GitHub übertragen.
-P05c ist lokal geprüft. Die Videoverarbeitung folgt in P06.
+P05c ist lokal geprüft und bis 3a4cc8b auf GitHub übertragen.
+P06b verbindet die Konvertierung mit RQ.
 Die Ergebnisse stehen im [Testprotokoll](test_results.md).

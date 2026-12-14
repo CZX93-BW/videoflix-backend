@@ -42,7 +42,20 @@ den Austausch einer gespeicherten Quelle noch das Löschen von Videos mit Dateie
 | Segmentnamen | `%03d.ts`, also 000.ts, 001.ts, auch längere Ziffernfolgen |
 | Thumbnail | JPEG bei 10 % der Dauer |
 
-Die endgültigen FFmpeg-Argumente werden anhand der offiziellen Doku und realer Testdateien erarbeitet. Subprocess mit Argumentliste, ohne Shell; Rückgabecode, Timeout und begrenzte Fehlerausgabe prüfen. `hls_time` ist eine Zieldauer, tatsächliche Trennung hängt von Keyframes ab. Keine unabhängigen Segmente deklarieren, solange deren Eigenschaft nicht verifiziert ist.
+P06a erzeugt die drei Auflösungen nacheinander. FFmpeg erhält eine
+Argumentliste und liest nur lokale MP4-Dateien. Die erste Videospur wird
+skaliert, die erste vorhandene Tonspur als AAC kodiert. Alle sechs Sekunden
+wird ein Keyframe angefordert. Das hält die Segmentgrenzen der Auflösungen
+möglichst nah beieinander. Dateinamen und referenzierte Segmente werden nach
+dem Schreiben geprüft.
+
+Clips bis zu einer Sekunde erhalten für HLS eine einsekündige Videospur mit
+zehn Bildern pro Sekunde. Das vermeidet schwer erkennbare MPEG-TS-Segmente
+mit sehr wenigen Bildern. Wenn die Thumbnail-Position kein Bild liefert, wird
+das erste Bild verwendet. Pro Auflösung gelten 240 Sekunden, pro JPEG-Versuch
+30 Sekunden. Zusammen mit der 15-Sekunden-Quellprüfung bleibt das Budget unter
+dem vorgesehenen RQ-Timeout von 900 Sekunden. Teilresultate eines fehlgeschlagenen
+Laufs werden aus dem Arbeitsverzeichnis entfernt.
 
 ## Ablauf und Fehlerfälle
 

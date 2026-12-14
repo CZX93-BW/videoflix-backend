@@ -46,7 +46,9 @@ Sign in to Django Admin at `http://localhost:8000/admin/` with the admin
 username. Under **Video app**, create a category, then add a video with a title,
 description, category and MP4 source. Django validates the upload before saving
 it and shows the video as **Pending**. You can edit the metadata afterward.
-Processing and file cleanup follow in P06. The saved source is read-only.
+The saved source is read-only. The conversion service creates HLS variants at
+480p, 720p and 1080p and a JPEG thumbnail in a private working directory.
+Uploads stay **Pending** until the worker is connected in P06b.
 
 The course Docker setup runs PostgreSQL, Redis, a Python 3.12 Alpine backend and
 Nginx. Gunicorn and the RQ worker share the backend container. FFmpeg and FFprobe
