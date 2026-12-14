@@ -28,7 +28,7 @@ P06b reiht nach DB-Commit einen RQ-Job ein. Der Worker nimmt eine Pending-Quelle
 einmalig in Arbeit und schreibt die Ausgaben in sein Arbeitsverzeichnis. Beim
 Veröffentlichen prüft er die Verarbeitungskennung unter Datenbanksperre. Erst
 nach dem Verschieben der drei HLS-Verzeichnisse und des JPEG setzt er Ready.
-Bis P06c bleiben Videos mit Dateien vor dem Löschen geschützt.
+Der Admin sperrt das Löschen, solange ein Video den Status Processing hat.
 
 ## Konvertierung
 
@@ -65,7 +65,8 @@ Laufs werden aus dem Arbeitsverzeichnis entfernt.
 - Quelle prüfen, drei Auflösungen und Thumbnail erzeugen. Das Manifest enthält nur erwartete lokale Segmentreferenzen. Für API-Segmentpfade `000.ts/` statt `000.ts` sicherstellen.
 - Ergebnisse vor Veröffentlichung prüfen: alle Playlists und referenzierten Segmente vorhanden, MIME-Types stimmen, Ende markiert, Thumbnail vorhanden.
 - Erst dann Ready setzen und Cache invalidieren. Bei Fehlern temporäre Artefakte entfernen; bis zur erfolgreichen Wiederholung nicht ausliefern.
-- Beim Löschen nach DB-Commit Quelldatei, alle HLS-Ausgaben, Thumbnail und temporäre Dateien bereinigen. Race zwischen Löschen und Worker abfangen; keine fremden Pfade löschen. Ersatz eines vorhandenen Videos benötigt eine sichere Generationen-/Cleanup-Strategie, vor Umsetzung konkretisieren.
+- Beim Löschen im Admin entscheidet die Zeilensperre, ob der Worker den Auftrag schon beansprucht hat. Wird ein Pending-Datensatz zuerst gelöscht, überspringt ihn der Worker.
+- Nach dem Commit entfernt der Bereinigungsauftrag das private Videoverzeichnis und die zugehörigen Vorschaudateien anhand der Video-ID. Fremde Videoverzeichnisse gehören nicht zum Auftrag.
 
 ## Streaming
 

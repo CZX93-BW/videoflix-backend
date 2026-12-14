@@ -67,3 +67,16 @@ und verwaiste Jobs über Rückrufe. Die Worker-Klasse behandelt außerdem
 einen abrupt beendeten Konvertierungsprozess. Ein verwaister Auftrag wird
 bei der nächsten RQ-Registry-Bereinigung erkannt. P06c ergänzt die manuelle
 Wiederholung im Admin.
+
+## Wiederholung und Bereinigung in P06c
+
+Die Admin-Aktion **Retry selected video conversions** nimmt fehlgeschlagene
+Videos mit vorhandener Quelldatei und Pending-Videos ohne aktiven RQ-Auftrag an.
+Sie bereinigt Teilergebnisse und vergibt für die Wiederholung eine neue UUID.
+Aktiv eingereihte und laufende Aufträge werden übersprungen.
+
+Einzelnes Löschen im Admin nutzt dieselbe Zeilensperre wie die Verarbeitung.
+Nach Commit entfernt ein Auftrag in der `default`-Queue die Quelldatei,
+HLS-Varianten und Vorschaudateien. Der Auftrag ist wiederholbar und überspringt
+vorhandene Datensätze. Bei Redis-Ausfall beim Einreihen läuft die Bereinigung
+direkt nach Commit. Der Status Processing sperrt das Löschen.

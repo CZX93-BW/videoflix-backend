@@ -120,8 +120,10 @@ P06a erzeugt die HLS-Varianten und das Thumbnail. Die lokale Konvertierung,
 P06a ist bis a17d8ed auf GitHub. P06b reiht neue Uploads nach Commit ein und
 veröffentlicht die Dateien vor dem Status Ready. Das vorhandene Testvideo
 erreichte lokal Ready. Migration, 141 Tests, Migrationsprüfung und Ruff sind
-im Windows-Docker-Setup bestanden. P06c ergänzt die manuelle Wiederholung
-und die Bereinigung beim Löschen.
+im Windows-Docker-Setup bestanden. P06b ist bis 6497e06 auf GitHub. P06c
+ergänzt die Wiederholung im Admin und die Dateibereinigung über RQ. Beide
+Abläufe, 149 Tests, Migrationsprüfung und Ruff sind im Windows-Docker-Setup
+bestanden. P07 bindet die fertigen Videos an die Video-API an.
 
 ## Startreihenfolge
 

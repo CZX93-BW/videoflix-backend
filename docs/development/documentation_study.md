@@ -148,3 +148,11 @@ und ändert nur den Status dieser Runde. RQ 3.0.1 kann einen zurückgegebenen
 `Retry` unmittelbar erneut einreihen. Beim letzten Fehler wird eine Exception
 ausgelöst, damit sowohl der Videostatus als auch der RQ-Auftrag auf Failed gehen.
 [Django on_commit](https://docs.djangoproject.com/en/5.2/topics/db/transactions/#performing-actions-after-commit) · [RQ Results](https://python-rq.org/docs/results/) · [RQ Exceptions](https://python-rq.org/docs/exceptions/)
+
+## 14.12.2026 – Admin-Aktion und Dateibereinigung
+
+Django filtert Admin-Aktionen nach Berechtigungen. Die Wiederholung erfordert
+die Änderungsberechtigung. Der Einzel-Löschvorgang erfasst die Video-ID, bevor
+Django den Datensatz löscht. `transaction.on_commit` reiht die Dateibereinigung
+nach dem Commit ein. Ein Rollback verwirft den Callback.
+[Django Admin Actions](https://docs.djangoproject.com/en/5.2/ref/contrib/admin/actions/#setting-permissions-for-actions) · [Django on_commit](https://docs.djangoproject.com/en/5.2/topics/db/transactions/#performing-actions-after-commit)

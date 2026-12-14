@@ -23,7 +23,8 @@
 | 14.12.2026 | P05c | Kategorien und MP4-Upload im Admin umgesetzt. Browsertest mit 1080p und 720p bestätigt. 121 Tests, Migrationsprüfung und Ruff im Windows-Docker-Setup bestanden. |
 | 14.12.2026 | P06a | HLS in drei Auflösungen und JPEG im privaten Arbeitsverzeichnis umgesetzt. Lokale FFmpeg-Ausgabe in drei Auflösungen und JPEG bestätigt. 130 Tests, Migrationsprüfung und Ruff im Windows-Docker-Setup bestanden. |
 | 14.12.2026 | P06b | Admin-Upload, RQ-Worker, Statusübergänge und Bereinigung bei Verarbeitungsfehlern verbunden. Das vorhandene Testvideo erreichte lokal Ready. Migration, 141 Tests, Migrationsprüfung und Ruff im Windows-Docker-Setup bestanden. |
+| 14.12.2026 | P06c | Wiederholung im Admin und Dateibereinigung nach dem Löschen lokal bestätigt. 149 Tests, Migrationsprüfung und Ruff im Windows-Docker-Setup bestanden. |
 
-P06a ist lokal geprüft und bis a17d8ed auf GitHub übertragen.
-P06c ergänzt Wiederholung und Löschen.
+P06b ist lokal geprüft und bis 6497e06 auf GitHub übertragen.
+P07 ergänzt Videoliste und geschütztes Streaming.
 Die Ergebnisse stehen im [Testprotokoll](test_results.md).

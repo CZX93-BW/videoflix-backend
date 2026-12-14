@@ -531,3 +531,30 @@ Alpine, Django 5.2.20, PostgreSQL 19.0, Redis 8.12.1, RQ 3.0.1 und FFmpeg 8.1.4.
 | Ruff | Lint bestanden, 82 Dateien bereits korrekt formatiert. |
 
 Die Wiedergabe im Kursfrontend folgt mit den Streaming-Endpunkten in P07.
+
+## 14.12.2026 · P06c, Wiederholung und Dateibereinigung
+
+Der Komponentenlauf setzt auf 6497e06 auf und verwendet Python 3.12.16 auf
+Alpine, Django 5.2.20, PostgreSQL 19.0, Redis 8.12.1, RQ 3.0.1 und FFmpeg 8.1.4.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| TDD-Rotphase | Die neue Testdatei scheitert zunächst am fehlenden Wartungsmodul. Die 141 vorhandenen Tests bestehen. |
+| Admin, Redis und FFmpeg | Ein simulierter Konvertierungsfehler setzte das Testvideo auf Failed. Die Admin-Aktion vergab eine neue UUID. Der echte RQ-Worker konvertierte die Quelle mit FFmpeg und setzte Ready. Nach dem Löschen entfernte RQ die HLS-Dateien, die Originaldatei und das Thumbnail. |
+| Wiederholung | Ein vorhandener Pending-Auftrag wird übersprungen. Ein Pending-Video ohne Auftrag lässt sich neu einreihen. Benutzer mit reiner Leseberechtigung können keine Wiederholung anfordern. |
+| Löschen und Bereinigung | Processing sperrt das Löschen. Ein nach dem Löschen gestarteter Pending-Job überspringt den fehlenden Datensatz. Rollback erhält die Dateien. Nach Redis-Ausfall beim Einreihen entfernt der Callback die Dateien lokal. Dateien eines anderen Videos bleiben erhalten. |
+| Django-Tests | 149 Tests in 21,898 Sekunden bestanden. |
+| Coverage | 998 von 1008 Anweisungen und 151 von 158 Zweigen ausgeführt. Die Konsole zeigt 99 % kombiniert. |
+| Checks | Systemcheck, Migrationsprüfung, Ruff und Grenze von 14 Zeilen pro Funktionskörper bestanden. |
+| Patch | Auf LF- und CRLF-Arbeitskopien von 6497e06 geprüft. |
+
+### Lokaler Nachweis unter Windows
+
+| Prüfung | Lokales Ergebnis |
+| --- | --- |
+| Wiederholung im Admin | Für ein separates 1080p-Testvideo wurde Failed simuliert. Die Admin-Aktion startete die Verarbeitung erneut. Das Video erreichte Ready. |
+| Löschen und Bereinigung | Der Datensatz verschwand nach dem Löschen aus dem Admin. Das private Videoverzeichnis und das zugehörige Thumbnail waren anschließend entfernt. |
+| Django-Tests | 149 Tests in 16,822 Sekunden bestanden. Die PostgreSQL-Testdatenbank wurde angelegt und entfernt. |
+| Systemcheck und Migrationsprüfung | Systemcheck im Testlauf ohne Befund. Keine offenen Modelländerungen. |
+| Coverage | 998 von 1008 Anweisungen und 151 von 158 Zweigen ausgeführt. Die Konsole zeigt 99 % kombiniert. |
+| Ruff | Lint bestanden, 84 Dateien bereits korrekt formatiert. |

@@ -51,7 +51,12 @@ committed. The admin shows **Processing** while FFmpeg runs and **Ready** after
 the 480p, 720p and 1080p HLS variants and the JPEG thumbnail have been saved.
 To start a **Pending** video uploaded before the worker was connected, open it
 and click **Save**. **Failed** indicates an enqueue, encoding or storage error.
-The original file remains available for a later retry.
+To retry it, select the video in the list and run **Retry selected video conversions**.
+The action also accepts a **Pending** video whose RQ job has disappeared.
+
+To delete a video, open it and use **Delete**. The worker removes the source,
+HLS files and thumbnail after the database commit. Videos in **Processing**
+can be deleted after their conversion ends.
 
 The course Docker setup runs PostgreSQL, Redis, a Python 3.12 Alpine backend and
 Nginx. Gunicorn and the RQ worker share the backend container. FFmpeg and FFprobe

@@ -219,3 +219,16 @@ Backend-Containers erreichte das vorhandene Testvideo durch Speichern im
 Admin den Status Ready. Alle 141 Tests bestanden in 14,649 Sekunden.
 Migrationsprüfung und Ruff sind sauber. P06c ergänzt die Wiederholung im
 Admin und die Bereinigung beim Löschen.
+
+## 14.12.2026 – P06c, Wiederholung und Dateibereinigung
+
+P06b ist bis 6497e06 auf GitHub. Admins können fehlgeschlagene Videos und
+Pending-Videos ohne aktiven Auftrag mit neuer Kennung einreihen. Beim
+einzelnen Löschen verhindert die Zeilensperre einen Konflikt mit dem
+Verarbeitungsauftrag. Der Bereinigungsjob entfernt nach Commit Quelle,
+HLS-Dateien und Thumbnail. Wenn Redis zu diesem Zeitpunkt nicht erreichbar
+ist, erfolgt die Bereinigung lokal nach Commit. Im Windows-Docker-Setup
+erreichte das separate Testvideo nach einem simulierten Failed-Status wieder
+Ready. Nach dem Löschen waren sein privates Videoverzeichnis und sein
+Thumbnail entfernt. Alle 149 Tests bestanden in 16,822 Sekunden.
+Migrationsprüfung und Ruff sind sauber.
