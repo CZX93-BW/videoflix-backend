@@ -628,4 +628,20 @@ PostgreSQL 19.0 und Redis 8.12.1.
 Im Windows-Docker-Setup bestanden 171 Tests in 18,708 Sekunden bei 99 %
 Coverage. Der Django-Systemcheck meldete keine Probleme. Es stehen keine
 Migrationen aus. Ruff meldete keine Verstöße und 93 korrekt formatierte
-Dateien. Die Wiedergabe im Kursfrontend wird in P08 geprüft.
+Dateien. Die Wiedergabe im Kursfrontend ist im folgenden Integrationslauf dokumentiert.
+
+## 15.12.2026 · P08a, Admin-Upload und Wiedergabe im Kursfrontend
+
+Der Lauf verwendet die unveränderte Kursfrontend-Revision `eec23e0`,
+Chrome for Testing 151 im Headless-Modus, HLS.js 1.6.7, Nginx, Gunicorn,
+PostgreSQL 19.0, Redis 8.12.1 und RQ 3.0.1. Die Komponenten liefen isoliert
+unter Linux. Für HLS.js verwendete der Browser eine lokale Kopie der vom
+Kursfrontend referenzierten CDN-Datei.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Admin-Upload und Verarbeitung | Der Upload eines synthetischen 1080p-Clips ging per HTTP über Nginx an Django. Der Redis-Auftrag wurde vom RQ-Worker mit FFmpeg verarbeitet. Das Video wechselte von Pending auf Ready. |
+| Dashboard | Der Browser meldete den Zuschauer über das Kursformular an. Beide Cookies waren HttpOnly. Das Dashboard zeigte Titel, Kategorie und geladenes JPEG-Thumbnail. |
+| Auflösungen | Das Kursfrontend lud in 480p, 720p und 1080p die jeweilige Playlist und Segmente mit HTTP 200. Der Browser dekodierte und spielte jeweils in der gewählten Höhe. |
+| Wiedergabesteuerung | Pause und Fortsetzen funktionierten. Nach dem Setzen der Wiedergabeposition auf Sekunde 8 lief das Video weiter. Die native Vollbildschaltfläche öffnete das Video im Vollbild. |
+| Zugriff | Ohne Anmeldung ergaben Playlist und Segment HTTP 401. Das Originalvideo war unter `/media/videos/1/original.mp4` nicht abrufbar. Nach Logout waren beide Auth-Cookies gelöscht und die Playlist ergab wieder HTTP 401. |

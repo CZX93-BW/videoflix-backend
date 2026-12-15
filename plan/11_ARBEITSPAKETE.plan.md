@@ -87,6 +87,13 @@ Authentifizierungsendpunkte verwendet.
 | P07b | Redis-Cache für Videometadaten und Invalidierung | P07a |
 | P07c | Geschützte HLS-Playlists und Segmente | P07a, P06 |
 
+## Teilpakete für P08
+
+| Paket | Inhalt | Stand |
+| --- | --- | --- |
+| P08a | Admin-Upload, echte RQ-Verarbeitung und Wiedergabe im Kursfrontend | Unter Linux geprüft |
+| P08b | SMTP- und Link-Flows abgleichen, Sicherheitsreview abschließen | Offen |
+
 ## Stand am 14.12.2026
 
 P01a und P01b wurden lokal übernommen, versioniert und auf GitHub übertragen.
@@ -136,7 +143,8 @@ bestanden. P06c ist bis 3bce417 auf GitHub. P07a stellt fertige Videos über
 Ruff sind im Windows-Docker-Setup bestanden. P07a ist bis 5b4894c auf GitHub.
 P07b ergänzt den Redis-Cache und die Invalidierung nach Commit. Im Windows-Docker-Setup
 bestanden 165 Tests bei 99 % Coverage. P07c liefert die HLS-Playlists und Segmente
-über die geschützte Video-API aus. Die Wiedergabe im Kursfrontend folgt in P08.
+über die geschützte Video-API aus. P08a bestätigte die Wiedergabe in allen drei
+Auflösungen mit dem unveränderten Kursfrontend.
 
 ## Startreihenfolge
 

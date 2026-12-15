@@ -263,4 +263,13 @@ sodass auch bereits konvertierte Videos mit dem Kursfrontend funktionieren.
 Die API streamt die Segmente aus dem privaten Verzeichnis und schließt die
 Datei nach dem Versand. Lokal unter Windows bestanden 171 Tests in 18,708
 Sekunden bei 99 % Coverage. Migrationsprüfung und Ruff sind sauber. Die
-Wiedergabe im Kursfrontend wird in P08 geprüft.
+Wiedergabe im Kursfrontend wurde in P08a geprüft.
+
+## 15.12.2026 – P08a, Wiedergabeintegration
+
+Die lokalen P07c-Commits sind a4dfca8 und eb4d1a3. Im isolierten Linux-Lauf
+ging ein synthetischer MP4-Clip über Nginx in den Django Admin. Ein echter
+RQ-Worker konvertierte ihn mit FFmpeg. Das unveränderte Kursfrontend zeigte
+das Thumbnail und spielte 480p, 720p und 1080p im Browser ab. Pause,
+Zeitsprung und Vollbild funktionierten. Der Logout löschte beide Cookies.
+Danach antwortete der Playlist-Endpunkt mit HTTP 401.
