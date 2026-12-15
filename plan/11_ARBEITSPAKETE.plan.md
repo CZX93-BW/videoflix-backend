@@ -133,8 +133,9 @@ ergänzt die Wiederholung im Admin und die Dateibereinigung über RQ. Beide
 Abläufe, 149 Tests, Migrationsprüfung und Ruff sind im Windows-Docker-Setup
 bestanden. P06c ist bis 3bce417 auf GitHub. P07a stellt fertige Videos über
 `GET /api/video/` bereit. Der Browsertest, 156 Tests, Migrationsprüfung und
-Ruff sind im Windows-Docker-Setup bestanden. Cache und HLS-Endpunkte folgen in
-P07b und P07c.
+Ruff sind im Windows-Docker-Setup bestanden. P07a ist bis 5b4894c auf GitHub.
+P07b ergänzt den Redis-Cache und die Invalidierung nach Commit. Der lokale
+Nachweis folgt. P07c bindet die HLS-Endpunkte an.
 
 ## Startreihenfolge
 

@@ -164,3 +164,12 @@ verarbeitet das Ergebnis als Array, gruppiert nach Kategorienamen und verwendet
 die absolute Thumbnail-URL direkt. Die Listenansicht nutzt die vorhandene
 Access-Cookie-Authentifizierung und lädt die Kategorien gemeinsam mit den Videos.
 [Kursfrontend an Revision eec23e0](https://github.com/Developer-Akademie-Backendkurs/project.Videoflix/tree/eec23e014aabefacb22c02dbf1532aa3857ddd75) · [DRF Permissions](https://www.django-rest-framework.org/api-guide/permissions/)
+
+## 14.12.2026 – Cache für die Videoliste
+
+Django verwendet die vorhandene TTL für Nutzdaten. Der Generationsschlüssel
+trennt Einträge vor und nach einem Commit. `get_or_set` initialisiert ihn mit
+einer atomaren Anlage über Redis. Die Nutzdaten übernehmen den Schlüssel,
+der vor der Datenbankabfrage gelesen wurde. Ein späterer Generationswechsel
+macht die alte Liste für neue Anfragen unzugänglich.
+[Django Cache API](https://docs.djangoproject.com/en/5.2/topics/cache/#the-low-level-cache-api) · [Django on_commit](https://docs.djangoproject.com/en/5.2/topics/db/transactions/#performing-actions-after-commit)

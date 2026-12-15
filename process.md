@@ -243,3 +243,11 @@ Sortierung. Im Kursfrontend erschien das Testvideo mit Titel und Thumbnail
 in der Kategorie Test. Lokal unter Windows bestanden 156 Tests in 17,312
 Sekunden. Migrationsprüfung und Ruff sind sauber. Cache und Streaming folgen
 in P07b und P07c.
+
+## 14.12.2026 – P07b, Redis-Cache
+
+P07a ist bis 5b4894c auf GitHub. Redis speichert die Metadaten fertiger Videos
+für 900 Sekunden. Der Thumbnail-Host wird für jede Antwort separat ergänzt.
+Nach einem Commit wechseln Änderungen an Videos oder Kategorien die Generation.
+Die Tests prüfen den Cache-Treffer, den Rückfall auf PostgreSQL, Rollback und
+eine Invalidierung während der Cache-Befüllung. Der lokale Nachweis folgt.

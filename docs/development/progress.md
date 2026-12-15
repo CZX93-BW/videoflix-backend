@@ -25,7 +25,8 @@
 | 14.12.2026 | P06b | Admin-Upload, RQ-Worker, Statusübergänge und Bereinigung bei Verarbeitungsfehlern verbunden. Das vorhandene Testvideo erreichte lokal Ready. Migration, 141 Tests, Migrationsprüfung und Ruff im Windows-Docker-Setup bestanden. |
 | 14.12.2026 | P06c | Wiederholung im Admin und Dateibereinigung nach dem Löschen lokal bestätigt. 149 Tests, Migrationsprüfung und Ruff im Windows-Docker-Setup bestanden. |
 | 14.12.2026 | P07a | Authentifizierte Liste fertiger Videos nach API-Vertrag umgesetzt. Der Browsertest, 156 Tests, Migrationsprüfung und Ruff sind im Windows-Docker-Setup bestanden. |
+| 14.12.2026 | P07b | Redis-Cache und Invalidierung nach Commit umgesetzt. Lokale Windows-Prüfung folgt. |
 
-P06c ist lokal geprüft und bis 3bce417 auf GitHub übertragen.
-Cache und Streaming folgen in P07b und P07c.
+P07a ist lokal geprüft und bis 5b4894c auf GitHub übertragen.
+Geschütztes Streaming folgt in P07c.
 Die Ergebnisse stehen im [Testprotokoll](test_results.md).

@@ -4,7 +4,19 @@
 
 ## Cache
 
-Django Redis, Cache-Datenbank 1, Key-Prefix `videoflix` entsprechend DA-Setup. Cache für gemeinsame Ready-Videometadaten, TTL 900 Sekunden. Authentifizierung vor Zugriff. Keine personenbezogenen Daten, JWTs oder hostabhängigen absoluten URLs im gemeinsamen Cache. Cache bei Erstellung, Änderung, Löschung, Category-Änderung und Abschluss der Verarbeitung nach DB-Commit invalidieren. Gleichzeitige Cache-Befüllung und Invalidierung gegen veraltete Daten absichern; Testfall festhalten. Vorschlag bei Redis-Cache-Ausfall: DB-Fallback mit Logging, keine Umgehung von Authentifizierung.
+Django Redis nutzt Datenbank 1, den Präfix `videoflix` und 900 Sekunden TTL
+für die gemeinsamen Ready-Videometadaten. Die API authentifiziert zuerst
+den Aufruf. Sie ergänzt Host und Schema der Thumbnail-URL nach dem Cache-Lesen.
+
+Nach dem Speichern oder Löschen von Videos und Kategorien wechselt die
+Cache-Generation erst nach dem Datenbank-Commit. Das gilt auch beim Wechsel
+auf Ready im Worker. Eine zeitgleich begonnene Abfrage kann die vorige Liste
+nur unter dem vorigen Schlüssel ablegen. Abfragen innerhalb einer laufenden
+Transaktion lesen direkt aus PostgreSQL.
+
+Bei Redis-Fehlern liest die API weiterhin aus PostgreSQL und protokolliert den
+Ausfall. Wenn der Generationswechsel wegen eines Redis-Ausfalls scheitert,
+kann nach Wiederkehr ein alter Eintrag bis zum Ablauf seiner TTL sichtbar sein.
 
 ## Queue
 

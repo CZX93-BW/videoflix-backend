@@ -588,3 +588,23 @@ das Antwortformat wurden mit dem Kursfrontend an Revision eec23e0 abgeglichen.
 | Ruff | Lint bestanden, 89 Dateien bereits korrekt formatiert. |
 
 Die Wiedergabe im Kursfrontend folgt mit den HLS-Endpunkten in P07c.
+
+## 14.12.2026 · P07b, Redis-Cache der Videoliste
+
+Der Komponentenlauf setzt auf 5b4894c auf und verwendet Python 3.12.16 auf
+Alpine, Django 5.2.20, PostgreSQL 19.0 und Redis 8.12.1.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| TDD-Rotphase | Die neue Testdatei scheitert zunächst am fehlenden Cache-Modul. Die 156 vorhandenen Tests bestehen. |
+| Cache-Treffer und TTL | Redis speichert auch die leere Liste. Auf einen Treffer folgt keine Katalogabfrage. Das TTL liegt bei 900 Sekunden. |
+| URL und Zugriff | Redis speichert den relativen Thumbnail-Pfad. Zwei Anfragen mit verschiedenen Hosts und Schemata erhalten passende URLs. Authentifizierung läuft vor dem Cache-Zugriff. |
+| Invalidierung | Erstellen, Ändern, Löschen, Kategorie-Umbenennung und Übergang auf Ready sind nach Commit sichtbar. Rollback erhält den alten Cache und legt unbestätigte Daten nicht in Redis ab. |
+| Gleichzeitige Befüllung | Eine Abfrage, die beim Generationswechsel schon läuft, kann den neuen Cache-Eintrag nicht mit alten Daten überschreiben. |
+| Redis-Fehler | Simulierte Lese- und Schreibfehler lassen die API auf PostgreSQL zurückfallen. Ein Fehler bei der Invalidierung wird protokolliert, die Änderung bleibt gespeichert. |
+| Django-Tests | 165 Tests in 24,849 Sekunden bestanden. |
+| Coverage | 1086 von 1096 Anweisungen und 157 von 164 Zweigen ausgeführt. Die Konsole zeigt 99 % kombiniert. |
+| Checks | Systemcheck, Migrationsprüfung und Ruff bestanden. |
+| Patch | Auf LF- und CRLF-Arbeitskopien von 5b4894c geprüft. |
+
+Der lokale Lauf im Windows-Docker-Setup steht aus.
