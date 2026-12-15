@@ -11,18 +11,13 @@ from rest_framework.generics import ListAPIView
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from video_app.api.functions import add_thumbnail_origin
 from video_app.api.serializers import VideoListSerializer
 from video_app.catalogue import cached_catalogue
 from video_app.models import Video, VideoStatus
 from video_app.streaming import open_segment, read_playlist
 
 logger = logging.getLogger(__name__)
-
-
-def add_thumbnail_origin(request, entry):
-    """Build the public URL for this request without changing cached data."""
-    url = entry["thumbnail_url"]
-    return {**entry, "thumbnail_url": request.build_absolute_uri(url) if url else None}
 
 
 @method_decorator(never_cache, name="dispatch")
