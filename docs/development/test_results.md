@@ -607,4 +607,25 @@ Alpine, Django 5.2.20, PostgreSQL 19.0 und Redis 8.12.1.
 | Checks | Systemcheck, Migrationsprüfung und Ruff bestanden. |
 | Patch | Auf LF- und CRLF-Arbeitskopien von 5b4894c geprüft. |
 
-Der lokale Lauf im Windows-Docker-Setup steht aus.
+Im Windows-Docker-Setup bestanden 165 Tests in 18,234 Sekunden bei 99 %
+Coverage. Die Migrationsprüfung und Ruff bestanden ebenfalls.
+
+## 15.12.2026 · P07c, geschützte HLS-Auslieferung
+
+Der Komponentenlauf verwendet Python 3.12.16 auf Alpine, Django 5.2.20,
+PostgreSQL 19.0 und Redis 8.12.1.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| TDD-Rotphase | Die neuen Tests für Authentifizierung und Wiedergabe scheiterten zunächst an den fehlenden Routen. |
+| Zugriff | Fehlende oder ungültige Access-Cookies ergeben 401. Fehlende Dateien, andere Auflösungen, unfertige Videos und Symlinks ergeben 404. |
+| HLS-Vertrag | Playlists liefern relative Segment-URLs mit abschließendem Slash. Die Segmente werden gestreamt. Content-Type, CORS und Cache-Header stimmen. |
+| FFmpeg-Ausgabe | Ein synthetischer Testclip lieferte pro Auflösung eine Playlist und drei Segmente über die Django-API. FFprobe bestätigte die Zielhöhe und AAC im jeweils ersten ausgelieferten Segment. |
+| Django-Tests | 171 Tests in 29,888 Sekunden bestanden. |
+| Coverage | 99 % kombiniert bei einem Mindestwert von 95 %. |
+| Checks | Systemcheck, Migrationsprüfung, Ruff und Formatierung bestanden. |
+
+Im Windows-Docker-Setup bestanden 171 Tests in 18,708 Sekunden bei 99 %
+Coverage. Der Django-Systemcheck meldete keine Probleme. Es stehen keine
+Migrationen aus. Ruff meldete keine Verstöße und 93 korrekt formatierte
+Dateien. Die Wiedergabe im Kursfrontend wird in P08 geprüft.

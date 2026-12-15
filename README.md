@@ -42,6 +42,12 @@ thumbnail URL and category name. Redis caches the shared metadata for 15 minutes
 Video and category changes switch the cache generation after commit. If Redis
 cannot serve the cache, the API loads the catalogue from PostgreSQL.
 
+Streaming requires a valid access cookie on each request. The player loads
+`GET /api/video/<id>/<resolution>/index.m3u8` and follows the segment URLs in
+the playlist, such as `GET /api/video/<id>/<resolution>/000.ts/`.
+Ready videos support 480p, 720p and 1080p. Playlists use
+`application/vnd.apple.mpegurl` and segments use `video/MP2T`.
+
 Original videos use private storage at `protected_media/videos/<id>/original.mp4`.
 Generated thumbnails use `media/thumbnails/<id>.jpg`. FFprobe checks that an
 upload is an MP4 with a video track and at least 1080 pixels of visible height

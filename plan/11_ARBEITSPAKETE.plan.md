@@ -134,8 +134,9 @@ Abläufe, 149 Tests, Migrationsprüfung und Ruff sind im Windows-Docker-Setup
 bestanden. P06c ist bis 3bce417 auf GitHub. P07a stellt fertige Videos über
 `GET /api/video/` bereit. Der Browsertest, 156 Tests, Migrationsprüfung und
 Ruff sind im Windows-Docker-Setup bestanden. P07a ist bis 5b4894c auf GitHub.
-P07b ergänzt den Redis-Cache und die Invalidierung nach Commit. Der lokale
-Nachweis folgt. P07c bindet die HLS-Endpunkte an.
+P07b ergänzt den Redis-Cache und die Invalidierung nach Commit. Im Windows-Docker-Setup
+bestanden 165 Tests bei 99 % Coverage. P07c liefert die HLS-Playlists und Segmente
+über die geschützte Video-API aus. Die Wiedergabe im Kursfrontend folgt in P08.
 
 ## Startreihenfolge
 

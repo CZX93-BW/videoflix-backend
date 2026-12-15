@@ -1,6 +1,6 @@
 # Videoflix – Planungsübersicht
 
-Stand 14.12.2026 · P07b mit Redis im Komponentenlauf geprüft
+Stand 15.12.2026 · P07c mit geschützter HLS-Auslieferung im Komponentenlauf geprüft
 
 Das Backend entsteht im Rahmen des letzten Backend-Projekts der Developer Akademie. Das Frontend wird separat betrieben und bleibt unverändert. Die Abgabe erfolgt als GitHub-Link zum Backend, nicht als öffentliches Deployment.
 

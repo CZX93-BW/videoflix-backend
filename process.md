@@ -250,4 +250,17 @@ P07a ist bis 5b4894c auf GitHub. Redis speichert die Metadaten fertiger Videos
 für 900 Sekunden. Der Thumbnail-Host wird für jede Antwort separat ergänzt.
 Nach einem Commit wechseln Änderungen an Videos oder Kategorien die Generation.
 Die Tests prüfen den Cache-Treffer, den Rückfall auf PostgreSQL, Rollback und
-eine Invalidierung während der Cache-Befüllung. Der lokale Nachweis folgt.
+eine Invalidierung während der Cache-Befüllung. Lokal unter Windows bestanden
+165 Tests in 18,234 Sekunden bei 99 % Coverage. Migrationsprüfung und Ruff sind
+sauber. Die lokalen Commits sind 6effa48 und a1f33b3.
+
+## 15.12.2026 – P07c, geschützte HLS-Auslieferung
+
+Die Video-API prüft den Access-Cookie für jede Playlist und jedes Segment.
+Nur fertige Videos mit einer der drei vorgesehenen Auflösungen sind abrufbar.
+Die Playlist-Ausgabe ergänzt den abschließenden Slash an den Segment-URLs,
+sodass auch bereits konvertierte Videos mit dem Kursfrontend funktionieren.
+Die API streamt die Segmente aus dem privaten Verzeichnis und schließt die
+Datei nach dem Versand. Lokal unter Windows bestanden 171 Tests in 18,708
+Sekunden bei 99 % Coverage. Migrationsprüfung und Ruff sind sauber. Die
+Wiedergabe im Kursfrontend wird in P08 geprüft.
