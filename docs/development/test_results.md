@@ -645,3 +645,26 @@ Kursfrontend referenzierten CDN-Datei.
 | Auflösungen | Das Kursfrontend lud in 480p, 720p und 1080p die jeweilige Playlist und Segmente mit HTTP 200. Der Browser dekodierte und spielte jeweils in der gewählten Höhe. |
 | Wiedergabesteuerung | Pause und Fortsetzen funktionierten. Nach dem Setzen der Wiedergabeposition auf Sekunde 8 lief das Video weiter. Die native Vollbildschaltfläche öffnete das Video im Vollbild. |
 | Zugriff | Ohne Anmeldung ergaben Playlist und Segment HTTP 401. Das Originalvideo war unter `/media/videos/1/original.mp4` nicht abrufbar. Nach Logout waren beide Auth-Cookies gelöscht und die Playlist ergab wieder HTTP 401. |
+
+## 15.12.2026 · P08b, SMTP und Sitzungen nach Passwortwechsel
+
+Der isolierte Linux-Lauf verwendete das unveränderte Kursfrontend `eec23e0`,
+Headless Chrome, PostgreSQL, Redis, einen echten RQ-Worker und einen lokalen
+SMTP-Empfänger mit STARTTLS und einem nur für den Test vertrauten Zertifikat.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| SMTP und Links | Der Worker übertrug Aktivierungs- und Reset-Mail per STARTTLS. Beide Links öffneten das Kursfrontend. Aktivierung, Passwortwechsel und anschließender Login waren erfolgreich. |
+| Maildarstellung | HTML- und Textteil enthielten identische Links. Das eingebettete Logo war vorhanden. Headless Chrome zeigte die HTML-Mails bei 360 und 1280 Pixeln ohne horizontalen Überlauf. |
+| Bestehende API-Sitzung | Nach erfolgreichem Passwortwechsel lieferte die Videoliste mit dem bisherigen Access-Cookie HTTP 401. Der bisherige Refresh-Cookie ergab ebenfalls HTTP 401. Der neue Login war erfolgreich. |
+| Django-Tests | 172 Tests in 43,208 Sekunden bestanden. Kombinierte Coverage 99 % bei einem Mindestwert von 95 %. |
+| Checks | Systemcheck, Migrationsprüfung, Ruff und Formatierung bestanden. Die vier Hinweise aus `check --deploy` sind in der [Sicherheitsdokumentation](security.md#p08b--sitzungen-und-lokale-abgabe) erläutert. |
+
+P04c dokumentiert die Zustellung über IONOS auf Windows. P08b wiederholte den
+Versand mit einem lokalen Empfänger. IONOS führt Port 587 mit STARTTLS als
+Alternative zu Port 465 mit direktem TLS.
+[IONOS TLS-Serverdaten](https://www.ionos.com/help/email/ssl-encryption-for-email/updating-your-email-settings-to-tls-12-for-imap-pop3-and-smtp/)
+
+Im Windows-Docker-Setup bestanden 172 Tests in 18,757 Sekunden bei 99 %
+Coverage. Der Django-Systemcheck meldete keine Probleme. Es stehen keine
+Migrationen aus. Ruff meldete keine Verstöße und 93 korrekt formatierte Dateien.

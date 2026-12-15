@@ -2,20 +2,20 @@
 
 [Authentifizierungsplan](../../plan/05_AUTHENTIFIZIERUNG.plan.md)
 
-Stand P02c. E-Mail-Eindeutigkeit, Djangos Passwort-Hashing und die Trennung des privaten Dateispeichers sind im Grundgerüst umgesetzt und getestet. Die Aktivierung prüft Signatur, Zweck, Alter, Account und E-Mail-Adresse. Eine Transaktion mit Zeilensperre schützt die einmalige Verwendung bei parallelen Requests. Die folgende Übersicht beschreibt die Maßnahmen für den gesamten Projektumfang. Die weiteren Maßnahmen werden in den jeweiligen Arbeitspaketen geprüft.
+Stand P08b. Die Übersicht fasst die geprüften Schutzmaßnahmen und bekannten Grenzen der lokalen Kursabgabe zusammen. Die Aktivierung prüft Signatur, Zweck, Alter, Konto und E-Mail-Adresse. Eine Transaktion mit Zeilensperre schützt die einmalige Verwendung bei parallelen Requests.
 
-| Bereich | Geplante Maßnahme | Bekannte Grenze |
+| Bereich | Umgesetzte Maßnahme | Bekannte Grenze |
 | --- | --- | --- |
 | Account | E-Mail-Eindeutigkeit, Hashing, allgemeine Fehler | Registrierung verrät durch Erfolg/Fehler möglicherweise Account-Existenz |
 | Aktivierung | Einmalig, 24 h, zweckgebunden | Token im Registrierungsresponse ermöglicht Umgehung des Mailbesitznachweises |
-| Reset | Einmalig, 1 h, generische Antwort | Timing und Widerruf bestehender Sessions prüfen |
+| Reset | Einmalig, eine Stunde gültig, generische Antwort. Passwortänderung beendet bestehende API-Sitzungen. | Antwortzeiten können zwischen bekannten und unbekannten Adressen abweichen. |
 | JWT | HttpOnly, Refresh-Blacklist, Access 30 min | Kopierter Access kann nach Logout bis zum Ablauf gültig bleiben |
 | CSRF | Origin-Prüfung, CORS-Allowlist, Cookie-Flags | Lokales HTTP ohne Secure, GET-Aktivierung mit Token |
 | Video | Auth vor Dateizugriff, Allowlist und privater Storage | Kein DRM; bereits ausgelieferte Daten können gespeichert werden |
 | Secrets | Private .env, sichere Logs, keine echten Daten im Repo | Console-Mail nur lokal, RQ-Payload enthält ggf. vertrauliche Informationen |
 | Missbrauch | Eingabevalidierung, begrenzte Jobs, Logging | Keine Rate Limits laut API-Vertrag; kein Produktionsbetrieb |
 
-Nachweis jeweils über Tests und Browser-/Docker-Prüfung ergänzen. Kein öffentliches Hosting vorgesehen.
+Die Testläufe stehen im [Testprotokoll](test_results.md). Der Abgabeumfang ist ein lokal betriebenes Backend.
 
 ## P02b – Versand
 
@@ -67,9 +67,9 @@ ihrem Ablauf gültig. Andere Sitzungen bleiben angemeldet.
 Die Passwortbestätigung verlangt den erlaubten Origin und einen gültigen,
 zweckgebundenen Reset-Token für ein aktives Konto. Die Zeilensperre verhindert
 die parallele Verwendung desselben Links. Ein geändertes Passwort oder eine
-geänderte E-Mail-Adresse macht den Link ungültig. Noch offene Punkte sind die
-Antwortzeiten beim Anfordern einer Mail und die Behandlung bestehender JWTs
-nach einem Passwort-Reset.
+geänderte E-Mail-Adresse macht den Link ungültig. Unterschiede in den
+Antwortzeiten beim Anfordern einer Mail bleiben möglich. Der Widerruf
+bestehender API-Sitzungen nach Passwortwechsel wurde in P08b umgesetzt.
 
 ## P04b – Reset-Anfrage
 
@@ -79,3 +79,24 @@ Dadurch sind Unterschiede in der Antwortzeit möglich. Der Worker prüft Konto
 und Token vor dem Versand. Der Jobtitel und die protokollierten Versandfehler
 enthalten keine Mailadresse, keinen Token und keine SMTP-Antwort. Lokale
 Console-Mails und Zugriffslogs mit Reset-Pfaden bleiben vertraulich.
+
+## P08b – Sitzungen und lokale Abgabe
+
+`CHECK_REVOKE_TOKEN` aktiviert den Abgleich mit dem aktuellen Passwortstand.
+Die Cookie-Authentifizierung und der Refresh-Aufruf nutzen dafür die bestehende
+Benutzerprüfung von SimpleJWT. Nach einer Passwortänderung werden beide zuvor
+ausgestellten Tokenarten abgelehnt. Beim Einspielen von P08b ist für bestehende
+API-Sitzungen einmal eine erneute Anmeldung erforderlich.
+[SimpleJWT-Einstellungen](https://django-rest-framework-simplejwt.readthedocs.io/en/stable/settings.html#check-revoke-token) · [OWASP Passwort-Reset](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html#user-resets-password)
+
+Der Codeabgleich umfasste die Origin-Prüfung der API-POSTs, die getrennte
+Admin-CSRF-Prüfung, Cookie-Attribute, die Allowlist für HLS und die Trennung
+der privaten Ablage vom öffentlichen Medienverzeichnis. P08a prüfte den
+Dateizugriff zusätzlich über Nginx. Die Kursvorgabe zur Rückgabe des
+Aktivierungstokens und der Verzicht auf Rate Limits bleiben Grenzen der Abgabe.
+
+`manage.py check --deploy` meldete im lokalen HTTP-Profil vier Hinweise
+(`security.W004`, `security.W008`, `security.W012`, `security.W016`) zu HSTS,
+HTTPS-Weiterleitung und Secure-Cookies für Django-Session und CSRF. Der
+reguläre Systemcheck war sauber. Für öffentlichen Betrieb wäre eine separate
+HTTPS-Konfiguration erforderlich. [Django Deployment Checklist](https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/)

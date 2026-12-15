@@ -92,7 +92,7 @@ Authentifizierungsendpunkte verwendet.
 | Paket | Inhalt | Stand |
 | --- | --- | --- |
 | P08a | Admin-Upload, echte RQ-Verarbeitung und Wiedergabe im Kursfrontend | Unter Linux geprüft |
-| P08b | SMTP- und Link-Flows abgleichen, Sicherheitsreview abschließen | Offen |
+| P08b | SMTP- und Link-Flows abgleichen, Sicherheitsreview abschließen | STARTTLS und Browser unter Linux geprüft. Tests, Migrationsprüfung und Ruff auch unter Windows bestanden. |
 
 ## Stand am 14.12.2026
 

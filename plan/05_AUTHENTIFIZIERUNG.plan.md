@@ -8,7 +8,7 @@ DRF SimpleJWT mit Blacklist-App. Authentifizierung geschützter API-Endpunkte ü
 
 Vorgeschlagene Cookie-Einstellungen: host-only, `Path=/api/`, `SameSite=Lax`, HttpOnly; `Secure` bei HTTPS, lokal auf HTTP deaktiviert. Ablaufzeit passend zum jeweiligen JWT. Löschung mit identischem Pfad und Domain. Beide Anwendungen verwenden `127.0.0.1`, unterschiedliche Ports sind zulässig; nicht mit `localhost` mischen. Die Admin-Session bleibt getrennt.
 
-Logout sperrt den Refresh-Token und löscht beide Cookies. SimpleJWT-Blacklist sperrt nicht automatisch bereits ausgestellte Access-Tokens. Ein kopierter Access-Token kann bis zum Ablauf gültig bleiben, sofern keine zusätzliche Widerrufslogik eingeführt wird. Ob sofortiger Widerruf bzw. Widerruf aller Sessions nach Passwort-Reset nötig ist, bleibt als Detailentscheidung offen; keine Behauptung vollständiger serverseitiger Invalidierung.
+Logout sperrt den aktuellen Refresh-Token und löscht beide Cookies. Bereits ausgestellte Access-Tokens laufen regulär ab. Bei einer Passwortänderung lehnt SimpleJWT beide Tokenarten für das betroffene Konto sofort ab. Nach dem Wechsel auf diese Einstellung ist für zuvor ausgestellte Tokens eine erneute Anmeldung erforderlich.
 
 ## Accountaktivierung und Passwort-Reset
 
@@ -81,8 +81,8 @@ Der Django-Generator verwendet einen eigenen Salt für API-Reset-Links und
 an der E-Mail-Adresse. Eine Transaktion mit Zeilensperre hält Tokenprüfung,
 Passwortvalidierung und Speichern zusammen. Bei gleichzeitigen Anfragen kann nur
 ein Passwortwechsel gelingen. Aktivierung und Passwortbestätigung teilen die
-UID-Auflösung, verwenden aber getrennte Tokens und Laufzeiten. Die Behandlung
-bereits ausgestellter JWTs bei Passwort-Reset bleibt als eigene Entscheidung offen.
+UID-Auflösung, verwenden aber getrennte Tokens und Laufzeiten. Seit P08b prüft
+SimpleJWT bei geschützten Anfragen und beim Refresh zusätzlich den Passwortstand.
 
 ## Reset-Anfrage in P04b
 

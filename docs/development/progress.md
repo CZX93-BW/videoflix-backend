@@ -28,6 +28,7 @@
 | 14.12.2026 | P07b | Redis-Cache und Invalidierung nach Commit umgesetzt. Im Windows-Docker-Setup bestanden 165 Tests bei 99 % Coverage. Migrationsprüfung und Ruff sind sauber. |
 | 15.12.2026 | P07c | Geschützte HLS-Playlists und Segmente für 480p, 720p und 1080p umgesetzt. Die API hat die FFmpeg-Ausgabe eines synthetischen Testclips in allen drei Auflösungen ausgeliefert. Im Windows-Docker-Setup bestanden 171 Tests bei 99 % Coverage sowie Migrationsprüfung und Ruff. |
 | 15.12.2026 | P08a | Admin-Upload, RQ-Verarbeitung und Wiedergabe im unveränderten Kursfrontend unter Linux geprüft. Der Browser bestätigte alle drei Auflösungen, Pause, Zeitsprung und Vollbild. Nach Logout verweigerte die HLS-API den Zugriff. |
+| 15.12.2026 | P08b | Aktivierung und Reset über lokales STARTTLS im Kursfrontend unter Linux bestätigt. Passwortänderungen beenden bestehende API-Sitzungen. Im Windows-Docker-Setup bestanden 172 Tests bei 99 % Coverage sowie Migrationsprüfung und Ruff. |
 
 P07a ist lokal geprüft und bis 5b4894c auf GitHub übertragen.
 Die Ergebnisse stehen im [Testprotokoll](test_results.md).

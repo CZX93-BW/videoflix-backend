@@ -170,6 +170,10 @@ use `Path=/api/` and `SameSite=Lax`. Access expires after 30 minutes and refresh
 after seven days. The browser sends the cookies to the API. Keep the frontend
 and backend on the same host name locally, such as `127.0.0.1`.
 
+A password change invalidates the account's existing access and refresh tokens.
+Sign in again after resetting a password or updating from a revision that issued
+tokens before this check was enabled.
+
 Refresh requires the configured Origin and the `refresh_token` cookie. Send an
 empty POST body. The response includes the new access token as `access`, and the
 browser takes it from the `access_token` cookie. The original refresh cookie

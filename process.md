@@ -273,3 +273,13 @@ RQ-Worker konvertierte ihn mit FFmpeg. Das unveränderte Kursfrontend zeigte
 das Thumbnail und spielte 480p, 720p und 1080p im Browser ab. Pause,
 Zeitsprung und Vollbild funktionierten. Der Logout löschte beide Cookies.
 Danach antwortete der Playlist-Endpunkt mit HTTP 401.
+
+## 15.12.2026 – P08b, SMTP-Abgleich und Sicherheitsreview
+
+Der lokale P08a-Beleg steht in d2e17a3. Der Linux-Test nutzte einen lokalen
+STARTTLS-Empfänger und einen echten RQ-Worker. Beide empfangenen Mail-Links
+funktionierten im Kursfrontend. Der IONOS-Nachweis stammt aus P04c.
+SimpleJWT prüft jetzt bei geschützten Anfragen und beim Refresh den aktuellen
+Passwortstand. Nach einem Reset muss sich der Benutzer neu anmelden. Im
+Windows-Docker-Setup bestanden 172 Tests in 18,757 Sekunden bei 99 % Coverage.
+Migrationsprüfung und Ruff waren sauber.

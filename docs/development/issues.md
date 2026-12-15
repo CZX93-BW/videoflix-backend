@@ -9,11 +9,11 @@ Die folgenden Punkte stammen aus der statischen Analyse vom 07.12.2026 und den a
 | I-01 | API-Fehlercodes teilweise nicht dokumentiert | Ergänzende Statuscodes in API-Plan freigeben | Offen |
 | I-02 | Aktivierungstoken im Response macht E-Mail-Besitz nicht nachweisbar | Vertrag beibehalten, Risiko dokumentieren | Akzeptiertes Risiko |
 | I-03 | Registrierung unterscheidet Erfolg und Duplikat | Eingabe- und Duplikatfehler liefern denselben 400-Body. Die Unterscheidung zwischen 201 und 400 bleibt. | Vertragsgrenze dokumentiert |
-| I-04 | Frontend ohne CSRF-Header, credentialed requests | Origin-Prüfung, CORS und Cookie-Attribute sind im Backend geprüft. Registrierung, Login und Reset liefen im Kursfrontend. Der vollständige Browsertest folgt in P08. | Teilweise im Browser geprüft |
-| I-05 | Logout-UI prüft Response-Status nicht | Backend-Fehler und Cookie-Ablauf in P03c geprüft. Die Anzeige im Browser wird separat geprüft. | Backend geprüft |
-| I-06 | Blacklist sperrt Refresh, nicht Access | Sofortigen Widerruf bzw. Reset-Session-Strategie klären | Offen |
-| I-07 | Nginx `/media/` öffentlich | Private Dateien auf Bind-Mount außerhalb MEDIA_ROOT | Offen |
-| I-08 | HLS-URI mit Segment-Slash, DA nennt Media-Playlist Master | Manifest und Routen kompatibel machen | Offen |
+| I-04 | Frontend ohne CSRF-Header, credentialed requests | Origin-Prüfung, CORS und Cookie-Attribute im Backend geprüft. Registrierung, Login, Reset und Wiedergabe im Kursfrontend bestätigt. | Geprüft |
+| I-05 | Logout-UI prüft Response-Status nicht | Cookie-Ablauf im Backend und regulärer Logout im Kursfrontend bestätigt. Die Statusanzeige bei Fehlern bleibt eine Grenze des Kursfrontends. | Erfolgspfad geprüft |
+| I-06 | Logout sperrt den aktuellen Refresh-Token. Access-Tokens haben eine eigene Laufzeit. | Passwortänderungen beenden bestehende API-Sitzungen. Der Logout sperrt die aktuelle Refresh-Sitzung und abgelaufene Access-Tokens werden abgelehnt. | Reset-Strategie umgesetzt und geprüft |
+| I-07 | Nginx `/media/` öffentlich | Private Dateien liegen außerhalb von `MEDIA_ROOT`. P08a prüfte den direkten Medienpfad und den API-Zugriff über Nginx. | Geprüft |
+| I-08 | HLS-URI mit Segment-Slash, DA nennt Media-Playlist Master | P07c liefert Media-Playlists mit passenden Segment-URLs. P08a bestätigte die Wiedergabe in drei Auflösungen. | Geprüft |
 | I-09 | Beispiel-Sortierung widerspricht Checkliste | DESC gemäß Checkliste | Geplant |
 | I-10 | RQ-Worker ohne Scheduler | Unmittelbare Mail-Retries mit echtem Worker geprüft; Video-Timeouts folgen | Für Mail geprüft |
 | I-11 | 900 s Timeout und einzelne Queue | Kurze Testdateien, Laufzeit messen, bei Bedarf Job-Zuschnitt klären | Offen |
@@ -22,7 +22,7 @@ Die folgenden Punkte stammen aus der statischen Analyse vom 07.12.2026 und den a
 | I-14 | Floating Image-Tags und Alpine | Paketinstallation und lokaler Build bestanden. Genaue lokale Image-Versionen zur Abnahme erfassen | Teilweise geprüft |
 | I-15 | .dockerignore berücksichtigt .venv/private Daten nicht explizit | Build-Kontext sauber halten; Persistenz/Rebuild prüfen | Offen |
 | I-16 | Mindestauflösung, Uploadgröße und Dauer | P05b definiert 1080 Pixel sichtbare Höhe, 250 MiB und fünf Minuten. Verarbeitungszeit in P06 prüfen. | Erledigt |
-| I-17 | E-Mail-Design und SMTP | SMTP-Zustellung und Nutzung der Links über IONOS geprüft. Vergleich der Maildarstellung auf schmalen Geräten steht aus. | Versand geprüft |
+| I-17 | E-Mail-Design und SMTP | IONOS-Zustellung in P04c bestätigt. P08b prüfte beide Link-Flows per lokalem STARTTLS und die empfangenen HTML-Mails in Chrome bei 360 und 1280 Pixeln. | Versand und Browserdarstellung geprüft |
 | I-18 | Enqueue-Fehler, Cache-Race und Worker-Abbruch | Registrierung meldet Enqueue-Fehler mit 503. Admin kann für dasselbe inaktive Konto erneut einreihen. Cache und Videojobs folgen. | Für Registrierung geprüft |
 | I-19 | Lizenz enthält Bedingungen und Laufzeitklausel | Attribution und Lizenzumfang für Abgabe/Weiterverwendung prüfen | Offen |
 | I-20 | P01-Dockerstart vor Custom User Model hätte Standard-User migriert | AUTH_USER_MODEL und Initialmigration vor dem ersten Start eingebunden. Lokale Migrationen und Admin-Login erfolgreich | Gelöst und geprüft |
