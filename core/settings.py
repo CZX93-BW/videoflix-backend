@@ -102,6 +102,7 @@ AUTH_COOKIE_SECURE = env_bool("AUTH_COOKIE_SECURE", False)
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
+    "CHECK_REVOKE_TOKEN": True,
 }
 
 CACHES = {

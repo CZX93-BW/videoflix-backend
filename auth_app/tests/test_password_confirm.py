@@ -85,6 +85,20 @@ class PasswordConfirmTests(APITestCase):
             )
             self.assertEqual(login.status_code, status)
 
+    def test_password_change_ends_existing_api_session(self):
+        login = self.client.post(
+            reverse("auth:login"),
+            {"email": self.user.email, "password": OLD_PASSWORD},
+            format="json",
+            HTTP_ORIGIN=ORIGIN,
+        )
+        self.assertEqual(login.status_code, 200)
+        self.assertEqual(self.client.get(reverse("video:video-list")).status_code, 200)
+        self.assertEqual(self.confirm().status_code, 200)
+        self.assertEqual(self.client.get(reverse("video:video-list")).status_code, 401)
+        refresh = self.client.post(reverse("auth:token-refresh"), HTTP_ORIGIN=ORIGIN)
+        self.assertEqual(refresh.status_code, 401)
+
     def test_reset_expires_after_one_hour(self):
         issued = datetime(2026, 12, 12, 9)
         with patch.object(password_reset_token, "_now", return_value=issued):
