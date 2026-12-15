@@ -1,6 +1,6 @@
 # Videoflix – Planungsübersicht
 
-Stand 15.12.2026 · P07c mit geschützter HLS-Auslieferung im Komponentenlauf geprüft
+Stand 16.12.2026 · P09a geprüft. Der frische Docker-Build unter Windows steht aus.
 
 Das Backend entsteht im Rahmen des letzten Backend-Projekts der Developer Akademie. Das Frontend wird separat betrieben und bleibt unverändert. Die Abgabe erfolgt als GitHub-Link zum Backend, nicht als öffentliches Deployment.
 

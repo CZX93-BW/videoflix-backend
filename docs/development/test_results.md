@@ -668,3 +668,24 @@ Alternative zu Port 465 mit direktem TLS.
 Im Windows-Docker-Setup bestanden 172 Tests in 18,757 Sekunden bei 99 %
 Coverage. Der Django-Systemcheck meldete keine Probleme. Es stehen keine
 Migrationen aus. Ruff meldete keine Verstöße und 93 korrekt formatierte Dateien.
+
+## 16.12.2026 · P09a, frischer Quellstand und Abgabeprüfung
+
+Der Lauf begann mit dem GitHub-Quellarchiv von `51d3103`, der Verschiebung
+der Thumbnail-Hilfsfunktion und einer neu aus `.env.example` erzeugten `.env`.
+PostgreSQL 19.0 und Redis 8.12.1 starteten mit leeren Datenverzeichnissen.
+Das Backend lief mit Python 3.12.16 auf Alpine und FFmpeg 8.1.4.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Start und Neustart | Der originale Entrypoint sammelte statische Dateien, führte die Migrationen aus und erzeugte den Admin. Admin-Login und statische Dateien funktionierten über Nginx. Nach Neustart von PostgreSQL und Backend wurde der vorhandene Admin erkannt. |
+| Redis und RQ | Der Cache lag mit der vorgesehenen TTL in Redis DB 1. Ein echter RQ-Worker verarbeitete den Testauftrag aus DB 0. |
+| Dateien und Compose | Nginx lieferte die öffentliche Testdatei aus. Private Pfade und `.env` blieben außerhalb des öffentlichen Zugriffs. Die sieben Kursdateien waren bytegleich mit `d7d4850`, der Entrypoint hatte Ausführungsrechte. Compose 2.40.3 validierte die Konfiguration. |
+| Abgabestand | Im frischen GitHub-Archiv waren keine `.env`, Laufzeitmedien oder Kopie des Kursfrontends enthalten. Die beigefügte Lernlizenz entspricht der Datei aus dem Kursfrontend. |
+| Qualität | 172 Tests bestanden. 1145 von 1157 Anweisungen und 171 von 178 Zweigen wurden ausgeführt. Kombinierte Coverage 99 %. Systemcheck, Migrationsprüfung, Ruff und Formatierung bestanden. |
+| Clean Code | 123 Produktionsfunktionen und -methoden per AST geprüft. Höchstens 14 Zeilen pro Funktionskörper ohne Docstrings. Tests und Migrationen lagen außerhalb dieser Prüfung. |
+| Kursfrontend | Login-, Registrierungs- und Reset-Anfrageformulare bei 390 und 1280 Pixeln ohne horizontalen Überlauf angezeigt. Der Registrierungsbutton blieb bei leeren Feldern aktiv, die Formularprüfung blockierte das Absenden. |
+
+Der Docker-Daemon konnte in der Testumgebung seinen Socket nicht öffnen.
+Den ausstehenden Compose-Neubau unter Windows beschreibt die
+[Demo-Anleitung](../DEMO_FLOW.md#first-start-from-a-clean-checkout).

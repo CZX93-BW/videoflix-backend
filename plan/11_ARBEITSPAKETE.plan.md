@@ -94,6 +94,13 @@ Authentifizierungsendpunkte verwendet.
 | P08a | Admin-Upload, echte RQ-Verarbeitung und Wiedergabe im Kursfrontend | Unter Linux geprüft |
 | P08b | SMTP- und Link-Flows abgleichen, Sicherheitsreview abschließen | STARTTLS und Browser unter Linux geprüft. Tests, Migrationsprüfung und Ruff auch unter Windows bestanden. |
 
+## Teilpakete für P09
+
+| Paket | Inhalt | Stand |
+| --- | --- | --- |
+| P09a | Frischer Quellstand, Abgleich mit der Kurscheckliste und Abgabedokumentation | Linux-Komponentenlauf und Compose-Konfiguration geprüft |
+| P09b | Docker-Neubau aus frischem Checkout und abschließender Testnachweis | Offen |
+
 ## Stand am 14.12.2026
 
 P01a und P01b wurden lokal übernommen, versioniert und auf GitHub übertragen.

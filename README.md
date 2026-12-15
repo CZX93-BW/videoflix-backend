@@ -4,6 +4,7 @@
 Videoflix is a backend project from the Developer Akademie course. The course
 frontend runs separately and connects to the backend through its API.
 Developed as part of the Developer Akademie GmbH advanced training program.
+Entwickelt im Rahmen des Weiterbildungsprogramms der Developer Akademie GmbH.
 
 ## Table of contents
 
@@ -144,7 +145,9 @@ artifacts. The course Dockerfile copies the build context into the image.
 
 The course frontend uses `http://127.0.0.1:5500` and calls the API at
 `http://127.0.0.1:8000/api/`. Registration, activation and the password reset
-flow were checked with the course frontend on Windows.
+flow were checked with the course frontend on Windows. The isolated Linux
+browser run also verified playback in all three resolutions, seeking, fullscreen
+and logout. Follow the [demo and clean-start guide](docs/DEMO_FLOW.md).
 
 ## API endpoints
 
@@ -159,6 +162,9 @@ Django Admin is available at `/admin/`.
 | POST | `/api/token/refresh/` | Uses the refresh cookie to issue a fresh access cookie. Returns 200, 400 for a missing cookie or 401 for an invalid refresh. |
 | POST | `/api/password_reset/` | Accepts a reset request and queues an email for eligible accounts. Returns the same 200 response for any valid email address. |
 | POST | `/api/password_confirm/<uidb64>/<token>/` | Changes the password using a valid one-time link. Returns 200 or 400 for an invalid link or password. |
+| GET | `/api/video/` | Lists ready videos, newest first. Requires an access cookie. |
+| GET | `/api/video/<movie_id>/<resolution>/index.m3u8` | Serves an authenticated HLS playlist as `application/vnd.apple.mpegurl`. Returns 404 when unavailable. |
+| GET | `/api/video/<movie_id>/<resolution>/<segment>/` | Streams an authenticated MPEG-TS segment as `video/MP2T`. Returns 404 when unavailable. |
 
 Send `email`, `password` and `confirmed_password` as JSON when registering.
 The browser's Origin must match an entry in `CORS_ALLOWED_ORIGINS` exactly.
@@ -256,7 +262,7 @@ Run these checks while the Docker services are running.
 docker compose exec backend python manage.py check
 docker compose exec backend python manage.py makemigrations --check --dry-run
 docker compose exec backend python -m coverage run manage.py test --settings=core.settings_test
-docker compose exec backend python -m coverage report
+docker compose exec backend python -m coverage report --fail-under=95
 docker compose exec backend python -m ruff check .
 docker compose exec backend python -m ruff format --check .
 ```
@@ -269,6 +275,8 @@ backend container. No separate test worker needs to be started.
 
 ## Project documentation
 
+- [Demo and clean-start guide](docs/DEMO_FLOW.md)
+- [Implementation review](docs/IMPLEMENTATION_REVIEW.md)
 - [Planning overview](plan/00_START.plan.md)
 - [Development progress](docs/development/progress.md)
 - [Decisions](docs/development/decisions.md)
@@ -281,9 +289,9 @@ the Developer Akademie course. The imported revision is `d7d4850`.
 
 The activation email design and logo come from the course frontend at revision
 `eec23e0`; [asset details](auth_app/assets/README.md) identify their source.
-The [Developer Akademie Learning License](licenses/Developer-Akademie.md) applies
-to the supplied email assets and derived email design, not as a blanket license
-for independently written backend code.
+The [Developer Akademie Learning License](licenses/Developer-Akademie.md) covers
+the supplied course materials and their derivatives. This repository includes
+the course Docker configuration, the email logo and the adapted email design.
 
 ## Troubleshooting
 
@@ -298,5 +306,6 @@ for independently written backend code.
 
 ## Scope
 
-Videoflix is a local backend submission for the course. HLS playback follows
-in the remaining work packages.
+Videoflix is submitted as a link to this backend repository. The course frontend
+runs locally and separately. The [implementation review](docs/IMPLEMENTATION_REVIEW.md)
+records the tested features, open checks and limits of the local setup.

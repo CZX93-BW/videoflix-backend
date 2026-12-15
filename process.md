@@ -283,3 +283,13 @@ SimpleJWT prüft jetzt bei geschützten Anfragen und beim Refresh den aktuellen
 Passwortstand. Nach einem Reset muss sich der Benutzer neu anmelden. Im
 Windows-Docker-Setup bestanden 172 Tests in 18,757 Sekunden bei 99 % Coverage.
 Migrationsprüfung und Ruff waren sauber.
+
+## 16.12.2026 – P09a, Vorbereitung der Abgabe
+
+Der frische Quellstand kam vom GitHub-Commit 51d3103. Der Entrypoint legte
+den Admin mit neuer `.env` und leerer Datenbank an. Nach einem Neustart von
+Backend und PostgreSQL war der Admin weiterhin vorhanden. Redis-Cache, RQ,
+Nginx und die Testreihe wurden geprüft. Die Thumbnail-Hilfsfunktion liegt
+jetzt in `video_app/api/functions.py`. Der Abgleich mit der Kurscheckliste und
+die Demo-Anleitung sind im README verlinkt. P09b prüft den frischen Build mit
+Docker Desktop.
