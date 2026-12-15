@@ -1,17 +1,20 @@
-"""Serve the authenticated video catalogue."""
+"""Serve the authenticated video catalogue and HLS media."""
 
 import logging
 
 from django.db import DatabaseError
+from django.http import FileResponse, HttpResponse
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from rest_framework import status
 from rest_framework.generics import ListAPIView
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from video_app.api.serializers import VideoListSerializer
 from video_app.catalogue import cached_catalogue
 from video_app.models import Video, VideoStatus
+from video_app.streaming import open_segment, read_playlist
 
 logger = logging.getLogger(__name__)
 
@@ -47,3 +50,24 @@ class VideoListView(ListAPIView):
                 {"detail": "Unable to load videos."},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
+
+
+@method_decorator(never_cache, name="dispatch")
+class HlsPlaylistView(APIView):
+    """Serve the playlist for an authenticated request and one resolution."""
+
+    def get(self, request, movie_id, resolution):
+        """Return the VOD playlist with segment URLs for the course player."""
+        playlist = read_playlist(movie_id, resolution)
+        return HttpResponse(playlist, content_type="application/vnd.apple.mpegurl")
+
+
+@method_decorator(never_cache, name="dispatch")
+class HlsSegmentView(APIView):
+    """Stream a private MPEG-TS segment after cookie authentication."""
+
+    def get(self, request, movie_id, resolution, segment):
+        """Send the file in chunks and let Django close it after streaming."""
+        return FileResponse(
+            open_segment(movie_id, resolution, segment), content_type="video/MP2T"
+        )
