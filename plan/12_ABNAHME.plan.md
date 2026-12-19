@@ -34,8 +34,11 @@ auch die beobachtete Abweichung im vorgegebenen Registrierungsformular.
 
 README (Englisch) orientiert sich an Quizzly: zentrierter Titel und Stack, Inhaltsverzeichnis, Features and stack, Requirements, Quickstart (Windows CMD, Linux, macOS), Local configuration, Start, Frontend and demo, API endpoints, Development approach, Quality assurance, Project documentation, Troubleshooting, Scope. Nur nachgewiesene Funktionen und Versionsstände nennen. Plattformen ohne getesteten Clean Start ausdrücklich kennzeichnen.
 
-[DEMO_FLOW.md](../docs/DEMO_FLOW.md) beschreibt den Clean Start und die lokale
-Vorführung. [IMPLEMENTATION_REVIEW.md](../docs/IMPLEMENTATION_REVIEW.md) ordnet
-die Kursanforderungen der Umsetzung und den Nachweisen zu und verlinkt auf die
-bestehenden technischen Dokumente. [process.md](../process.md) hält die
-Chronologie fest.
+Der englische [Dokumentationsindex](../README.md#project-documentation) bündelt
+zwölf Fachseiten nach der Struktur von Quizzly und Coderr. Architektur,
+Datenmodell, Authentifizierung, API, Tests und Entscheidungen haben eigene
+Seiten. E-Mail, HLS und Hintergrundjobs sind als Videoflix-spezifische Themen
+dokumentiert. Die [Demo-Anleitung](../docs/DEMO_FLOW.md) beschreibt den Clean
+Start und die lokale Vorführung. Der [Implementation Review](../docs/IMPLEMENTATION_REVIEW.md)
+ordnet die Kursanforderungen den Nachweisen zu. [process.md](../process.md)
+hält die Chronologie fest.

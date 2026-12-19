@@ -298,3 +298,12 @@ die Demo-Anleitung sind im README verlinkt.
 Der frische lokale Checkout von `c57d2ae` ließ sich unter Windows mit Docker
 Desktop neu bauen und starten. Der Login mit dem für diesen Lauf eingerichteten
 Admin-Konto war erfolgreich. Damit ist der technische Abgabetest abgeschlossen.
+
+## 19.12.2026 – Abschlussdokumentation
+
+Die README und die technischen Fachseiten folgen dem Aufbau der bestehenden
+Quizzly- und Coderr-Repositories. Die README verbindet Setup, Frontend, API
+und Prüfbefehle mit dem [Dokumentationsindex](README.md#project-documentation).
+Eigenständige Seiten erklären E-Mail, HLS und Hintergrundjobs. Die
+[Testübersicht](docs/TESTING.md) unterscheidet automatisierte Tests,
+Browserintegration und Docker-Abnahme. Der Gesamtcheck folgt danach.
