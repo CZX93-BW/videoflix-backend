@@ -686,6 +686,13 @@ Das Backend lief mit Python 3.12.16 auf Alpine und FFmpeg 8.1.4.
 | Clean Code | 123 Produktionsfunktionen und -methoden per AST geprüft. Höchstens 14 Zeilen pro Funktionskörper ohne Docstrings. Tests und Migrationen lagen außerhalb dieser Prüfung. |
 | Kursfrontend | Login-, Registrierungs- und Reset-Anfrageformulare bei 390 und 1280 Pixeln ohne horizontalen Überlauf angezeigt. Der Registrierungsbutton blieb bei leeren Feldern aktiv, die Formularprüfung blockierte das Absenden. |
 
-Der Docker-Daemon konnte in der Testumgebung seinen Socket nicht öffnen.
-Den ausstehenden Compose-Neubau unter Windows beschreibt die
-[Demo-Anleitung](../DEMO_FLOW.md#first-start-from-a-clean-checkout).
+Der Docker-Daemon konnte in der Linux-Testumgebung seinen Socket nicht öffnen.
+Der ergänzende Docker-Desktop-Lauf ist unter P09b dokumentiert.
+
+## 19.12.2026 · P09b, Windows-Docker-Neubau
+
+Der Abgabetest mit Docker Desktop unter Windows wurde für einen frischen
+lokalen Checkout von `c57d2ae` bestätigt. Der bestätigte Ablauf umfasst den
+Build ohne Build-Cache, den Start einer eigenen Compose-Instanz mit neuer
+`.env` und den Admin-Login mit den für diesen Lauf gesetzten Zugangsdaten.
+Die Schritte stehen in der [Demo-Anleitung](../DEMO_FLOW.md#first-start-from-a-clean-checkout).

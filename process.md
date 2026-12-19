@@ -291,5 +291,10 @@ den Admin mit neuer `.env` und leerer Datenbank an. Nach einem Neustart von
 Backend und PostgreSQL war der Admin weiterhin vorhanden. Redis-Cache, RQ,
 Nginx und die Testreihe wurden geprüft. Die Thumbnail-Hilfsfunktion liegt
 jetzt in `video_app/api/functions.py`. Der Abgleich mit der Kurscheckliste und
-die Demo-Anleitung sind im README verlinkt. P09b prüft den frischen Build mit
-Docker Desktop.
+die Demo-Anleitung sind im README verlinkt.
+
+## 19.12.2026 – P09b, Windows-Docker-Neubau
+
+Der frische lokale Checkout von `c57d2ae` ließ sich unter Windows mit Docker
+Desktop neu bauen und starten. Der Login mit dem für diesen Lauf eingerichteten
+Admin-Konto war erfolgreich. Damit ist der technische Abgabetest abgeschlossen.

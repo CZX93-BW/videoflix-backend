@@ -19,7 +19,7 @@ auch die beobachtete Abweichung im vorgegebenen Registrierungsformular.
 ## Technische Abnahme
 
 - [x] Unveränderte DA-Docker-Dateien, gültige Compose-Konfiguration und Komponentenstart mit frischem Quellstand und neuer `.env` geprüft.
-- [ ] Frischen Build und Start mit Docker Desktop für den finalen Stand bestätigen.
+- [x] Frischer Build und Start mit Docker Desktop unter Windows sowie Admin-Login mit `c57d2ae` bestätigt.
 - [x] PostgreSQL, Redis-Cache und echte RQ-Hintergrundverarbeitung nachgewiesen.
 - [x] FFmpeg konvertiert echte Testdatei. Admin-Upload und Wiederholung sind geprüft.
 - [x] Private Videodateien bleiben außerhalb des öffentlichen Nginx-Medienpfads.

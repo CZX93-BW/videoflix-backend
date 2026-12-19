@@ -132,11 +132,11 @@ The entrypoint collects static files, applies migrations and creates the admin
 account on the first start. Open the [Django Admin](http://127.0.0.1:8000/admin/)
 and sign in with the username and password from your `.env`.
 
-Build, startup, admin login and container recreation were verified with Docker
-Desktop on Windows. The admin account remained available after `docker compose down`
-and `docker compose up -d`. The [test results](docs/development/test_results.md)
-record the checks. The host setup instructions for Linux and macOS have not been
-tested on those systems.
+The Docker Desktop build, startup and admin login were confirmed from a fresh
+checkout of `c57d2ae` on Windows. An earlier Windows run also verified that the
+admin account remained available after `docker compose down` and `docker compose
+up -d`. The [test results](docs/development/test_results.md) record the environments
+and checks.
 
 Before rebuilding, check the project directory for private media and local
 artifacts. The course Dockerfile copies the build context into the image.

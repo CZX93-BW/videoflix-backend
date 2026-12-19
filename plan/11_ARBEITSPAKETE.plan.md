@@ -99,7 +99,7 @@ Authentifizierungsendpunkte verwendet.
 | Paket | Inhalt | Stand |
 | --- | --- | --- |
 | P09a | Frischer Quellstand, Abgleich mit der Kurscheckliste und Abgabedokumentation | Linux-Komponentenlauf und Compose-Konfiguration geprüft |
-| P09b | Docker-Neubau aus frischem Checkout und abschließender Testnachweis | Offen |
+| P09b | Docker-Neubau aus frischem Checkout und abschließender Testnachweis | Docker Desktop unter Windows mit `c57d2ae` bestätigt |
 
 ## Stand am 14.12.2026
 

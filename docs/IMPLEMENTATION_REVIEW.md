@@ -15,11 +15,11 @@
 | Code and tests | Ruff, the Django system check and the migration check passed. The acceptance review measured at most 14 implementation lines per production function or method, excluding docstrings, tests and migrations. |
 | Framework and infrastructure | Django REST Framework serves all ten endpoints. PostgreSQL, Redis and an actual RQ worker were verified. The seven provided Docker setup files match the course import. |
 
-## Scope and open checks
+## Clean start and scope
 
-- The fresh-source Linux run used the original backend entrypoint, fresh data
-  stores and Nginx. Compose configuration validation passed. A Docker Desktop
-  rebuild of the final code from a fresh checkout remains to be confirmed.
+- The Docker Desktop rebuild, startup and admin login were confirmed on Windows
+  from a fresh checkout of `c57d2ae`. The Linux component run also verified the
+  original entrypoint, Nginx and the admin account after a restart.
 - Login, registration and password-request forms rendered at 390 and 1280 pixels
   without horizontal overflow. The supplied registration button stays enabled
   with empty fields. Client-side validation blocks the incomplete submission,
