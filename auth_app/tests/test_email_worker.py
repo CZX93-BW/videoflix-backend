@@ -18,7 +18,10 @@ from auth_app.tokens import make_activation_token
 
 
 class ActivationWorkerTests(TransactionTestCase):
+    """Verify activation mail with a real RQ worker and isolated Redis."""
+
     def setUp(self):
+        """Prepare a fresh queue and account for each worker test."""
         self.user = User.objects.create_user(
             email="worker@example.test", password="Test-password-42", is_active=False
         )
@@ -39,21 +42,25 @@ class ActivationWorkerTests(TransactionTestCase):
         self.addCleanup(self.clean_queue)
 
     def clean_queue(self):
+        """Remove queue data created by the current test."""
         for job in self.jobs:
             job.delete()
         self.queue.delete(delete_jobs=True)
 
     def run_worker(self):
+        """Drain the activation queue with the configured RQ worker."""
         connections.close_all()
         worker = Worker([self.queue], connection=self.queue.connection)
         worker.work(burst=True, logging_level="CRITICAL")
 
     def enqueue(self):
+        """Queue a valid activation message for the test account."""
         job = enqueue_activation_email(self.user.pk, self.token)
         self.jobs.append(job)
         return job
 
     def test_committed_job_delivers_with_a_real_worker(self):
+        """Deliver mail from a job released by a committed transaction."""
         with transaction.atomic():
             enqueue_activation_email(self.user.pk, self.token)
             self.assertEqual(self.queue.count, 0)
@@ -66,6 +73,7 @@ class ActivationWorkerTests(TransactionTestCase):
         self.assertFalse(User.objects.get(pk=self.user.pk).is_active)
 
     def test_temporary_failure_stops_after_three_retries(self):
+        """Move the job to failed after all temporary retries are exhausted."""
         job = self.enqueue()
         with patch(
             "django.core.mail.EmailMultiAlternatives.send",
@@ -80,6 +88,7 @@ class ActivationWorkerTests(TransactionTestCase):
         self.assertNotIn("private SMTP details", job.exc_info or "")
 
     def test_permanent_failure_is_not_retried(self):
+        """Mark a permanent mail error as failed on the first attempt."""
         job = self.enqueue()
         with patch(
             "django.core.mail.EmailMultiAlternatives.send",
@@ -95,6 +104,7 @@ class ActivationWorkerTests(TransactionTestCase):
         self.assertEqual(self.queue.count, 0)
 
     def test_account_activated_before_worker_run_is_skipped(self):
+        """Skip delivery when the account becomes active before the job runs."""
         job = self.enqueue()
         self.user.is_active = True
         self.user.save(update_fields=["is_active"])

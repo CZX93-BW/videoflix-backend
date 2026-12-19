@@ -26,8 +26,11 @@ SEGMENT = b"\x47\x00\x80\xff"
 
 @override_settings(CORS_ALLOWED_ORIGINS=[ORIGIN])
 class VideoStreamingTests(APITestCase):
+    """Verify protected playlist and segment responses for ready videos."""
+
     @classmethod
     def setUpTestData(cls):
+        """Create the authenticated viewer and ready video fixture."""
         cls.viewer = User.objects.create_user(email="stream@example.test")
         category = Category.objects.create(name="Drama")
         cls.video = Video.objects.create(
@@ -35,6 +38,7 @@ class VideoStreamingTests(APITestCase):
         )
 
     def setUp(self):
+        """Prepare private playlists and segments for each supported resolution."""
         self.storage_root = Path(self.enterContext(TemporaryDirectory()))
         storage = ProtectedFileStorage(location=self.storage_root)
         self.enterContext(
@@ -49,9 +53,11 @@ class VideoStreamingTests(APITestCase):
             (directory / "000.ts").write_bytes(SEGMENT + resolution.encode())
 
     def authenticate(self):
+        """Attach the viewer's JWT as the access cookie."""
         self.client.cookies[ACCESS_COOKIE_NAME] = str(AccessToken.for_user(self.viewer))
 
     def test_playlists_link_to_streamed_segments_for_every_resolution(self):
+        """Connect every playlist variant to its authenticated segment routes."""
         self.authenticate()
         for resolution in RESOLUTIONS:
             with self.subTest(resolution=resolution):
@@ -84,6 +90,7 @@ class VideoStreamingTests(APITestCase):
                 )
 
     def test_cookie_is_required_for_both_routes(self):
+        """Require an access cookie for playlists and individual segments."""
         for token in (None, "invalid"):
             if token:
                 self.client.cookies[ACCESS_COOKIE_NAME] = token
@@ -94,6 +101,7 @@ class VideoStreamingTests(APITestCase):
                     )
 
     def test_missing_unready_or_unsupported_media_returns_404(self):
+        """Return not found for unavailable files, videos or resolutions."""
         self.authenticate()
         urls = (
             "/api/video/0/720p/index.m3u8",
@@ -114,6 +122,7 @@ class VideoStreamingTests(APITestCase):
             )
 
     def test_missing_playlist_and_directory_in_place_of_segment_return_404(self):
+        """Reject a missing playlist and any segment path that is a directory."""
         self.authenticate()
         directory = self.video_root / "720p"
         (directory / "index.m3u8").unlink()
@@ -124,6 +133,7 @@ class VideoStreamingTests(APITestCase):
             )
 
     def test_symlink_cannot_expose_another_file(self):
+        """Keep unrelated files inaccessible through video storage links."""
         self.authenticate()
         original = self.video_root / "original.mp4"
         original.write_bytes(SEGMENT)
@@ -137,6 +147,7 @@ class VideoStreamingTests(APITestCase):
             )
 
     def test_malformed_playlists_and_non_segment_uris_return_404(self):
+        """Reject malformed manifests and unexpected playlist references."""
         self.authenticate()
         playlist = self.video_root / "720p" / "index.m3u8"
         for content in (

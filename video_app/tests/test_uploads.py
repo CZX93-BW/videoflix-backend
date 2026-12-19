@@ -20,6 +20,7 @@ RUN_PROBE = "video_app.validation.subprocess.run"
 
 
 def metadata(width=1920, height=1080, duration="12.5", brand="isom"):
+    """Build FFprobe metadata for configurable video characteristics."""
     return {
         "format": {
             "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
@@ -31,19 +32,25 @@ def metadata(width=1920, height=1080, duration="12.5", brand="isom"):
 
 
 def probe_output(data):
+    """Encode the supplied metadata as an FFprobe subprocess result."""
     return CompletedProcess(args=[], returncode=0, stdout=json.dumps(data).encode())
 
 
 class UploadValidationTests(SimpleTestCase):
+    """Cover validation rules and the temporary FFprobe input boundary."""
+
     def assert_rejected(self, upload, code):
+        """Check the expected validation error code for an upload."""
         with self.assertRaises(ValidationError) as error:
             validate_video_upload(upload)
         self.assertEqual(error.exception.code, code)
 
     def test_mp4_uploads_use_private_temporary_files_and_rewind(self):
+        """Probe a private temporary copy and rewind the in-memory upload."""
         upload = SimpleUploadedFile("clip.MP4", b"video")
 
         def run(command, **options):
+            """Inspect the temporary file supplied to the FFprobe subprocess."""
             path = Path(command[-1])
             self.assertEqual(path.read_bytes(), b"video")
             self.assertNotEqual(path.name, upload.name)
@@ -58,6 +65,7 @@ class UploadValidationTests(SimpleTestCase):
         self.assertEqual(upload.tell(), 0)
 
     def test_disk_backed_uploads_use_their_existing_temporary_path(self):
+        """Probe disk-backed uploads in place using their temporary paths."""
         upload = TemporaryUploadedFile("clip.mp4", "video/mp4", 5, None)
         self.addCleanup(upload.close)
         upload.write(b"video")
@@ -68,6 +76,7 @@ class UploadValidationTests(SimpleTestCase):
         self.assertEqual(upload.tell(), 0)
 
     def test_bad_extension_and_oversize_are_rejected_before_probe(self):
+        """Reject the wrong extension and excessive size before FFprobe runs."""
         large = SimpleUploadedFile("clip.mp4", b"video")
         large.size = MAX_UPLOAD_BYTES + 1
         with patch(RUN_PROBE) as probe:
@@ -76,6 +85,7 @@ class UploadValidationTests(SimpleTestCase):
             probe.assert_not_called()
 
     def test_renamed_non_mp4_containers_are_rejected(self):
+        """Check the detected container even when the file is named MP4."""
         cases = [
             {**metadata(), "format": {"format_name": "matroska"}},
             metadata(brand="qt  "),
@@ -93,6 +103,7 @@ class UploadValidationTests(SimpleTestCase):
                 )
 
     def test_missing_video_and_insufficient_height_are_rejected(self):
+        """Require a video stream with enough visible height."""
         for data in ({**metadata(), "streams": []}, metadata(width=1280, height=720)):
             with (
                 self.subTest(data=data),
@@ -103,6 +114,7 @@ class UploadValidationTests(SimpleTestCase):
                 )
 
     def test_rotation_changes_the_height_used_for_validation(self):
+        """Apply rotation metadata before comparing the source height."""
         rotated = metadata(width=1080, height=1920)
         rotated["streams"][0]["side_data_list"] = [{"rotation": -90}]
         with patch(RUN_PROBE, return_value=probe_output(rotated)):
@@ -112,6 +124,7 @@ class UploadValidationTests(SimpleTestCase):
             self.assert_rejected(SimpleUploadedFile("clip.mp4", b"video"), "resolution")
 
     def test_unsupported_rotation_is_rejected(self):
+        """Reject rotation values outside the supported orientations."""
         for rotation in (29, "unknown"):
             data = metadata()
             data["streams"][0]["tags"] = {"rotate": rotation}
@@ -124,12 +137,14 @@ class UploadValidationTests(SimpleTestCase):
                 )
 
     def test_odd_dimensions_at_the_minimum_height_are_allowed(self):
+        """Accept an odd width when the source meets the minimum height."""
         with patch(
             RUN_PROBE, return_value=probe_output(metadata(width=1919, height=1081))
         ):
             validate_video_upload(SimpleUploadedFile("clip.mp4", b"video"))
 
     def test_unknown_or_out_of_range_duration_is_rejected(self):
+        """Require a known positive duration within the upload limit."""
         for duration in ("0", "NaN", "301", "N/A"):
             with (
                 self.subTest(duration=duration),
@@ -142,6 +157,7 @@ class UploadValidationTests(SimpleTestCase):
                 )
 
     def test_invalid_probe_results_become_validation_errors(self):
+        """Convert failed or malformed FFprobe output into a validation error."""
         cases = (
             CalledProcessError(1, ["ffprobe"]),
             TimeoutExpired(["ffprobe"], 15),
@@ -162,7 +178,10 @@ class UploadValidationTests(SimpleTestCase):
 
 
 class VideoStorageTests(TestCase):
+    """Check that source and thumbnail files use distinct storage paths."""
+
     def test_source_has_a_private_path_and_thumbnail_has_a_public_url(self):
+        """Keep MP4 sources private while exposing thumbnail URLs."""
         with TemporaryDirectory() as root:
             private = Path(root) / "private"
             public = Path(root) / "public"
@@ -203,6 +222,7 @@ class VideoStorageTests(TestCase):
                 self.assertEqual(video.thumbnail.url, f"/media/{thumb}")
 
     def test_files_require_a_saved_video_id(self):
+        """Require a database ID before deriving video file names."""
         video = Video(title="Night Train", description="Drama")
         for field in (video.video_file, video.thumbnail):
             with self.subTest(field=field.field.name):

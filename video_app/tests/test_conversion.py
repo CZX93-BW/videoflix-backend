@@ -16,7 +16,10 @@ PLAYLIST = "#EXTM3U\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXTINF:6.0,\n000.ts\n#EXT-X-ENDL
 
 
 class ConversionTests(SimpleTestCase):
+    """Check FFmpeg output handling and recovery at the subprocess boundary."""
+
     def setUp(self):
+        """Create a source fixture and stub its FFprobe metadata."""
         path = Path(self.enterContext(TemporaryDirectory()))
         self.source = path / "original.mp4"
         self.source.write_bytes(b"source")
@@ -31,7 +34,8 @@ class ConversionTests(SimpleTestCase):
         }
         self.probe = self.enterContext(patch(PROBE_VIDEO, return_value=self.metadata))
 
-    def fake_ffmpeg(self, command, *, cwd, **options):
+    def fake_ffmpeg(self, command, *, cwd, **_options):
+        """Write a synthetic playlist and segment or thumbnail for each call."""
         if command[-1] == "thumbnail.jpg":
             (cwd / "thumbnail.jpg").write_bytes(b"jpeg")
         else:
@@ -39,6 +43,7 @@ class ConversionTests(SimpleTestCase):
             (cwd / "000.ts").write_bytes(b"segment")
 
     def test_creates_three_hls_variants_and_thumbnail(self):
+        """Generate the three target resolutions and the JPEG thumbnail."""
         with patch(RUN_FFMPEG, side_effect=self.fake_ffmpeg) as run:
             convert_video(self.source, self.output)
 
@@ -64,6 +69,7 @@ class ConversionTests(SimpleTestCase):
         self.assertEqual(self.source.read_bytes(), b"source")
 
     def test_undersized_source_does_not_run_ffmpeg(self):
+        """Reject low-resolution sources before starting an encoder."""
         self.metadata["streams"][0]["height"] = 720
         with patch(RUN_FFMPEG) as run, self.assertRaises(ValidationError):
             convert_video(self.source, self.output)
@@ -71,6 +77,7 @@ class ConversionTests(SimpleTestCase):
         self.assertFalse(self.output.exists())
 
     def test_short_sources_keep_enough_frames_for_a_playable_segment(self):
+        """Keep enough frames for HLS playback when the source is very short."""
         self.metadata["format"]["duration"] = "0.4"
         with patch(RUN_FFMPEG, side_effect=self.fake_ffmpeg) as run:
             convert_video(self.source, self.output)
@@ -83,6 +90,7 @@ class ConversionTests(SimpleTestCase):
             self.assertEqual(command[command.index("-t") + 1], "1")
 
     def test_existing_output_directory_is_preserved(self):
+        """Leave an existing conversion directory untouched."""
         self.output.mkdir()
         existing = self.output / "keep"
         existing.write_bytes(b"existing")
@@ -92,7 +100,10 @@ class ConversionTests(SimpleTestCase):
         self.assertEqual(existing.read_bytes(), b"existing")
 
     def test_failed_encodes_remove_partial_output_and_limit_error_details(self):
-        def fail_second_variant(command, *, cwd, stderr, **options):
+        """Clean up an incomplete encode and bound its reported error output."""
+
+        def fail_second_variant(command, *, cwd, stderr, **_options):
+            """Write the first variant and fail during the second encode."""
             self.fake_ffmpeg(command, cwd=cwd)
             if cwd.name == "720p":
                 stderr.write(b"!" * 4096 + b"\nFFmpeg error")
@@ -109,6 +120,7 @@ class ConversionTests(SimpleTestCase):
         self.assertEqual(self.source.read_bytes(), b"source")
 
     def test_ffmpeg_timeout_and_missing_executable_remove_work_directory(self):
+        """Remove staged files after a timeout or missing FFmpeg executable."""
         for error in (
             subprocess.TimeoutExpired(["ffmpeg"], 240),
             FileNotFoundError("ffmpeg"),
@@ -122,6 +134,7 @@ class ConversionTests(SimpleTestCase):
             self.assertFalse(self.output.exists())
 
     def test_invalid_playlists_and_missing_segments_are_rejected(self):
+        """Reject incomplete playlists and absent or invalid segment output."""
         cases = (
             PLAYLIST.replace("000.ts", "../000.ts"),
             PLAYLIST.replace("000.ts", ""),
@@ -130,7 +143,8 @@ class ConversionTests(SimpleTestCase):
             PLAYLIST.replace("000.ts", "000.ts\n001.ts"),
         )
 
-        def bad_output(command, *, cwd, **options):
+        def bad_output(command, *, cwd, **_options):
+            """Stub FFmpeg with invalid HLS output for the current case."""
             self.fake_ffmpeg(command, cwd=cwd)
             (cwd / "index.m3u8").write_text(playlist, encoding="utf-8")
 
@@ -144,7 +158,10 @@ class ConversionTests(SimpleTestCase):
             self.assertFalse(self.output.exists())
 
     def test_thumbnail_falls_back_to_first_frame_when_seek_returns_none(self):
-        def skip_first_thumbnail(command, *, cwd, **options):
+        """Use the first frame if seeking produces no thumbnail."""
+
+        def skip_first_thumbnail(command, *, cwd, **_options):
+            """Skip the first thumbnail frame and write the fallback output."""
             if command[-1] != "thumbnail.jpg" or "0.000000" in command:
                 self.fake_ffmpeg(command, cwd=cwd)
 
@@ -154,7 +171,10 @@ class ConversionTests(SimpleTestCase):
         self.assertEqual((self.output / "thumbnail.jpg").read_bytes(), b"jpeg")
 
     def test_missing_thumbnail_removes_output(self):
-        def no_thumbnail(command, *, cwd, **options):
+        """Discard the conversion when neither thumbnail attempt succeeds."""
+
+        def no_thumbnail(command, *, cwd, **_options):
+            """Write HLS output while leaving the thumbnail missing."""
             if command[-1] != "thumbnail.jpg":
                 self.fake_ffmpeg(command, cwd=cwd)
 

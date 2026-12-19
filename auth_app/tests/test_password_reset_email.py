@@ -10,7 +10,7 @@ import django_rq
 from django.core import mail
 from django.test import override_settings
 from django.urls import reverse
-from redis.exceptions import ConnectionError
+from redis.exceptions import ConnectionError as RedisConnectionError
 from rest_framework.test import APITransactionTestCase
 from rq import Retry
 
@@ -29,7 +29,10 @@ RESET_RESPONSE = {"detail": "An email has been sent to reset your password."}
     PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"],
 )
 class PasswordResetEmailTests(APITransactionTestCase):
+    """Check reset acknowledgement, message delivery and link handling."""
+
     def setUp(self):
+        """Prepare account fixtures and resolve the reset route."""
         self.url = reverse("auth:password-reset")
         self.user = User.objects.create_user(
             email="Viewer@example.test", password=PASSWORD
@@ -37,17 +40,20 @@ class PasswordResetEmailTests(APITransactionTestCase):
         self.token = password_reset_token.make_token(self.user)
 
     def request_reset(self, email):
+        """Send a password reset request for the given address."""
         return self.client.post(
             self.url, {"email": email}, format="json", HTTP_ORIGIN=ORIGIN
         )
 
     def assert_reset_accepted(self, response):
+        """Check the uniform success response for accepted requests."""
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), RESET_RESPONSE)
         self.assertIn("no-store", response.headers["Cache-Control"])
         self.assertFalse(response.cookies)
 
     def test_request_queues_the_email_and_its_link_changes_the_password_once(self):
+        """Deliver a reset link that changes the password exactly once."""
         queue = django_rq.get_queue("default")
         previous_ids = set(queue.job_ids)
         response = self.request_reset(" Viewer@EXAMPLE.test ")
@@ -96,6 +102,7 @@ class PasswordResetEmailTests(APITransactionTestCase):
         self.assertTrue(self.user.check_password(new_password))
 
     def test_ineligible_addresses_receive_the_same_response_without_a_job(self):
+        """Acknowledge ineligible addresses without scheduling email."""
         inactive = User.objects.create_user(
             email="inactive@example.test", password=PASSWORD, is_active=False
         )
@@ -110,6 +117,7 @@ class PasswordResetEmailTests(APITransactionTestCase):
         self.assertFalse(mail.outbox)
 
     def test_invalid_input_returns_400_without_a_job(self):
+        """Reject invalid input before attempting to queue mail."""
         with patch(
             "auth_app.services.password_reset.enqueue_password_reset_email"
         ) as enqueue:
@@ -126,6 +134,7 @@ class PasswordResetEmailTests(APITransactionTestCase):
             enqueue.assert_not_called()
 
     def test_origin_guard_and_cors_preflight(self):
+        """Require a trusted reset origin and allow a valid preflight."""
         with patch(
             "auth_app.services.password_reset.enqueue_password_reset_email"
         ) as enqueue:
@@ -149,10 +158,11 @@ class PasswordResetEmailTests(APITransactionTestCase):
             enqueue.assert_not_called()
 
     def test_queue_outage_keeps_the_public_response_generic(self):
+        """Preserve the generic acknowledgement during a Redis outage."""
         with (
             patch(
                 "django_rq.queues.DjangoRQ.original_enqueue_call",
-                side_effect=ConnectionError("private Redis detail"),
+                side_effect=RedisConnectionError("private Redis detail"),
             ),
             self.assertLogs("auth_app.services.password_reset", "ERROR") as log,
         ):
@@ -164,6 +174,7 @@ class PasswordResetEmailTests(APITransactionTestCase):
         self.assertFalse(mail.outbox)
 
     def test_worker_skips_stale_deleted_and_inactive_accounts(self):
+        """Skip obsolete reset jobs and jobs for ineligible accounts."""
         with patch.object(
             password_reset_token, "_now", return_value=datetime(2026, 12, 12, 8)
         ):
@@ -189,6 +200,7 @@ class PasswordResetEmailTests(APITransactionTestCase):
         self.assertFalse(mail.outbox)
 
     def test_reset_mail_retries_temporary_smtp_errors(self):
+        """Request immediate retry after a transient SMTP error."""
         with patch(
             "django.core.mail.EmailMultiAlternatives.send",
             side_effect=SMTPResponseException(450, b"private details"),
@@ -198,6 +210,7 @@ class PasswordResetEmailTests(APITransactionTestCase):
         self.assertEqual(result.max, 3)
 
     def test_reset_mail_redacts_permanent_smtp_errors(self):
+        """Keep private SMTP details out of permanent failure messages."""
         with (
             patch(
                 "django.core.mail.EmailMultiAlternatives.send",

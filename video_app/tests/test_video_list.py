@@ -21,8 +21,11 @@ CREATED = datetime(2026, 12, 14, 10, 0, tzinfo=UTC)
 
 @override_settings(CORS_ALLOWED_ORIGINS=[ORIGIN], AUTH_COOKIE_SECURE=False)
 class VideoListTests(APITestCase):
+    """Verify the authenticated catalogue and its response contract."""
+
     @classmethod
     def setUpTestData(cls):
+        """Create the viewer and the catalogue categories."""
         cls.viewer = User.objects.create_user(
             email="viewer@example.test", password=PASSWORD
         )
@@ -30,12 +33,15 @@ class VideoListTests(APITestCase):
         cls.romance = Category.objects.create(name="Romance")
 
     def setUp(self):
+        """Resolve the video-list endpoint for each test."""
         self.url = reverse("video:video-list")
 
     def authenticate(self):
+        """Attach a valid access cookie for the catalogue viewer."""
         self.client.cookies[ACCESS_COOKIE_NAME] = str(AccessToken.for_user(self.viewer))
 
     def get_videos(self, **headers):
+        """Request the catalogue with the test frontend and backend host."""
         return self.client.get(
             self.url, HTTP_HOST=BACKEND_HOST, HTTP_ORIGIN=ORIGIN, **headers
         )
@@ -43,6 +49,7 @@ class VideoListTests(APITestCase):
     def create_video(
         self, title, *, category=None, status=VideoStatus.READY, created_at=CREATED
     ):
+        """Create catalogue metadata with a controlled status and timestamp."""
         video = Video.objects.create(
             category=category or self.drama,
             title=title,
@@ -55,6 +62,7 @@ class VideoListTests(APITestCase):
         return video
 
     def test_login_cookie_lists_ready_videos_in_order_with_exact_fields(self):
+        """List only ready videos with stable order and the expected fields."""
         older = self.create_video("Older", created_at=CREATED - timedelta(days=1))
         earlier = self.create_video("Earlier")
         newest = self.create_video("Newest", category=self.romance)
@@ -82,7 +90,9 @@ class VideoListTests(APITestCase):
                 "created_at": "2026-12-14T10:00:00Z",
                 "title": "Newest",
                 "description": "Course test video.",
-                "thumbnail_url": f"http://{BACKEND_HOST}/media/thumbnails/{newest.pk}.jpg",
+                "thumbnail_url": (
+                    f"http://{BACKEND_HOST}/media/thumbnails/{newest.pk}.jpg"
+                ),
                 "category": "Romance",
             },
         )
@@ -92,6 +102,7 @@ class VideoListTests(APITestCase):
         self.assertIn("no-store", response.headers["Cache-Control"])
 
     def test_empty_catalogue_returns_an_empty_array(self):
+        """Return an empty JSON array when no ready video is available."""
         self.create_video("Pending", status=VideoStatus.PENDING)
         self.authenticate()
         response = self.get_videos()
@@ -99,6 +110,7 @@ class VideoListTests(APITestCase):
         self.assertEqual(response.json(), [])
 
     def test_anonymous_and_bearer_only_requests_are_rejected(self):
+        """Require a cookie for video metadata even if a bearer token is sent."""
         self.create_video("Private")
         self.assertEqual(self.get_videos().status_code, 401)
         token = AccessToken.for_user(self.viewer)
@@ -107,6 +119,7 @@ class VideoListTests(APITestCase):
         self.assertNotContains(response, "Private", status_code=401)
 
     def test_expired_wrong_type_and_malformed_access_cookies_are_rejected(self):
+        """Reject access cookies that do not contain a valid access token."""
         expired = AccessToken.for_user(self.viewer)
         expired.set_exp(lifetime=timedelta(seconds=-1))
         refresh = RefreshToken.for_user(self.viewer)
@@ -116,6 +129,7 @@ class VideoListTests(APITestCase):
                 self.assertEqual(self.get_videos().status_code, 401)
 
     def test_catalogue_loads_categories_with_one_query(self):
+        """Load category names together with the videos in one query."""
         self.create_video("Train")
         self.create_video("Garden", category=self.romance)
         self.client.force_authenticate(user=self.viewer)
@@ -125,6 +139,7 @@ class VideoListTests(APITestCase):
         self.assertEqual(len(response.json()), 2)
 
     def test_catalogue_database_error_uses_a_generic_response(self):
+        """Return a general server error without exposing database details."""
         self.authenticate()
         with (
             patch(
@@ -139,6 +154,7 @@ class VideoListTests(APITestCase):
         self.assertNotContains(response, "internal detail", status_code=500)
 
     def test_video_list_does_not_handle_writes(self):
+        """Limit the video-list route to reads."""
         self.authenticate()
         response = self.client.post(self.url, {}, format="json", HTTP_HOST=BACKEND_HOST)
         self.assertEqual(response.status_code, 405)

@@ -9,7 +9,7 @@ from django.core import mail
 from django.db import IntegrityError
 from django.test import override_settings
 from django.urls import reverse
-from redis.exceptions import ConnectionError
+from redis.exceptions import ConnectionError as RedisConnectionError
 from rest_framework.test import APITransactionTestCase
 
 from auth_app.models import User
@@ -22,7 +22,10 @@ PASSWORD = "correct horse Flix 482"
 
 @override_settings(CORS_ALLOWED_ORIGINS=[ORIGIN])
 class RegistrationTests(APITransactionTestCase):
+    """Check account creation and the activation queue contract."""
+
     def setUp(self):
+        """Prepare the registration route and a valid request body."""
         self.url = reverse("auth:register")
         self.payload = {
             "email": " Viewer@EXAMPLE.test ",
@@ -31,10 +34,12 @@ class RegistrationTests(APITransactionTestCase):
         }
 
     def register(self, payload=None):
+        """Send a registration body from the trusted origin."""
         data = self.payload if payload is None else payload
         return self.client.post(self.url, data, format="json", HTTP_ORIGIN=ORIGIN)
 
     def test_registration_queues_the_same_token_that_activates_the_account(self):
+        """Use the same activation token in the response and queued mail."""
         queue = django_rq.get_queue("default")
         previous_ids = set(queue.job_ids)
         response = self.register()
@@ -72,6 +77,7 @@ class RegistrationTests(APITransactionTestCase):
         self.assertTrue(user.is_active)
 
     def test_invalid_inputs_are_generic_and_never_queued(self):
+        """Return a general error and avoid jobs for invalid registration."""
         with patch(
             "auth_app.services.registration.enqueue_activation_email"
         ) as enqueue:
@@ -98,6 +104,7 @@ class RegistrationTests(APITransactionTestCase):
         self.assertFalse(User.objects.exists())
 
     def test_duplicate_address_keeps_original_account_and_does_not_enqueue(self):
+        """Keep the existing account and avoid duplicate delivery work."""
         existing = User.objects.create_user(
             email="Viewer@example.test", password=PASSWORD, is_active=False
         )
@@ -111,6 +118,7 @@ class RegistrationTests(APITransactionTestCase):
         enqueue.assert_not_called()
 
     def test_unrelated_integrity_error_rolls_back_without_queueing(self):
+        """Roll back database errors without scheduling an activation job."""
         username = UUID("a87a93c5-d369-46c1-8c48-6d732305883d")
         User.objects.create_user(username=username.hex, email="existing@example.test")
         with (
@@ -123,6 +131,7 @@ class RegistrationTests(APITransactionTestCase):
         self.assertFalse(User.objects.filter(email="viewer@example.test").exists())
 
     def test_disallowed_origins_are_rejected_before_registration(self):
+        """Reject untrusted requests before they can create accounts."""
         for headers in (
             {},
             {"HTTP_ORIGIN": "null"},
@@ -137,12 +146,14 @@ class RegistrationTests(APITransactionTestCase):
 
     @override_settings(CORS_ALLOWED_ORIGINS=[ORIGIN, "null"])
     def test_null_origin_is_rejected_even_when_listed(self):
+        """Reject null origins regardless of the configured allowlist."""
         response = self.client.post(
             self.url, self.payload, format="json", HTTP_ORIGIN="null"
         )
         self.assertEqual(response.status_code, 403)
 
     def test_options_works_for_the_configured_origin(self):
+        """Allow preflight from the course frontend without registration."""
         response = self.client.options(
             self.url, HTTP_ORIGIN=ORIGIN, HTTP_ACCESS_CONTROL_REQUEST_METHOD="POST"
         )
@@ -152,10 +163,11 @@ class RegistrationTests(APITransactionTestCase):
         self.assertFalse(User.objects.exists())
 
     def test_queue_outage_returns_503_and_retains_recoverable_inactive_account(self):
+        """Keep the inactive account recoverable when enqueueing fails."""
         with (
             patch(
                 "django_rq.queues.DjangoRQ.original_enqueue_call",
-                side_effect=ConnectionError("private Redis detail"),
+                side_effect=RedisConnectionError("private Redis detail"),
             ),
             self.assertLogs("auth_app.services.registration", "ERROR") as log,
         ):
@@ -178,6 +190,7 @@ class RegistrationTests(APITransactionTestCase):
         self.assertEqual(mail.outbox[0].to, [user.email])
 
     def test_malformed_json_does_not_disclose_parser_details(self):
+        """Use the same registration error for malformed JSON."""
         response = self.client.post(
             self.url, "{!", content_type="application/json", HTTP_ORIGIN=ORIGIN
         )
@@ -186,6 +199,7 @@ class RegistrationTests(APITransactionTestCase):
         self.assertFalse(User.objects.exists())
 
     def test_registration_requires_a_json_object(self):
+        """Reject array and scalar request bodies before registration."""
         for body in (["viewer@example.test", PASSWORD, PASSWORD], "register"):
             with self.subTest(body=body):
                 response = self.register(body)

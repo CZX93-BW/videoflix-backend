@@ -1,6 +1,7 @@
 """Isolate test data while keeping PostgreSQL and Redis as the backends."""
 
-from .settings import *  # noqa: F403
+# Django reads the inherited settings from this module as well as the overrides.
+from .settings import *  # noqa: F401, F403
 from .settings import CACHES, RQ_QUEUES
 
 _redis_host = RQ_QUEUES["default"]["HOST"]

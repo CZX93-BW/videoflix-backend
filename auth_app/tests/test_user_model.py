@@ -8,11 +8,15 @@ from django.urls import reverse
 
 
 class UserModelTests(TestCase):
+    """Verify account storage, custom user creation and Admin access."""
+
     def setUp(self):
+        """Resolve Django's configured user model for account tests."""
         self.users = get_user_model().objects
         self.password = "a-local-test-password"
 
     def test_create_user_generates_unique_usernames_and_hashes_password(self):
+        """Generate distinct internal usernames and store password hashes."""
         first = self.users.create_user(
             email="  Bastian@Example.Test  ", password=self.password
         )
@@ -32,6 +36,7 @@ class UserModelTests(TestCase):
         self.assertFalse(second.has_usable_password())
 
     async def test_async_creation_uses_the_same_account_rules(self):
+        """Apply the same account creation rules in the async manager."""
         first = await self.users.acreate_user(email="FirstAsync@Example.Test")
         second = await self.users.acreate_user(
             username="async-user", email="SecondAsync@Example.Test"
@@ -47,6 +52,7 @@ class UserModelTests(TestCase):
         self.assertTrue(admin.is_superuser)
 
     def test_superuser_signature_matches_the_docker_entrypoint(self):
+        """Accept the superuser arguments passed by the Docker entrypoint."""
         user = self.users.create_superuser(
             username="admin",
             email="Admin@Example.Test",
@@ -61,6 +67,7 @@ class UserModelTests(TestCase):
         self.assertTrue(user.check_password(self.password))
 
     def test_create_user_requires_an_email(self):
+        """Require an email address when using the account manager."""
         for email in (None, "   "):
             with self.subTest(email=email):
                 with self.assertRaisesMessage(
@@ -69,6 +76,7 @@ class UserModelTests(TestCase):
                     self.users.create_user(username="missing-email", email=email)
 
     def test_postgresql_rejects_case_variant_without_manager_normalization(self):
+        """Enforce case-insensitive email uniqueness at database level."""
         model = get_user_model()
         model.objects.create(username="first", email="First@Example.Test")
 
@@ -77,6 +85,7 @@ class UserModelTests(TestCase):
                 model.objects.create(username="second", email="first@example.test")
 
     def test_createsuperuser_command_saves_the_custom_model(self):
+        """Create a staff account with Django's management command."""
         call_command(
             "createsuperuser",
             username="cli-admin",
@@ -90,6 +99,7 @@ class UserModelTests(TestCase):
         self.assertTrue(user.is_superuser)
 
     def test_admin_login_uses_the_username(self):
+        """Authenticate valid Admin credentials via the internal username."""
         user = self.users.create_superuser("admin", "admin@example.test", self.password)
 
         response = self.client.post(
@@ -105,6 +115,7 @@ class UserModelTests(TestCase):
         self.assertEqual(self.client.session["_auth_user_id"], str(user.pk))
 
     def test_admin_can_create_users_with_an_email(self):
+        """Save an account with its email from the Admin add form."""
         admin = self.users.create_superuser(
             "admin", "admin@example.test", self.password
         )

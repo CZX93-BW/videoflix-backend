@@ -17,7 +17,7 @@ from django.db import connections, transaction
 from django.test import TransactionTestCase
 from django.urls import reverse
 from django_rq.queues import DjangoRQ
-from redis.exceptions import ConnectionError
+from redis.exceptions import ConnectionError as RedisConnectionError
 from rq import SimpleWorker
 from rq.job import JobStatus
 
@@ -32,7 +32,10 @@ CONVERT = "video_app.tasks.convert_video"
 
 
 class VideoWorkerTests(TransactionTestCase):
+    """Check conversion scheduling, publication and failure recovery."""
+
     def setUp(self):
+        """Isolate the conversion queue, storage and pending video fixture."""
         self.root = Path(self.enterContext(TemporaryDirectory()))
         self.enterContext(self.settings(MEDIA_ROOT=self.root / "media"))
         self.enterContext(
@@ -64,22 +67,26 @@ class VideoWorkerTests(TransactionTestCase):
         self.addCleanup(self.clean_queue)
 
     def clean_queue(self):
+        """Remove queue data created by the current conversion test."""
         for job in self.jobs:
             job.delete()
         self.queue.delete(delete_jobs=True)
 
     def run_worker(self, worker_class=VideoWorker):
+        """Drain the conversion queue with the selected RQ worker class."""
         connections.close_all()
         worker = worker_class([self.queue], connection=self.queue.connection)
         worker.work(burst=True, logging_level="CRITICAL")
 
     def enqueue(self):
+        """Schedule conversion for the pending fixture and return its job."""
         self.assertTrue(schedule_conversion(self.video.pk))
         job = self.queue.jobs[0]
         self.jobs.append(job)
         return job
 
     def fake_conversion(self, source, output):
+        """Write synthetic HLS variants and a JPEG into the work directory."""
         video = Video.objects.get(pk=int(source.parent.name))
         self.assertEqual(video.status, VideoStatus.PROCESSING)
         self.assertFalse(video.thumbnail)
@@ -91,6 +98,7 @@ class VideoWorkerTests(TransactionTestCase):
         (output / "thumbnail.jpg").write_bytes(b"jpeg")
 
     def test_only_committed_generation_is_queued_and_published(self):
+        """Queue and publish the reserved generation only after commit."""
         with transaction.atomic():
             self.assertTrue(schedule_conversion(self.video.pk))
             self.assertFalse(schedule_conversion(self.video.pk))
@@ -117,6 +125,7 @@ class VideoWorkerTests(TransactionTestCase):
         self.assertEqual(list(source.parent.glob(".processing-*")), [])
 
     def test_rollback_discards_generation_and_job(self):
+        """Discard the reservation and pending job when the transaction fails."""
         with transaction.atomic():
             self.assertTrue(schedule_conversion(self.video.pk))
             transaction.set_rollback(True)
@@ -126,6 +135,7 @@ class VideoWorkerTests(TransactionTestCase):
         self.assertEqual(self.queue.count, 0)
 
     def test_admin_enqueues_new_sources_and_existing_pending_sources(self):
+        """Schedule newly uploaded sources and existing unscheduled videos."""
         admin = User.objects.create_superuser(
             "admin", "admin@example.test", "training-password"
         )
@@ -155,7 +165,8 @@ class VideoWorkerTests(TransactionTestCase):
         self.assertEqual(Video.objects.filter(status=VideoStatus.READY).count(), 2)
 
     def test_redis_failure_keeps_the_source_and_marks_video_failed(self):
-        with patch.object(self.queue, "enqueue", side_effect=ConnectionError):
+        """Keep the MP4 available when Redis rejects the conversion job."""
+        with patch.object(self.queue, "enqueue", side_effect=RedisConnectionError):
             with self.assertLogs("video_app.tasks", level="ERROR"):
                 self.assertTrue(schedule_conversion(self.video.pk))
         self.video.refresh_from_db()
@@ -164,6 +175,7 @@ class VideoWorkerTests(TransactionTestCase):
         self.assertEqual(self.queue.count, 0)
 
     def test_old_or_running_generation_does_not_convert_again(self):
+        """Skip jobs that belong to a superseded or already claimed attempt."""
         job = self.enqueue()
         with patch(CONVERT) as convert:
             self.assertFalse(convert_uploaded_video(self.video.pk, str(uuid4())))
@@ -172,7 +184,10 @@ class VideoWorkerTests(TransactionTestCase):
         convert.assert_not_called()
 
     def test_permanent_failure_keeps_the_source_and_removes_partial_output(self):
+        """Keep the source and clear staged files when a job fails permanently."""
+
         def fail(source, output):
+            """Create partial output and raise a permanent conversion error."""
             self.fake_conversion(source, output)
             raise ConversionError("Cannot decode the source.")
 
@@ -189,6 +204,7 @@ class VideoWorkerTests(TransactionTestCase):
         self.assertEqual(list(source.parent.iterdir()), [source])
 
     def test_temporary_failures_are_retried_three_times(self):
+        """Bound retries for transient conversion failures to three attempts."""
         job = self.enqueue()
         with patch(CONVERT, side_effect=OSError(errno.EAGAIN, "Try again")):
             self.run_worker(SimpleWorker)
@@ -199,6 +215,7 @@ class VideoWorkerTests(TransactionTestCase):
         self.assertEqual(self.video.status, VideoStatus.FAILED)
 
     def test_failure_during_publication_removes_moved_hls_files(self):
+        """Clear already moved files if a later publication step fails."""
         job = self.enqueue()
         with (
             patch(CONVERT, side_effect=self.fake_conversion),
@@ -215,7 +232,10 @@ class VideoWorkerTests(TransactionTestCase):
         self.assertEqual(list(source.parent.iterdir()), [source])
 
     def test_work_horse_killed_after_claim_is_failed_and_cleaned(self):
+        """Record an interrupted worker attempt and remove staged files."""
+
         def terminate(source, output):
+            """Simulate a worker subprocess that exits during conversion."""
             self.fake_conversion(source, output)
             os.kill(os.getpid(), signal.SIGKILL)
 
@@ -229,7 +249,10 @@ class VideoWorkerTests(TransactionTestCase):
         self.assertEqual(list(source.parent.iterdir()), [source])
 
     def test_worker_timeout_marks_video_failed_and_clears_work(self):
+        """Mark a timed-out conversion failed and clear its work directory."""
+
         def wait_past_timeout(source, output):
+            """Produce temporary output before exceeding the job deadline."""
             self.fake_conversion(source, output)
             sleep(3)
 
@@ -245,7 +268,10 @@ class VideoWorkerTests(TransactionTestCase):
         self.assertEqual(list(source.parent.iterdir()), [source])
 
     def test_old_output_is_discarded_if_generation_changes_during_conversion(self):
+        """Discard output that belongs to a superseded conversion attempt."""
+
         def change_generation(source, output):
+            """Replace the active processing ID after writing staged output."""
             self.fake_conversion(source, output)
             Video.objects.filter(pk=self.video.pk).update(
                 status=VideoStatus.PENDING, processing_id=uuid4()

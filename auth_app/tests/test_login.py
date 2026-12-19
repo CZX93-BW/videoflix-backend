@@ -14,20 +14,26 @@ PASSWORD = " signed-in with a space 42 "
 
 @override_settings(CORS_ALLOWED_ORIGINS=[ORIGIN], AUTH_COOKIE_SECURE=False)
 class LoginTests(APITestCase):
+    """Check login responses, authentication cookies and origin handling."""
+
     @classmethod
     def setUpTestData(cls):
+        """Create the active account shared by the login checks."""
         cls.account = User.objects.create_user(
             username="internal-viewer", email="viewer@example.test", password=PASSWORD
         )
 
     def setUp(self):
+        """Resolve the login route for the API client."""
         self.url = reverse("auth:login")
 
     def login(self, email=" Viewer@Example.TEST ", password=PASSWORD):
+        """Submit credentials with the configured frontend origin."""
         data = {"email": email, "password": password}
         return self.client.post(self.url, data, format="json", HTTP_ORIGIN=ORIGIN)
 
     def test_login_returns_the_email_and_sets_valid_jwt_cookies(self):
+        """Return the email as username and issue both JWT cookies."""
         response = self.login()
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
@@ -64,18 +70,21 @@ class LoginTests(APITestCase):
 
     @override_settings(AUTH_COOKIE_SECURE=True)
     def test_secure_configuration_marks_both_cookies_secure(self):
+        """Apply the Secure attribute to both cookies when configured."""
         response = self.login()
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.cookies["access_token"]["secure"])
         self.assertTrue(response.cookies["refresh_token"]["secure"])
 
     def test_login_matches_existing_accounts_with_mixed_case_email(self):
+        """Find the account regardless of letter case in the email address."""
         User.objects.filter(pk=self.account.pk).update(email="Viewer@Example.TEST")
         response = self.login(email="viewer@example.test")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["user"]["id"], self.account.pk)
 
     def test_wrong_password_unknown_email_and_inactive_user_return_the_same_error(self):
+        """Keep failed credentials and ineligible accounts indistinguishable."""
         for email, password in (
             (self.account.email, "wrong password"),
             ("unknown@example.test", PASSWORD),
@@ -89,6 +98,7 @@ class LoginTests(APITestCase):
         self.assertFalse(OutstandingToken.objects.exists())
 
     def test_non_text_missing_and_malformed_credentials_fail_without_tokens(self):
+        """Refuse invalid login input without creating authentication cookies."""
         for body in (
             {"email": self.account.email},
             {"email": self.account.email, "password": 1234},
@@ -105,6 +115,7 @@ class LoginTests(APITestCase):
         self.assertFalse(OutstandingToken.objects.exists())
 
     def test_missing_null_and_wrong_origins_are_rejected(self):
+        """Enforce the configured origin before checking login credentials."""
         body = {"email": self.account.email, "password": PASSWORD}
         for headers in (
             {},
@@ -118,6 +129,7 @@ class LoginTests(APITestCase):
         self.assertFalse(OutstandingToken.objects.exists())
 
     def test_allowed_frontend_can_preflight_and_receive_cookies(self):
+        """Permit CORS preflight and credentialed login for the frontend."""
         preflight = self.client.options(
             self.url, HTTP_ORIGIN=ORIGIN, HTTP_ACCESS_CONTROL_REQUEST_METHOD="POST"
         )
@@ -129,6 +141,7 @@ class LoginTests(APITestCase):
         self.assertEqual(response.headers["Access-Control-Allow-Credentials"], "true")
 
     def assert_failed_login(self, response):
+        """Check the generic unauthorized response and empty cookie result."""
         self.assertEqual(response.status_code, 401)
         self.assertEqual(response.data, {"detail": "Invalid email or password."})
         self.assertIn("no-store", response.headers["Cache-Control"])

@@ -16,8 +16,11 @@ from video_app.models import Category, Video, VideoStatus
 
 
 class VideoAdminTests(TestCase):
+    """Check upload validation, storage and permissions in Django Admin."""
+
     @classmethod
     def setUpTestData(cls):
+        """Create the administrator and category used by the Admin tests."""
         cls.admin = User.objects.create_superuser(
             "admin", "admin@example.test", "training-password"
         )
@@ -25,6 +28,7 @@ class VideoAdminTests(TestCase):
         cls.add_video = reverse("admin:video_app_video_add")
 
     def setUp(self):
+        """Prepare the Admin client, upload paths and private test storage."""
         self.client.force_login(self.admin)
         directory = self.enterContext(TemporaryDirectory())
         self.root = Path(directory)
@@ -37,6 +41,7 @@ class VideoAdminTests(TestCase):
         )
 
     def video_data(self, **overrides):
+        """Build valid video metadata for the admin add form."""
         return {
             "category": self.category.pk,
             "title": "Night Train",
@@ -45,9 +50,11 @@ class VideoAdminTests(TestCase):
         }
 
     def source_upload(self):
+        """Build an MP4 upload suitable for the test client."""
         return SimpleUploadedFile("upload.mp4", b"video")
 
     def test_create_category_in_admin(self):
+        """Save a new category through the Admin add form."""
         response = self.client.post(
             reverse("admin:video_app_category_add"), {"name": "Documentary"}
         )
@@ -55,6 +62,7 @@ class VideoAdminTests(TestCase):
         self.assertTrue(Category.objects.filter(name="Documentary").exists())
 
     def test_upload_stores_the_source_and_keeps_video_pending(self):
+        """Save the uploaded source and keep the video pending conversion."""
         data = self.video_data(source=self.source_upload(), status=VideoStatus.READY)
         with patch("video_app.admin.validate_video_upload") as validate:
             response = self.client.post(self.add_video, data)
@@ -67,6 +75,7 @@ class VideoAdminTests(TestCase):
         self.assertFalse(video.thumbnail)
 
     def test_missing_and_invalid_uploads_do_not_create_records(self):
+        """Reject absent or invalid files before saving video records."""
         error = ValidationError("The file contains no video track.")
         with patch("video_app.admin.validate_video_upload", side_effect=error) as probe:
             missing = self.client.post(self.add_video, self.video_data())
@@ -84,6 +93,7 @@ class VideoAdminTests(TestCase):
         self.assertEqual(list(self.root.iterdir()), [])
 
     def test_existing_metadata_can_receive_its_first_source(self):
+        """Attach the first source to an existing metadata record."""
         video = Video.objects.create(**self.video_data(category=self.category))
         url = reverse("admin:video_app_video_change", args=[video.pk])
         with patch("video_app.admin.validate_video_upload"):
@@ -95,6 +105,7 @@ class VideoAdminTests(TestCase):
         self.assertEqual(video.video_file.name, f"videos/{video.pk}/original.mp4")
 
     def test_edit_keeps_the_existing_source_without_rendering_its_path(self):
+        """Preserve the source during edits and keep its location private."""
         video = Video.objects.create(**self.video_data(category=self.category))
         upload = self.source_upload()
         video.video_file.save(upload.name, upload)
@@ -117,9 +128,11 @@ class VideoAdminTests(TestCase):
         self.assertEqual(len(list(self.root.rglob("*.mp4"))), 1)
 
     def test_failed_file_reference_update_rolls_back_and_removes_source(self):
+        """Undo the record update and remove the source on save failure."""
         save = Video.save
 
         def fail_file_reference(instance, *args, **kwargs):
+            """Raise a database error during the file reference update."""
             if kwargs.get("update_fields") == ("video_file",):
                 raise IntegrityError("Cannot write the file reference")
             return save(instance, *args, **kwargs)
@@ -136,6 +149,7 @@ class VideoAdminTests(TestCase):
         self.assertEqual(list(self.root.rglob("*.mp4")), [])
 
     def test_processing_video_cannot_be_deleted(self):
+        """Prevent deletion while a worker is processing the video."""
         video = Video.objects.create(**self.video_data(category=self.category))
         upload = self.source_upload()
         video.video_file.save(upload.name, upload)
@@ -152,6 +166,7 @@ class VideoAdminTests(TestCase):
         self.assertFalse(Video.objects.filter(pk=draft.pk).exists())
 
     def test_upload_requires_admin_permission_and_csrf(self):
+        """Require Admin model permission and a valid CSRF token for uploads."""
         staff = User.objects.create_user(
             "staff", "staff@example.test", "training-password", is_staff=True
         )

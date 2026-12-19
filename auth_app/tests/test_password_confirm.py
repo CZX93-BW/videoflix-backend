@@ -22,6 +22,7 @@ TEST_HASHER = "django.contrib.auth.hashers.MD5PasswordHasher"
 
 
 def confirm_url(user, token=None, uid=None):
+    """Build a password confirmation URL with optional link overrides."""
     if uid is None:
         uid = urlsafe_base64_encode(str(user.pk).encode())
     if token is None:
@@ -30,13 +31,17 @@ def confirm_url(user, token=None, uid=None):
 
 
 def matching_passwords(password=NEW_PASSWORD):
+    """Build the matching password and confirmation fields."""
     return {"new_password": password, "confirm_password": password}
 
 
 @override_settings(CORS_ALLOWED_ORIGINS=[ORIGIN], PASSWORD_HASHERS=[TEST_HASHER])
 class PasswordConfirmTests(APITestCase):
+    """Check one-time password changes and API session invalidation."""
+
     @classmethod
     def setUpTestData(cls):
+        """Create the reset account and a second account for comparison."""
         cls.user = User.objects.create_user(
             email="viewer@example.test", password=OLD_PASSWORD
         )
@@ -45,6 +50,7 @@ class PasswordConfirmTests(APITestCase):
         )
 
     def confirm(self, url=None, body=None, origin=ORIGIN):
+        """Submit password confirmation with optional URL, body and origin."""
         return self.client.post(
             url or confirm_url(self.user),
             matching_passwords() if body is None else body,
@@ -53,12 +59,14 @@ class PasswordConfirmTests(APITestCase):
         )
 
     def assert_rejected(self, response):
+        """Check the shared invalid-reset response and absent cookies."""
         self.assertEqual(response.status_code, 400)
         self.assertEqual(response.json(), {"detail": "Invalid reset link or password."})
         self.assertIn("no-store", response.headers["Cache-Control"])
         self.assertFalse(response.cookies)
 
     def test_password_change_consumes_link_and_accepts_only_the_new_password(self):
+        """Consume the link and require the new password for login."""
         url = confirm_url(self.user)
         original_hash = self.user.password
         response = self.confirm(url)
@@ -86,6 +94,7 @@ class PasswordConfirmTests(APITestCase):
             self.assertEqual(login.status_code, status)
 
     def test_password_change_ends_existing_api_session(self):
+        """Reject both API tokens issued before the password change."""
         login = self.client.post(
             reverse("auth:login"),
             {"email": self.user.email, "password": OLD_PASSWORD},
@@ -100,6 +109,7 @@ class PasswordConfirmTests(APITestCase):
         self.assertEqual(refresh.status_code, 401)
 
     def test_reset_expires_after_one_hour(self):
+        """Require confirmation within the one-hour reset window."""
         issued = datetime(2026, 12, 12, 9)
         with patch.object(password_reset_token, "_now", return_value=issued):
             url = confirm_url(self.user)
@@ -113,6 +123,7 @@ class PasswordConfirmTests(APITestCase):
             self.assertEqual(self.confirm(url).status_code, 200)
 
     def test_invalid_or_unknown_uid_returns_generic_error(self):
+        """Use the same reset error for invalid and unknown account IDs."""
         cases = (
             "!",
             "a",
@@ -126,6 +137,7 @@ class PasswordConfirmTests(APITestCase):
         self.assertTrue(self.user.check_password(OLD_PASSWORD))
 
     def test_wrong_user_tampered_and_other_purpose_tokens_are_rejected(self):
+        """Check that confirmation requires a valid reset token for this user."""
         valid = password_reset_token.make_token(self.user)
         replacement = "a" if valid[-1] != "a" else "b"
         cases = {
@@ -142,6 +154,7 @@ class PasswordConfirmTests(APITestCase):
         self.assertTrue(self.user.check_password(OLD_PASSWORD))
 
     def test_deactivated_account_and_unusable_password_are_rejected(self):
+        """Restrict password reset to active accounts with usable passwords."""
         url = confirm_url(self.user)
         self.user.is_active = False
         self.user.save(update_fields=["is_active"])
@@ -154,12 +167,14 @@ class PasswordConfirmTests(APITestCase):
         self.assertFalse(self.user.has_usable_password())
 
     def test_email_change_invalidates_the_link(self):
+        """Reject a reset link once its account email changes."""
         url = confirm_url(self.user)
         self.user.email = "changed@example.test"
         self.user.save(update_fields=["email"])
         self.assert_rejected(self.confirm(url))
 
     def test_invalid_password_inputs_do_not_consume_the_link(self):
+        """Let the user retry with valid input after a validation error."""
         url = confirm_url(self.user)
         cases = (
             {},
@@ -181,6 +196,7 @@ class PasswordConfirmTests(APITestCase):
         self.assertEqual(self.confirm(url).status_code, 200)
 
     def test_origin_guard_and_preflight(self):
+        """Enforce trusted confirmation requests and allow valid preflight."""
         url = confirm_url(self.user)
         for origin in ("", "null", "http://localhost:5500"):
             with self.subTest(origin=origin):
@@ -196,7 +212,10 @@ class PasswordConfirmTests(APITestCase):
 
 @override_settings(CORS_ALLOWED_ORIGINS=[ORIGIN], PASSWORD_HASHERS=[TEST_HASHER])
 class ConcurrentPasswordConfirmTests(TransactionTestCase):
+    """Check concurrent confirmation of the same reset link."""
+
     def test_only_one_parallel_request_consumes_the_link(self):
+        """Accept just one password change when two requests use one link."""
         user = User.objects.create_user(
             email="viewer@example.test", password=OLD_PASSWORD
         )
@@ -205,6 +224,7 @@ class ConcurrentPasswordConfirmTests(TransactionTestCase):
         candidates = (NEW_PASSWORD, "Another version 73")
 
         def confirm(password):
+            """Submit one candidate password using a separate database connection."""
             try:
                 barrier.wait(timeout=10)
                 response = APIClient().post(
