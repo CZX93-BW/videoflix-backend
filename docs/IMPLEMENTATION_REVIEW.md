@@ -1,35 +1,48 @@
 # Implementation review
 
-[README](../README.md) · [Test results](development/test_results.md) · [Local demo](DEMO_FLOW.md)
+This review maps the Developer Akademie course requirements to the implemented backend and recorded acceptance checks.
 
-## Course requirements
+[README](../README.md#project-documentation) · [Testing](TESTING.md) · [Local demo](DEMO_FLOW.md)
 
-| Requirement | Implementation and evidence |
+## Table of Contents
+
+- [Baseline](#baseline)
+- [Work package mapping](#work-package-mapping)
+- [Acceptance coverage](#acceptance-coverage)
+- [Refinements and scope](#refinements-and-scope)
+
+## Baseline
+
+The course checklist, endpoint documentation, supplied frontend and Docker setup define the submission. The backend repository includes the implementation and the course setup with its attribution. The [requirements plan](../plan/01_ANFORDERUNGEN.plan.md), [API contract](../plan/04_API_VERTRAG.plan.md) and [acceptance checklist](../plan/12_ABNAHME.plan.md) retain the working references.
+
+## Work package mapping
+
+| Packages | Implementation | Evidence |
+| --- | --- | --- |
+| P01 | Django, PostgreSQL, Redis and the course Docker runtime | Fresh startup and Admin login |
+| P02 to P04 | Registration, activation, JWT cookies, reset and queued mail | Account API tests, IONOS and local STARTTLS link runs |
+| P05 to P06 | Video models, Admin upload and FFmpeg conversion with RQ retry and cleanup | Admin and conversion tests, real worker and synthetic MP4 |
+| P07 | Ready-video list, Redis caching, authenticated HLS routes | Catalogue, storage and streaming tests plus browser playback |
+| P08 | Integrated browser, SMTP and security review. Password changes revoke existing API tokens. | P08a playback, P08b mail and authentication tests |
+| P09 | Fresh-source checks, Windows Docker Desktop acceptance and submission documentation | P09a Linux component run, P09b Windows rebuild and Admin login |
+
+See the [work package plan](../plan/11_ARBEITSPAKETE.plan.md) and [process record](../process.md).
+
+## Acceptance coverage
+
+| Course story or requirement | What was verified |
 | --- | --- |
-| Registration and activation | Django creates an inactive account and RQ sends the activation link. PostgreSQL enforces case-insensitive email uniqueness. P04c verified IONOS delivery. P08b repeated the full link flow with a local STARTTLS receiver. |
-| Login and logout | The API issues HttpOnly cookies for an active account with valid credentials. Logout expires both cookies and revokes the presented refresh token. P08a verified the course frontend flow and the loss of HLS access after logout. |
-| Password reset | The API responds uniformly to valid email addresses. Reset links are single-use and expire after one hour. The password change invalidates prior API tokens. P08b verified the mail link and login with the new password. |
-| Video dashboard | Authenticated viewers receive ready videos ordered newest first, with categories and thumbnails. Redis caches the catalogue. P07a and P07b cover ordering and cache invalidation. P08a verified the dashboard. |
-| HLS playback | A real RQ worker used FFmpeg to create three resolutions and a thumbnail from an Admin upload. P08a verified 480p, 720p, 1080p, pause, seeking and fullscreen in the course frontend. The source MP4 stays in private storage. |
-| Legal pages and deployment | The submission is the backend GitHub repository. The course frontend is run separately for the local demo. The README identifies the supplied materials and links their license. |
-| Code and tests | Ruff, the Django system check and the migration check passed. The acceptance review measured at most 14 implementation lines per production function or method, excluding docstrings, tests and migrations. |
-| Framework and infrastructure | Django REST Framework serves all ten endpoints. PostgreSQL, Redis and an actual RQ worker were verified. The seven provided Docker setup files match the course import. |
+| US-01 Registration and activation | Inactive account, hashed password, email link, one-time activation and generic validation errors |
+| US-02 and US-03 Login and logout | Cookie login for active accounts, refresh revocation, expired cookies and loss of HLS access after logout |
+| US-04 Password reset | Uniform response, one-time link, new login and rejection of the old session |
+| US-05 Video dashboard | Ready-only results, descending order, categories, JPEG thumbnails and cache invalidation |
+| US-06 Playback | Playlist and segment MIME types plus 480p, 720p and 1080p, pause, seek and fullscreen in the course player |
+| US-07 Legal pages and deployment | The local demo uses the supplied frontend separately. The course attribution and license are linked in the backend README. |
+| Technical checks | All ten routes, Django REST Framework, PostgreSQL, Redis and real RQ confirmed. 172 tests passed with 99% reported coverage. Ruff, migration checks and the Windows Docker rebuild passed. |
 
-## Clean start and scope
+## Refinements and scope
 
-- The Docker Desktop rebuild, startup and admin login were confirmed on Windows
-  from a fresh checkout of `c57d2ae`. The Linux component run also verified the
-  original entrypoint, Nginx and the admin account after a restart.
-- Login, registration and password-request forms rendered at 390 and 1280 pixels
-  without horizontal overflow. The supplied registration button stays enabled
-  with empty fields. Client-side validation blocks the incomplete submission,
-  and the backend validates required fields independently.
-- Public hosting is outside the course submission. The [security notes](development/security.md)
-  record the local HTTP setup and the limits of the documented API contract.
-
-The [API contract](../plan/04_API_VERTRAG.plan.md) maps all routes, request
-bodies and status codes. The [architecture](../plan/02_ARCHITEKTUR.plan.md),
-[data model](../plan/03_DATENMODELL.plan.md), [email](../plan/06_EMAIL.plan.md),
-[video](../plan/07_VIDEO_HLS.plan.md) and [queue](../plan/08_REDIS_RQ.plan.md)
-plans describe their implementation. Decisions and remaining findings are
-tracked in the [decision log](development/decisions.md) and [issues](development/issues.md).
+- P09a measured the production functions with a maximum of 14 implementation lines per function or method. The thumbnail URL helper lives next to the video API code outside the view module.
+- Login, registration and password-request forms rendered at 390 and 1280 pixels without horizontal overflow. The supplied registration button stays enabled with empty fields. Client-side validation blocks the incomplete submission, and the backend validates required fields independently.
+- The submission uses local HTTP and a separate course frontend. The course token response, local HTTP settings and the difference between regular logout and password-change revocation are recorded in the [security notes](development/security.md).
+- The [test report](TESTING.md#recorded-results) distinguishes the automated results, the browser runs and the fresh Windows Docker checkout.
