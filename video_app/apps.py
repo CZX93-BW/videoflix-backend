@@ -4,6 +4,8 @@ from django.apps import AppConfig
 
 
 class VideoAppConfig(AppConfig):
+    """Register the catalogue and its startup hooks with Django."""
+
     name = "video_app"
 
     def ready(self):

@@ -12,6 +12,8 @@ class VideoListSerializer(serializers.ModelSerializer):
     thumbnail_url = serializers.FileField(source="thumbnail", read_only=True)
 
     class Meta:
+        """Select the read-only fields used by the course dashboard."""
+
         model = Video
         fields = (
             "id",

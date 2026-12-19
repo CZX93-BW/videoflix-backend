@@ -10,6 +10,7 @@ class TrustedOrigin(BasePermission):
     message = "Origin not allowed."
 
     def has_permission(self, request, view):
+        """Allow safe methods and require a configured origin for writes."""
         if request.method in SAFE_METHODS:
             return True
         origin = request.headers.get("Origin")

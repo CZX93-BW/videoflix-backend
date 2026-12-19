@@ -15,6 +15,8 @@ class User(AbstractUser):
     REQUIRED_FIELDS = ["email"]
 
     class Meta:
+        """Require unique email addresses regardless of case."""
+
         constraints = [
             models.UniqueConstraint(Lower("email"), name="auth_user_email_ci_unique"),
         ]

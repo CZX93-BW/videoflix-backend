@@ -9,6 +9,7 @@ class CookieJWTAuthentication(JWTAuthentication):
     """Use SimpleJWT validation for the access token sent in the cookie."""
 
     def authenticate(self, request):
+        """Validate the access cookie and resolve its active account."""
         raw_token = request.COOKIES.get(ACCESS_COOKIE_NAME)
         if not raw_token:
             return None

@@ -21,10 +21,13 @@ class VideoAdminForm(forms.ModelForm):
     )
 
     class Meta:
+        """Expose the editable video fields and the MP4 upload in Admin."""
+
         model = Video
         fields = ("category", "title", "description", "source")
 
     def __init__(self, *args, **kwargs):
+        """Preserve an attached source by disabling its upload field."""
         super().__init__(*args, **kwargs)
         source = self.fields["source"]
         if self.instance.video_file:

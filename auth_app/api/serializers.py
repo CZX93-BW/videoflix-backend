@@ -32,6 +32,7 @@ class RegistrationSerializer(CredentialsSerializer):
     confirmed_password = serializers.CharField(write_only=True, trim_whitespace=False)
 
     def validate(self, attrs):
+        """Check matching passwords and normalize the registration email."""
         email = User.objects.normalize_email(attrs["email"])
         if attrs["password"] != attrs.pop("confirmed_password"):
             raise serializers.ValidationError("Passwords do not match.")
@@ -44,6 +45,7 @@ class LoginSerializer(CredentialsSerializer):
     """Resolve and verify the active account for a login."""
 
     def validate(self, attrs):
+        """Resolve the active account with the submitted credentials."""
         user = authenticate_email(attrs["email"], attrs["password"])
         if user is None:
             raise serializers.ValidationError("Invalid email or password.")
@@ -57,6 +59,7 @@ class PasswordConfirmSerializer(StringInputSerializer):
     confirm_password = serializers.CharField(write_only=True, trim_whitespace=False)
 
     def validate(self, attrs):
+        """Require the new password and its confirmation to match."""
         if attrs["new_password"] != attrs["confirm_password"]:
             raise serializers.ValidationError("Passwords do not match.")
         return attrs

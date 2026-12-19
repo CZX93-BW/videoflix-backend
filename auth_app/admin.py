@@ -11,6 +11,8 @@ class AccountCreationForm(AdminUserCreationForm):
     """Include the required email on the standard admin add form."""
 
     class Meta(AdminUserCreationForm.Meta):
+        """Require a username and email when adding accounts in Admin."""
+
         model = User
         fields = ("username", "email")
 
@@ -19,6 +21,8 @@ class AccountChangeForm(UserChangeForm):
     """Use Django's user change form with the custom model."""
 
     class Meta(UserChangeForm.Meta):
+        """Bind the standard change form to the custom account model."""
+
         model = User
 
 

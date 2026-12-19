@@ -15,6 +15,8 @@ class Category(models.Model):
     name = models.CharField(max_length=100, unique=True)
 
     class Meta:
+        """Prevent empty category names and label the model in Admin."""
+
         verbose_name_plural = "categories"
         constraints = [
             models.CheckConstraint(
@@ -23,6 +25,7 @@ class Category(models.Model):
         ]
 
     def __str__(self):
+        """Return the category name for Admin and related fields."""
         return self.name
 
 
@@ -57,6 +60,8 @@ class Video(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
+        """Order recent videos first and enforce valid metadata and status."""
+
         ordering = ["-created_at", "-pk"]
         constraints = [
             models.CheckConstraint(
@@ -69,4 +74,5 @@ class Video(models.Model):
         ]
 
     def __str__(self):
+        """Return the video title for Admin and related fields."""
         return self.title
