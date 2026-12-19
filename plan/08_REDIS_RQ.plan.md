@@ -55,7 +55,7 @@ P02c legt das inaktive Konto in einer Transaktion an. Erst nach Commit wird der
 Job eingereiht. Bei einem Redis-Fehler gibt der Endpunkt 503 zurück und
 protokolliert die Konto-ID. Das Konto bleibt erhalten. Der Admin kann nach
 Wiederherstellung von Redis einen Aktivierungsjob für dieses Konto einreihen.
-Die Schritte stehen in der [README](../README.md#account-email-delivery).
+Die Schritte stehen in der [E-Mail-Dokumentation](../docs/EMAIL_SERVICE.md#activation-recovery).
 
 ## Reset-Mail
 
