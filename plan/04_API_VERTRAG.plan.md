@@ -1,144 +1,139 @@
-# API-Vertrag
+# API contract
 
-[Planungsübersicht](00_START.plan.md)
+[Planning overview](00_START.plan.md)
 
-Basis: `http://127.0.0.1:8000/api/`. JSON für die Authentifizierungsendpunkte und Videoliste; binäre bzw. textbasierte Dateiantworten für HLS. Keine dokumentierten Rate Limits. Alle öffentlichen API-POSTs benötigen ein kompatibles Origin-Schutzkonzept, siehe [Authentifizierung](05_AUTHENTIFIZIERUNG.plan.md).
+The base URL is `http://127.0.0.1:8000/api/`. Authentication endpoints and the video list use JSON. HLS uses text and binary file responses. The course contract specifies no rate limits. Public API POST requests require compatible origin protection. See the [authentication plan](05_AUTHENTIFIZIERUNG.plan.md).
 
-## Endpunkte
+## Endpoints
 
-| ID | Methode | Pfad | Zugriff | Dokumentierte Statuscodes |
+| ID | Method | Path | Access | Documented status codes |
 | --- | --- | --- | --- | --- |
-| API-01 | POST | `/api/register/` | Öffentlich | 201 |
-| API-02 | GET | `/api/activate/<uidb64>/<token>/` | Öffentlich | 200, 400 |
-| API-03 | POST | `/api/login/` | Öffentlich | 200 |
-| API-04 | POST | `/api/logout/` | Refresh-Cookie | 200, 400 (fehlt) |
-| API-05 | POST | `/api/token/refresh/` | Refresh-Cookie | 200, 400 (fehlt), 401 (ungültig) |
-| API-06 | POST | `/api/password_reset/` | Öffentlich | 200 |
-| API-07 | POST | `/api/password_confirm/<uidb64>/<token>/` | Öffentlich | 200 |
-| API-08 | GET | `/api/video/` | Access-Cookie | 200, 401, 500 |
-| API-09 | GET | `/api/video/<int:movie_id>/<str:resolution>/index.m3u8` | Access-Cookie | 200, 404 |
-| API-10 | GET | `/api/video/<int:movie_id>/<str:resolution>/<str:segment>/` | Access-Cookie | 200, 404 |
+| API-01 | POST | `/api/register/` | Public | 201 |
+| API-02 | GET | `/api/activate/<uidb64>/<token>/` | Public | 200, 400 |
+| API-03 | POST | `/api/login/` | Public | 200 |
+| API-04 | POST | `/api/logout/` | Refresh cookie | 200, 400 (missing) |
+| API-05 | POST | `/api/token/refresh/` | Refresh cookie | 200, 400 (missing), 401 (invalid) |
+| API-06 | POST | `/api/password_reset/` | Public | 200 |
+| API-07 | POST | `/api/password_confirm/<uidb64>/<token>/` | Public | 200 |
+| API-08 | GET | `/api/video/` | Access cookie | 200, 401, 500 |
+| API-09 | GET | `/api/video/<int:movie_id>/<str:resolution>/index.m3u8` | Access cookie | 200, 404 |
+| API-10 | GET | `/api/video/<int:movie_id>/<str:resolution>/<str:segment>/` | Access cookie | 200, 404 |
 
 ## API-01 – Register
 
-Request:
+**Request**
+
 ```json
 {"email":"user@example.com","password":"securepassword","confirmed_password":"securepassword"}
 ```
-Response 201:
+
+**201 response**
+
 ```json
 {"user":{"id":1,"email":"user@example.com"},"token":"activation_token"}
 ```
-Inaktiver Account, Aktivierungsmail in Queue. `token` enthält den dokumentierten Aktivierungstoken, keinen JWT. Das Sicherheitsrisiko dieser expliziten Vorgabe bleibt offen. Registrierung setzt keine Authentifizierungscookies. P02c prüft den Origin gegen
-`CORS_ALLOWED_ORIGINS`. Fehlende oder verbotene Origins liefern 403. Ungültige
-JSON-Eingaben und Duplikate liefern 400 mit `{"detail":"Invalid registration data."}`.
-Fällt Redis beim Enqueue aus, antwortet der Endpunkt mit 503 und
-`{"detail":"Activation email could not be queued."}`. Das inaktive Konto bleibt
-zur Wiederaufnahme durch den Admin erhalten.
+
+Registration creates an inactive account and queues the activation email. The documented `token` contains the activation token. The security risk of returning it remains recorded. Registration leaves the user unauthenticated. P02c checks the origin against `CORS_ALLOWED_ORIGINS`. Missing or disallowed origins return 403. Invalid JSON and duplicate accounts return 400 with `{"detail":"Invalid registration data."}`. If Redis fails while enqueueing, the endpoint returns 503 with `{"detail":"Activation email could not be queued."}`. The inactive account remains available for an administrator to recover.
 
 ## API-02 – Activate
 
-GET ohne Body. Base64-UID und Aktivierungstoken aus URL. Bei Erfolg:
+Send a GET request with the Base64 user ID and activation token in the URL. A successful response contains the following body.
+
 ```json
 {"message":"Account successfully activated."}
 ```
-Ungültige, abgelaufene und bereits verwendete Links: 400 mit allgemeiner Meldung.
+
+Invalid, expired, and previously used links return 400 with a generic message.
 
 ## API-03 – Login
 
-Request:
+**Request**
+
 ```json
 {"email":"user@example.com","password":"securepassword"}
 ```
-Response 200 und Set-Cookie für `access_token`, `refresh_token`:
+
+**200 response with `access_token` and `refresh_token` cookies**
+
 ```json
 {"detail":"Login successful","user":{"id":1,"username":"user@example.com"}}
 ```
-Das JSON-Feld `username` enthält die E-Mail gemäß Dokumentation, nicht den internen Username.
-Beide JWTs stehen ausschließlich in den Cookies. P03a verwendet denselben
-Origin-Schutz wie die Registrierung. Falsche oder ungültige Anmeldedaten und
-inaktive Konten liefern 401 mit `{"detail":"Invalid email or password."}`.
-Ein verbotener Origin liefert 403 vor der Passwortprüfung.
+
+The JSON field `username` contains the email address to match the course contract. Login delivers both JWTs through cookies. P03a uses the same origin check as registration. Incorrect or invalid credentials and inactive accounts return 401 with `{"detail":"Invalid email or password."}`. A disallowed origin returns 403 before checking the password.
 
 ## API-04 – Logout
 
-Kein Body erforderlich. Refresh-Cookie sperren, beide Cookies löschen. Response 200:
+Send an empty POST request. Logout revokes the refresh token and clears both cookies.
+
+**200 response**
+
 ```json
 {"detail":"Logout successful! All tokens will be deleted. Refresh token is now invalid."}
 ```
-Ein erlaubter Origin ist wie beim Login erforderlich. Bei fehlendem oder leerem
-Refresh-Cookie liefert der Logout 400 mit `{"detail":"Refresh token missing."}`.
-Ungültige, abgelaufene oder bereits gesperrte Refresh-Tokens liefern 400 mit
-`{"detail":"Invalid or expired refresh token."}`. Beide Cookies werden auch in
-diesen Fällen gelöscht. Ein verbotener Origin liefert 403 vor Sperrung und
-Cookie-Löschung. Ein abgelaufener Access-Cookie blockiert den Logout nicht.
+
+Logout requires the same allowed origin as login. A missing or empty refresh cookie returns 400 with `{"detail":"Refresh token missing."}`. An invalid, expired, or revoked refresh token returns 400 with `{"detail":"Invalid or expired refresh token."}`. Both cookies are cleared in these failure cases. A disallowed origin returns 403 before the endpoint revokes the token or clears the cookies. Logout can proceed with an expired access cookie.
 
 ## API-05 – Refresh
 
-Kein Body erforderlich. Gültiger Refresh-Cookie erzeugt neuen Access-Cookie. Response 200:
+Send an empty POST request. A valid refresh cookie produces a new access cookie.
+
+**200 response**
+
 ```json
 {"detail":"Token refreshed","access":"new_access_token"}
 ```
-Ein erlaubter Origin ist wie beim Login erforderlich. Der Refresh wird ausschließlich
-aus `refresh_token` gelesen. Ein fehlender oder leerer Cookie liefert 400. Ein
-ungültiger, abgelaufener oder gesperrter Token sowie ein gelöschtes oder inaktives
-Konto liefern 401. Der Refresh-Token und seine ursprüngliche Laufzeit bleiben erhalten.
-Der neue Access-Token steht zusätzlich im JSON-Feld `access`, wie im Kursvertrag
-vorgegeben. Die Antworten erhalten `Cache-Control: no-store`.
+
+Refresh requires the same allowed origin as login. The endpoint reads the token only from `refresh_token`. A missing or empty cookie returns 400. An invalid, expired, or revoked token returns 401, as does a deleted or inactive account. The refresh token keeps its original lifetime. The JSON field `access` also contains the new access token, as required by the course contract. Responses use `Cache-Control: no-store`.
 
 ## API-06 – Password reset
 
-Request:
+**Request**
+
 ```json
 {"email":"user@example.com"}
 ```
-Response 200 für gültige E-Mail-Eingabe, unabhängig von Account-Existenz:
+
+**200 response for any valid email, regardless of account existence**
+
 ```json
 {"detail":"An email has been sent to reset your password."}
 ```
-Nur aktive Konten mit verwendbarem Passwort erhalten einen Versandjob. Bei
-ungültiger Eingabe liefert der Endpunkt 400 mit `{"detail":"Invalid email address."}`,
-bei verbotenem Origin 403. Für alle gültigen Adressen bleibt die 200-Antwort
-gleich, auch wenn ein Job nicht in die Queue gestellt werden kann. Die Antwort
-enthält weder den Token noch Angaben zum Konto und bestätigt keine Zustellung.
+
+Only active accounts with usable passwords get a mail job. Invalid input returns 400 with `{"detail":"Invalid email address."}`. A disallowed origin returns 403. The endpoint gives the same 200 response for every valid address, including when a job cannot be queued. The response acknowledges the request without revealing the token or account details. Delivery is verified separately.
 
 ## API-07 – Password confirm
 
-Request:
+**Request**
+
 ```json
 {"new_password":"newsecurepassword","confirm_password":"newsecurepassword"}
 ```
-Response 200:
+
+**200 response**
+
 ```json
 {"detail":"Your Password has been successfully reset."}
 ```
-Ein erlaubter Origin ist wie beim Login erforderlich. UID und Token bezeichnen
-ein aktives Konto mit verwendbarem Passwort. Der Reset-Token ist eine Stunde
-gültig. Die Passwortfelder müssen übereinstimmen und das neue Passwort muss die
-Django-Validatoren erfüllen. Ein Fehler im Link oder in der Eingabe liefert
-400 mit `{"detail":"Invalid reset link or password."}`. Ein verbotener Origin
-liefert 403. Nach Erfolg ist der Link ungültig. Die Antwort setzt keine Cookies
-und erhält `Cache-Control: no-store`.
+
+Password confirmation requires the same allowed origin as login. The user ID and token must identify an active account with a usable password. The reset token is valid for one hour. The password fields must match, and the new password must pass Django's validators. An invalid link or invalid input returns 400 with `{"detail":"Invalid reset link or password."}`. A disallowed origin returns 403. A successful password change invalidates the link. The user remains unauthenticated and the response uses `Cache-Control: no-store`.
 
 ## API-08 – Video list
 
-GET ohne Body. Response 200 (Beispieldaten, neuestes Video zuerst):
+Send a GET request. The example 200 response lists the newest video first.
+
 ```json
 [
   {"id":2,"created_at":"2023-01-02T12:00:00Z","title":"Another Movie","description":"Another Description","thumbnail_url":"http://127.0.0.1:8000/media/thumbnails/2.jpg","category":"Romance"},
   {"id":1,"created_at":"2023-01-01T12:00:00Z","title":"Movie Title","description":"Movie Description","thumbnail_url":"http://127.0.0.1:8000/media/thumbnails/1.jpg","category":"Drama"}
 ]
 ```
-Das Kursfrontend verarbeitet ein JSON-Array ohne Pagination. Leere Listen
-werden als `[]` ausgegeben. Die Liste enthält nur Ready-Videos, neueste zuerst.
-Bei gleichem Zeitstempel entscheidet die höhere ID. Die Kategorie steht als
-Name in der Antwort, die Thumbnail-URL wird mit dem Host der Anfrage gebildet.
-Ohne gültigen Access-Cookie liefert der Endpunkt 401. Ein Datenbankfehler beim
-Laden des Katalogs liefert 500 mit einer allgemeinen JSON-Meldung.
+
+The course frontend expects an unpaginated JSON array. Return `[]` for an empty list. Include only ready videos, newest first. For equal timestamps, the higher ID comes first. The response includes the category name and builds the thumbnail URL using the request host. A missing or invalid access cookie returns 401. A database error while loading the catalogue returns 500 with a generic JSON message.
 
 ## API-09 – Playlist
 
-GET ohne Body. Response 200, `Content-Type: application/vnd.apple.mpegurl`. Pro gewählter Auflösung eine Media-Playlist (in der Kursdoku als Master-Playlist bezeichnet). Beispiel:
+Send a GET request. The 200 response uses `Content-Type: application/vnd.apple.mpegurl`. Each selected resolution has a media playlist, referred to as a master playlist in the course documentation.
+
 ```text
 #EXTM3U
 #EXT-X-VERSION:3
@@ -149,20 +144,21 @@ GET ohne Body. Response 200, `Content-Type: application/vnd.apple.mpegurl`. Pro 
 000.ts/
 #EXT-X-ENDLIST
 ```
-Segment-URI mit Slash entspricht API-10. Die Playlist selbst hat keinen abschließenden Slash. Der FFmpeg-Output wird bei der Erstellung oder Auslieferung kontrolliert angepasst; keine beliebigen externen URIs zulassen.
+
+The segment URI ends with a slash to match API-10. The playlist route ends with `index.m3u8`. Normalize the FFmpeg output in a controlled way when generating or serving it. Accept only the expected local segment references.
 
 ## API-10 – Segment
 
-GET ohne Body, Response 200 mit `Content-Type: video/MP2T` und binärem MPEG-TS-Inhalt. Nicht vorhandene Videos, Segmente oder ungültige Auflösungen: 404. Dateinamen strikt validieren; keine Pfade aus Benutzereingaben direkt öffnen.
+Send a GET request. The 200 response uses `Content-Type: video/MP2T` and contains binary MPEG-TS data. Missing videos or segments and unsupported resolutions return 404. Validate filenames strictly and derive the file path from approved values.
 
-## Ergänzende Fehlerfälle (Vorschläge zur Freigabe)
+## Additional error cases proposed for approval
 
-| Fall | Vorgeschlagene Antwort |
+| Case | Proposed response |
 | --- | --- |
-| Ungültige Registrierung / Passwort-Confirm / Reset-Eingabe | 400, JSON mit allgemeinem `detail` |
-| Login ungültig oder inaktiv | 401, einheitliche Meldung |
-| Nicht authentifizierte Playlist / Segment | 401 vor Dateizugriff |
-| Verbotener Origin | 403, JSON |
-| Unerwarteter Serverfehler | 500, keine internen Details |
+| Invalid registration, password confirmation, or reset input | 400, JSON with a generic `detail` |
+| Invalid login or inactive account | 401, uniform message |
+| Unauthenticated playlist or segment request | 401 before file access |
+| Disallowed origin | 403, JSON |
+| Unexpected server error | 500, generic error |
 
-Bei der Registrierung und dem Passwort-Reset dürfen Fehler keine zusätzlichen Hinweise auf vorhandene Konten geben. Die dokumentierte 201-Antwort bei erfolgreicher Registrierung und Fehler bei bereits verwendeter E-Mail erlauben dennoch Rückschlüsse; vollständiger Enumeration-Schutz ist ohne Vertragsänderung nicht erreichbar. Die Beispiel-Sortierung der DA-Doku wurde entsprechend der Checkliste korrigiert.
+Registration and password reset use errors that avoid disclosing extra account details. The contract still distinguishes a successful registration with 201 from a previously used email address. Full protection against account enumeration would require changing the contract. The example sort order from the course documentation was adjusted to match the checklist.

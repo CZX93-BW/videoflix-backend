@@ -1,74 +1,66 @@
-# Datenmodell
+# Data model
 
-[Planungsübersicht](00_START.plan.md)
+[Planning overview](00_START.plan.md)
 
 ## User (auth_app)
 
-Eigenes Modell auf Basis von `AbstractUser` ab der ersten Migration. `AUTH_USER_MODEL` vor der ersten Migration setzen.
+Use a custom model based on `AbstractUser` from the first migration. Set `AUTH_USER_MODEL` before applying that migration.
 
-| Feld | Zweck |
+| Field | Purpose |
 | --- | --- |
-| id | Primärschlüssel |
-| username | Interner eindeutiger Benutzername; nötig für Entrypoint und Admin |
-| email | Eindeutige, normalisierte E-Mail für Login |
-| password | Django-Passworthash |
-| is_active | Bei Registrierung false; nach Aktivierung true |
-| is_staff / is_superuser | Admin-Berechtigungen |
-| date_joined / last_login | Django-Standardfelder |
+| id | Primary key |
+| username | Unique internal username used by the entrypoint and Admin |
+| email | Unique, normalized email used for login |
+| password | Django password hash |
+| is_active | `False` on registration and `True` after activation |
+| is_staff / is_superuser | Admin permissions |
+| date_joined / last_login | Standard Django fields |
 
-E-Mail-Validierung und Datenbank-Constraint müssen Groß-/Kleinschreibung konsistent behandeln, auch bei paralleler Registrierung. Reguläre Benutzer erhalten intern einen eindeutigen Username; die konkrete Generierung ist Implementierungsdetail. Der Superuser-Manager muss `create_superuser(username=..., email=..., password=...)` unterstützen. Django-Admin-Login ist gesondert vom öffentlichen E-Mail-Login zu prüfen. Passwörter werden ausschließlich mit Django-Hashing gespeichert.
+Email validation and the database constraint must treat letter case consistently, including during concurrent registrations. Regular users receive a unique internal username. How it is generated is an implementation detail. The manager must support `create_superuser(username=..., email=..., password=...)`. Verify the Django Admin login separately from the public email login. Store passwords using Django's password hashing.
 
 ## Category (video_app)
 
-| Feld | Typ |
+| Field | Type |
 | --- | --- |
-| id | Primärschlüssel |
-| name | Eindeutiger, nicht leerer Name |
+| id | Primary key |
+| name | Unique, nonempty name |
 
 ## Video (video_app)
 
-| Feld | Typ / Zweck |
+| Field | Type or purpose |
 | --- | --- |
-| id | Primärschlüssel |
-| category | ForeignKey auf Category |
-| title | Nicht leerer Titel |
-| description | Beschreibung |
-| video_file | Geschützt gespeicherte MP4-Quelle |
-| thumbnail | Öffentliches JPEG (erst nach Generierung vorhanden) |
-| status | pending / processing / ready / failed |
-| processing_id | UUID der aktuellen Verarbeitungsrunde, leer vor dem ersten Auftrag |
-| created_at | Erstellungsdatum |
-| updated_at | Änderungsdatum |
+| id | Primary key |
+| category | Foreign key to `Category` |
+| title | Nonempty title |
+| description | Description |
+| video_file | MP4 source in protected storage |
+| thumbnail | Public JPEG generated during processing |
+| status | `pending`, `processing`, `ready`, or `failed` |
+| processing_id | UUID of the current attempt, empty before the first job |
+| created_at | Creation timestamp |
+| updated_at | Last update timestamp |
 
-Relation Category 1:n Video; eine Kategorie pro Video. `PROTECT` verhindert das versehentliche Löschen belegter Kategorien. HLS-Pfade werden aus Video-ID und erlaubter Auflösung gebildet, nicht aus ungeprüften Request-Pfaden. Keine Segment-Modelle erforderlich. Die Verarbeitungskennung grenzt aktuelle und ältere Jobs ab. Fehlerdetails stehen im Worker-Protokoll.
+Each video belongs to one category. A category can have many videos. `PROTECT` prevents administrators from accidentally deleting a category in use. Build HLS paths from the video ID and an allowed resolution. Store segments on disk. The processing ID distinguishes the current job from older jobs. Failure details go to the worker log.
 
-## Zustände
+## States
 
 ```mermaid
 stateDiagram-v2
   [*] --> pending
   pending --> processing
   processing --> ready
-  processing --> pending: automatischer Wiederholungsversuch
-  pending --> failed: Fehler beim Einreihen
+  processing --> pending: automatic retry
+  pending --> failed: enqueue failure
   processing --> failed
-  failed --> pending: erneute Verarbeitung
+  failed --> pending: retry conversion
 ```
 
-Nur Ready-Videos dürfen in der Liste erscheinen und über Streaming-Endpunkte ausgeliefert werden. Bei Fehlern bleiben keine teilweise veröffentlichten HLS-Dateien erreichbar. Die Standardreihenfolge ist `-created_at`, dann der absteigende Primärschlüssel bei gleichem Zeitstempel.
+Only ready videos appear in the catalogue or stream through the API. Failed conversions leave partial output inaccessible. The default order is `-created_at`, followed by descending primary key for equal timestamps.
 
-## Umsetzung in P05a
+## Implementation in P05a
 
-Die erste Migration legt Kategorien und Videometadaten an. Datenbankregeln
-prüfen eindeutige und nicht leere Kategorienamen, nicht leere Videotitel und
-zulässige Statuswerte. Der Anfangsstatus ist Pending. Die Felder für Videoquelle
-und Thumbnail folgen zusammen mit den Speicherpfaden in P05b.
+The initial migration creates categories and video metadata. Database constraints enforce unique, nonempty category names, nonempty video titles, and allowed status values. The initial state is `Pending`. P05b adds the file fields and storage paths for the source and thumbnail.
 
-## Umsetzung in P05b
+## Implementation in P05b
 
-Die Quelldatei liegt im geschützten Speicher, das später erzeugte Thumbnail
-im öffentlichen Medienspeicher. Beide Pfade verwenden die ID des gespeicherten
-Videos. Bestehende Datensätze erhalten leere Dateifelder. Das Thumbnail ist
-im Formular nicht bearbeitbar. Der Admin nimmt seit P05c beim Anlegen oder
-beim Ergänzen einer fehlenden Quelle genau eine validierte MP4-Datei an. Die
-Video-ID wird vor dem Speichern der Datei vergeben. Das Thumbnail entsteht in P06.
+The source uses protected storage. The generated thumbnail uses public media storage. Both paths use the saved video's ID. Existing records receive empty file fields. The thumbnail is read-only in the form. Since P05c, Admin accepts one validated MP4 when creating a video or attaching its missing source. The video ID is assigned before writing the file. P06 generates the thumbnail.

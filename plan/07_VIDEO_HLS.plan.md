@@ -1,18 +1,12 @@
-# Videokonvertierung und HLS
+# Video conversion and HLS
 
-[Planungsübersicht](00_START.plan.md)
+[Planning overview](00_START.plan.md)
 
-## Upload und Dateistruktur
+## Upload and file layout
 
-P05b prüft MP4-Format, Videospur, Dauer und sichtbare Höhe mit FFprobe.
-Die Mindesthöhe beträgt 1080 Pixel nach Drehung. Andere Seitenverhältnisse,
-ungerade Pixelmaße und Videos ohne Audio sind zulässig. Die Konvertierung
-soll die Zielhöhen ohne Hochskalierung erzeugen.
+P05b uses FFprobe to check the MP4 container, video track, duration, and visible height. The minimum visible height after rotation is 1080 pixels. Different aspect ratios, odd dimensions, and videos without audio are allowed. Generate the target heights without upscaling.
 
-Für die lokale Abgabe gelten 250 MiB pro Datei, fünf Minuten Videodauer und
-15 Sekunden je FFprobe-Aufruf. Die Nginx-Grenze von 2G stammt aus der
-Docker-Vorlage. Das Admin-Formular prüft die Datei vor dem Speichern
-und zeigt FFprobe-Validierungsfehler am Upload-Feld an.
+The local submission allows up to 250 MiB per file, five minutes of video, and 15 seconds per FFprobe call. The Nginx limit of 2G comes from the Docker template. The Admin form checks each upload before saving it and displays FFprobe validation errors on the upload field.
 
 ```text
 protected_media/videos/<id>/original.mp4
@@ -23,59 +17,45 @@ protected_media/videos/<id>/1080p/...
 media/thumbnails/<id>.jpg
 ```
 
-Geschützter Storage außerhalb von MEDIA_ROOT, auf `/app/protected_media` im bestehenden Bind-Mount. Temporäre Verarbeitung in privaten Arbeitsverzeichnissen, keine Pfade aus Originaldateinamen übernehmen. Ein Upload wird erst nach erfolgreicher Validierung gespeichert.
-P06b reiht nach DB-Commit einen RQ-Job ein. Der Worker nimmt eine Pending-Quelle
-einmalig in Arbeit und schreibt die Ausgaben in sein Arbeitsverzeichnis. Beim
-Veröffentlichen prüft er die Verarbeitungskennung unter Datenbanksperre. Erst
-nach dem Verschieben der drei HLS-Verzeichnisse und des JPEG setzt er Ready.
-Der Admin sperrt das Löschen, solange ein Video den Status Processing hat.
+Protected storage lives outside `MEDIA_ROOT` at `/app/protected_media` on the existing bind mount. Use private working directories for temporary output and derive paths independently of the original filenames. Save an upload only after validation succeeds.
 
-## Konvertierung
+P06b queues an RQ job after the database commit. The worker claims a pending source once and writes output to its own working directory. During publication it checks the processing ID under a database lock. It moves the three HLS directories and the JPEG before marking the record `Ready`. Admin blocks deletion while the video is `Processing`.
 
-| Eigenschaft | Festlegung |
+## Conversion
+
+| Property | Decision |
 | --- | --- |
 | Video | H.264 / libx264 |
-| Audio | AAC, wenn Audiostream vorhanden |
-| Zielhöhen | 480, 720, 1080 Pixel |
-| Skalierung | Seitenverhältnis beibehalten, gerade Maße |
-| Segmentdauer | Ziel 6 Sekunden, Keyframes passend setzen |
-| Segmenttyp | MPEG-TS |
-| Playlist | VOD, index.m3u8, alle Segmente, ENDLIST |
-| Segmentnamen | `%03d.ts`, also 000.ts, 001.ts, auch längere Ziffernfolgen |
-| Thumbnail | JPEG bei 10 % der Dauer |
+| Audio | AAC when an audio stream is present |
+| Target heights | 480, 720, and 1080 pixels |
+| Scaling | Preserve aspect ratio and use even dimensions |
+| Segment duration | Target six seconds and align keyframes |
+| Segment type | MPEG-TS |
+| Playlist | VOD, `index.m3u8`, all segments, `ENDLIST` |
+| Segment names | `%03d.ts`, including `000.ts`, `001.ts`, and longer digit sequences |
+| Thumbnail | JPEG at 10% of the video duration |
 
-P06a erzeugt die drei Auflösungen nacheinander. FFmpeg erhält eine
-Argumentliste und liest nur lokale MP4-Dateien. Die erste Videospur wird
-skaliert, die erste vorhandene Tonspur als AAC kodiert. Alle sechs Sekunden
-wird ein Keyframe angefordert. Das hält die Segmentgrenzen der Auflösungen
-möglichst nah beieinander. Dateinamen und referenzierte Segmente werden nach
-dem Schreiben geprüft.
+P06a generates the three resolutions in sequence. FFmpeg receives an argument list and reads local MP4 files. It scales the first video track and encodes the first available audio track as AAC. Request a keyframe every six seconds to align segment boundaries across resolutions as closely as possible. Check filenames and referenced segments after writing the output.
 
-Clips bis zu einer Sekunde erhalten für HLS eine einsekündige Videospur mit
-zehn Bildern pro Sekunde. Das vermeidet schwer erkennbare MPEG-TS-Segmente
-mit sehr wenigen Bildern. Wenn die Thumbnail-Position kein Bild liefert, wird
-das erste Bild verwendet. Pro Auflösung gelten 240 Sekunden, pro JPEG-Versuch
-30 Sekunden. Zusammen mit der 15-Sekunden-Quellprüfung bleibt das Budget unter
-dem vorgesehenen RQ-Timeout von 900 Sekunden. Teilresultate eines fehlgeschlagenen
-Laufs werden aus dem Arbeitsverzeichnis entfernt.
+For clips up to one second long, create a one-second HLS video track at ten frames per second. This avoids MPEG-TS segments with too few frames to be reliably detected. Use the first frame if the selected thumbnail position yields no image. Allow 240 seconds per resolution and 30 seconds per JPEG attempt. The 15-second source check still leaves the total budget below the planned 900-second RQ timeout. Remove partial results from the working directory after a failed run.
 
-## Ablauf und Fehlerfälle
+## Workflow and failure cases
 
-- Pending -> Processing, Job besitzt eindeutige Verarbeitungsgeneration. Doppelte Jobs dürfen nicht parallel dieselben Zieldateien überschreiben.
-- Quelle prüfen, drei Auflösungen und Thumbnail erzeugen. Das Manifest enthält nur erwartete lokale Segmentreferenzen. Für API-Segmentpfade `000.ts/` statt `000.ts` sicherstellen.
-- Ergebnisse vor Veröffentlichung prüfen: alle Playlists und referenzierten Segmente vorhanden, MIME-Types stimmen, Ende markiert, Thumbnail vorhanden.
-- Erst dann Ready setzen und Cache invalidieren. Bei Fehlern temporäre Artefakte entfernen; bis zur erfolgreichen Wiederholung nicht ausliefern.
-- Beim Löschen im Admin entscheidet die Zeilensperre, ob der Worker den Auftrag schon beansprucht hat. Wird ein Pending-Datensatz zuerst gelöscht, überspringt ihn der Worker.
-- Nach dem Commit entfernt der Bereinigungsauftrag das private Videoverzeichnis und die zugehörigen Vorschaudateien anhand der Video-ID. Fremde Videoverzeichnisse gehören nicht zum Auftrag.
+- Transition from `Pending` to `Processing`. Give each job a unique processing generation to prevent duplicate jobs from overwriting the same output in parallel.
+- Validate the source and generate three resolutions and a thumbnail. The manifest contains only expected local segment references. The API segment route uses `000.ts/`.
+- Before publication, validate that all playlists and referenced segments exist, the MIME types match, the playlists have an end marker, and the thumbnail is available.
+- Mark the video `Ready` and invalidate the cache after successful publication. Remove temporary artifacts after errors and serve the output only after a successful retry.
+- On deletion through Admin, the row lock determines whether the worker has already claimed the job. The worker skips a pending record that was deleted first.
+- After commit, the cleanup job removes the private video directory and its thumbnails by video ID. The job acts only on files associated with that video.
 
 ## Streaming
 
-JWT vor jedem Manifest- und Segmentzugriff prüfen. Nur Ready-Videos und Auflösungs-Allowlist. Dateiname ausschließlich numerische Segment-ID plus `.ts`; aufgelöster Pfad muss innerhalb des erlaubten Videoverzeichnisses liegen (auch Symlinks berücksichtigen). Dateien mittels Streaming-Response ausliefern. Manifest ohne abschließenden Slash, Segmente mit Slash. Kein direkter Zugriff über `/media/` oder ungeschützte URLs. HLS.js sendet Cookies mit; Wiedergabe, Auflösungswechsel, Seek und Vollbild im Browser prüfen.
+Check the JWT before each manifest or segment request. Serve only ready videos at allowed resolutions. Segment filenames must contain a numeric ID followed by `.ts`. Resolve each path within the permitted video directory and account for symlinks. Use a streaming response for file delivery as specified in the plan. The manifest route ends with `index.m3u8`, and the segment route has a trailing slash. Keep video files behind authenticated routes and outside public `/media/`. HLS.js includes the browser cookies. Verify playback, quality switching, seeking, and fullscreen in the browser.
 
-## Dokumentation
+## References and study
 
 - [FFmpeg HLS](https://ffmpeg.org/ffmpeg-formats.html#hls-2)
-- [FFmpeg Filter](https://ffmpeg.org/ffmpeg-filters.html)
+- [FFmpeg filters](https://ffmpeg.org/ffmpeg-filters.html)
 - [FFprobe](https://ffmpeg.org/ffprobe.html)
 
-Lernaufgabe: Bedeutung von Scale, GOP/Keyframes, HLS-Segmentierung, VOD und Fehlercodes anhand eines kurzen synthetischen Testvideos erarbeiten. Keine nicht freigegebenen Filmdateien versionieren.
+Use a short synthetic test video to understand scaling, GOP and keyframes, HLS segmentation, VOD, and error codes. Commit media only when its use is permitted.

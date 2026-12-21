@@ -1,38 +1,43 @@
-# Docker-Setup
+# Docker setup
 
-[Planungsübersicht](00_START.plan.md)
+[Planning overview](00_START.plan.md)
 
-Die Dateien `backend.Dockerfile`, `backend.entrypoint.sh`, `docker-compose.yml`, `nginx.conf`, `.dockerignore`, `.gitattributes` und `.env.template` wurden bytegleich aus Revision `d7d4850fad03c9ad09eacb845f4dd2e4acacc9fa` übernommen. Das Entrypoint-Skript hat lokal das Ausführungsrecht. [DA Docker-Material](https://github.com/Developer-Akademie-Backendkurs/material.videoflix-docker-files/tree/d7d4850fad03c9ad09eacb845f4dd2e4acacc9fa).
+The files `backend.Dockerfile`, `backend.entrypoint.sh`, `docker-compose.yml`, `nginx.conf`, `.dockerignore`, `.gitattributes`, and `.env.template` were copied byte-for-byte from revision `d7d4850fad03c9ad09eacb845f4dd2e4acacc9fa`. The entrypoint is executable in the local checkout. [Course Docker material](https://github.com/Developer-Akademie-Backendkurs/material.videoflix-docker-files/tree/d7d4850fad03c9ad09eacb845f4dd2e4acacc9fa)
 
-## Dienste
+## Services
 
-| Dienst | Aufgabe |
+| Service | Responsibility |
 | --- | --- |
-| db | PostgreSQL, Healthcheck, Volume postgres_data |
-| redis | Redis, Volume redis_data |
-| backend | Python 3.12 Alpine, FFmpeg, Gunicorn, RQ Worker |
-| web | Nginx, Host-Port 8000, statische und öffentliche Mediendateien |
+| db | PostgreSQL, health check, and `postgres_data` volume |
+| redis | Redis and `redis_data` volume |
+| backend | Python 3.12 on Alpine, FFmpeg, Gunicorn, and RQ worker |
+| web | Nginx on host port 8000, static files and public media |
 
-Backend bind-mountet das Projekt nach `/app`, plus eigene Media- und Static-Volumes. Nginx sieht die öffentlichen Volumes read-only und das Projektverzeichnis, liefert aber laut vorhandener Konfiguration nur `/static/` und `/media/` direkt aus. Private Videoausgaben liegen außerhalb dieser Verzeichnisse. Entrypoint führt collectstatic, makemigrations, migrate und Superuser-Erstellung durch, startet `rqworker default` und Gunicorn. Shell-Script muss LF behalten.
+The backend bind-mounts the checkout at `/app` and uses separate media and static volumes. Nginx can read the public volumes and project directory. Its supplied configuration directly serves only `/static/` and `/media/`. Private video output sits outside those directories. The entrypoint runs `collectstatic`, `makemigrations`, and `migrate` and creates the superuser. It starts `rqworker default` and Gunicorn. Keep LF line endings in the shell script.
 
-## Einstellungen und Abhängigkeiten
+## Settings and dependencies
 
-Projektname `core`, PostgreSQL-Engine, `django_rq`, `django-redis`, WhiteNoise, Gunicorn, `psycopg2-binary`, `python-dotenv`, DRF, SimpleJWT und CORS-Support. Die Python-Paketversionen sind in requirements.txt festgeschrieben und mit Python 3.12 auf Alpine geprüft. Django 5.2 verwendet `STORAGES` für Staticfiles; die DA-Anleitung nennt noch `STATICFILES_STORAGE`. STORAGES ist eingerichtet und collectstatic wurde erfolgreich ausgeführt. Private FileStorage ist getrennt von MEDIA_ROOT konfiguriert.
+The Django project is `core`. It uses PostgreSQL, `django_rq`, `django-redis`, WhiteNoise, Gunicorn, `psycopg2-binary`, `python-dotenv`, DRF, SimpleJWT, and CORS support. Package versions are pinned in `requirements.txt` and checked with Python 3.12 on Alpine. The course guide still references `STATICFILES_STORAGE`. The Django 5.2 project uses `STORAGES` for static files and ran `collectstatic` successfully. Private file storage is configured separately from `MEDIA_ROOT`.
 
-Alle DA-Variablennamen beibehalten. `.env.example` mit sinnvollen Platzhaltern ohne echte Passwörter; `.env.template` original belassen. Lokale `.env` mit neuem Secret und eigenen DB-/Admin-Passwörtern. `DEBUG` korrekt als booleschen Wert einlesen. Ergänzende Variablen für Frontend-URL, erlaubte Origins und E-Mail-Backend. Redis-DB 0 für Jobs, DB 1 für Cache. Keine Secrets aus Beispielwerten in Laufzeit übernehmen.
+Keep the original course variable names and `.env.template`. Use `.env.example` with placeholders for secrets. Set a new secret and separate local database and Admin passwords in `.env`, and parse `DEBUG` as a boolean. Extra settings cover the frontend URL, allowed origins, and email backend. Redis DB 0 is for jobs and DB 1 is for the cache. Generate local credentials before starting the application.
 
-## Start und Prüfung
+## Startup and verification
 
-Windows CMD
+**Windows CMD**
+
 ```cmd
 if not exist .env copy .env.example .env
 ```
-Linux/macOS
+
+**Linux and macOS**
+
 ```sh
 test -f .env || cp .env.example .env
 chmod +x backend.entrypoint.sh
 ```
-Nur ausführen, wenn `.env` noch nicht vorhanden ist. Danach Werte lokal setzen; Docker Desktop bzw. Docker Engine mit Compose starten.
+
+Create `.env` only if it is missing. Set the values locally and start Docker Desktop or Docker Engine with Compose.
+
 ```sh
 docker compose config --quiet
 docker compose up --build -d
@@ -42,6 +47,10 @@ docker compose exec backend ffmpeg -version
 docker compose exec backend ffprobe -version
 ```
 
-Vor dem ersten regulären `docker compose up` müssen das Custom User Model, AUTH_USER_MODEL und die initiale Migration vorhanden sein. Andernfalls legt der Entrypoint das Standardmodell an und erschwert einen späteren Modellwechsel.
+Before the first regular `docker compose up`, define the custom user model and `AUTH_USER_MODEL` and include the initial migration. This lets the entrypoint create the correct schema and avoids switching models after startup.
 
-Die Komponentenprüfungen sowie Docker-Build, Start, Admin-Login und Neuerstellen der Container unter Windows sind im [Testprotokoll](../docs/development/test_results.md) dokumentiert. Nach down ohne Volume-Löschung und up bleibt der Admin-Account erhalten. Gunicorn und RQ starten erneut. Die lokale Testausführung umfasst 19 bestandene Tests; Systemcheck, Migrationsprüfung und Ruff sind ebenfalls bestanden. PostgreSQL-, Redis-, Nginx-Image-Tags `latest` und Python-Basistag sind nicht vollständig reproduzierbar. Tatsächlich gezogene Versionen bei Abnahme notieren. Keine Änderung der Vorgaben zum Tag-Pinning. Die Installation der Alpine-Abhängigkeiten ist durch den lokalen Build bestätigt. `.venv` im Build-Kontext (DA-ignore-Datei berücksichtigt sie nicht explizit) und die spätere Medienpersistenz bleiben Prüfpunkte. Lokale `.venv` daher vorzugsweise außerhalb des Docker-Build-Kontexts anlegen, sofern benötigt. Der unveränderte Dockerfile-Befehl `COPY . .` kann private Videodateien und lokale Artefakte in Image-Layer übernehmen. `.gitignore` schützt davor nicht. Vor jedem Rebuild den Build-Kontext auf private Daten prüfen; bei vorhandenen privaten Dateien den Build unterbrechen, bis eine sichere Vorgehensweise ohne Änderungen an DA-Dateien festgelegt ist. Keine Images mit Test- oder privaten Medien veröffentlichen.
+The [test log](../docs/development/test_results.md) records the component checks and the Windows Docker build, startup, Admin login, and container recreation. Running `down` while retaining the volumes and then `up` preserves the Admin account. Gunicorn and RQ start again. The initial local suite passed 19 tests. The system check, migration check, and Ruff also passed.
+
+PostgreSQL, Redis, and Nginx use `latest`, and the Python base tag can change. Record the resolved versions at acceptance and keep the supplied image tag policy. The local build confirmed installation of the Alpine dependencies. A local `.venv` and later media persistence remain review points. The course ignore file does not list `.venv` explicitly, so prefer a virtual environment outside the Docker build context if one is needed.
+
+The supplied `COPY . .` can copy private media and local artifacts into image layers. The Docker build context is independent of `.gitignore`. Check the context before every rebuild. If it contains private files, pause until the build can use a clean context with the original course files. Publish images only when they are free of test and private media.

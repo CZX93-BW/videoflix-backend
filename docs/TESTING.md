@@ -56,4 +56,4 @@ P09a recorded 1,145 of 1,157 executable statements (98.96%) and 171 of 178 branc
 
 ## Evidence boundaries
 
-The Windows fresh-build confirmation in P09b covers build, startup and Admin login. The table keeps that result separate from the automated suite and the Linux component and browser runs. Native Compose setup on macOS and Linux is documented as an additional setup path. The local HTTP verification covers the course submission. See the [German test plan](../plan/09_TESTPLAN.plan.md) and [security notes](development/security.md).
+The Windows fresh-build confirmation in P09b covers build, startup and Admin login. The table keeps that result separate from the automated suite and the Linux component and browser runs. Native Compose setup on macOS and Linux is documented as an additional setup path. The local HTTP verification covers the course submission. See the [test plan](../plan/09_TESTPLAN.plan.md) and [security notes](development/security.md).

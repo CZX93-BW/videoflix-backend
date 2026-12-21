@@ -131,4 +131,4 @@ For example, `/api/video/1/720p/index.m3u8` can reference relative segment `000.
 | `500` | Database failure while loading the catalogue |
 | `503` | Activation email could not be queued after account creation |
 
-The German [API contract plan](../plan/04_API_VERTRAG.plan.md) records the course examples and status-code decisions. The implementation is in the [account views](../auth_app/api/views.py) and [video views](../video_app/api/views.py).
+The [API contract plan](../plan/04_API_VERTRAG.plan.md) records the course examples and status-code decisions. The implementation is in the [account views](../auth_app/api/views.py) and [video views](../video_app/api/views.py).

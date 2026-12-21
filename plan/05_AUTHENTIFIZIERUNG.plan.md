@@ -1,93 +1,60 @@
-# Authentifizierung und Sicherheit
+# Authentication and security
 
-[Planungsübersicht](00_START.plan.md)
+[Planning overview](00_START.plan.md)
 
-## JWT und Cookies
+## JWT and cookies
 
-DRF SimpleJWT mit Blacklist-App. Authentifizierung geschützter API-Endpunkte über `access_token` aus dem HttpOnly-Cookie. `refresh_token` ausschließlich für Logout und Refresh. Access 30 Minuten, Refresh sieben Tage. Das Frontend erneuert den Access-Token alle 20 Minuten. Kein Token aus LocalStorage oder Authorization-Header als Ersatz für die Cookie-Authentifizierung.
+Use DRF SimpleJWT with its blacklist app. Protected API endpoints authenticate with `access_token` from the HttpOnly cookie. Use `refresh_token` only for logout and refresh. Access lasts 30 minutes and refresh lasts seven days. The frontend renews the access token every 20 minutes. Cookie authentication is the supported path for protected endpoints.
 
-Vorgeschlagene Cookie-Einstellungen: host-only, `Path=/api/`, `SameSite=Lax`, HttpOnly; `Secure` bei HTTPS, lokal auf HTTP deaktiviert. Ablaufzeit passend zum jeweiligen JWT. Löschung mit identischem Pfad und Domain. Beide Anwendungen verwenden `127.0.0.1`, unterschiedliche Ports sind zulässig; nicht mit `localhost` mischen. Die Admin-Session bleibt getrennt.
+The proposed cookie settings are host-only scope, `Path=/api/`, `SameSite=Lax`, and `HttpOnly`. Enable `Secure` under HTTPS and leave it off for local HTTP. Match cookie expiry to each JWT. Use the same path and domain when clearing the cookie. Use `127.0.0.1` for both applications, with separate ports. Django Admin keeps a separate session.
 
-Logout sperrt den aktuellen Refresh-Token und löscht beide Cookies. Bereits ausgestellte Access-Tokens laufen regulär ab. Bei einer Passwortänderung lehnt SimpleJWT beide Tokenarten für das betroffene Konto sofort ab. Nach dem Wechsel auf diese Einstellung ist für zuvor ausgestellte Tokens eine erneute Anmeldung erforderlich.
+Logout revokes the current refresh token and clears both cookies. Previously issued access tokens expire on their normal schedule. When the password changes, SimpleJWT rejects both types of tokens for that account immediately. Enabling this setting requires users with earlier tokens to log in again.
 
-## Accountaktivierung und Passwort-Reset
+## Account activation and password reset
 
-Separate Token-Zwecke; Aktivierungslink 24 Stunden, Reset-Link eine Stunde. UID ist Base64-kodiert und kein Geheimnis. Aktivierung muss den inaktiven Zustand in die Prüfung einbeziehen; Reset muss nach Passwortänderung ungültig sein. Django-Tokenmechanismen mit getrennten Schlüsselsalzen und unabhängigen Zeitgrenzen sind der vorgesehene Ansatz. Die jeweilige einmalige Verwendung auch bei parallelen Requests durch transaktionale Prüfung absichern. Passwortvalidatoren mit Mindestlänge acht; keine Klartextspeicherung. Der Registrierungs-Response enthält gemäß Vertrag den Aktivierungstoken; damit bleibt die E-Mail-Verifizierung umgehbar. Dies wird bewusst als Abgaberisiko dokumentiert.
+Use separate token purposes. The activation link lasts 24 hours and the reset link lasts one hour. The UID is Base64-encoded and public. Activation must check that the account is inactive. A password change must invalidate the reset link. The proposed approach uses Django's token mechanisms with separate salts and expiry limits. Use transactions to enforce single use under concurrent requests. Django validates passwords with a minimum length of eight and stores their hashes. The course contract returns the activation token in the registration response, which limits mailbox ownership verification. This limitation is documented for the submission.
 
-## CSRF / CORS
+## CSRF and CORS
 
-Das Frontend verwendet Credential-Requests, sendet aber keinen CSRF-Header. Vorgesehen ist eine serverseitige Prüfung des exakten, konfigurierten Origin für zustandsändernde API-Anfragen, auch Login/Registrierung/Refresh/Logout/Reset. Fehlende, fremde oder `null`-Origins ablehnen; ein möglicher gleichwertiger Referer-Fallback ist noch zu spezifizieren. CORS nur für explizit erlaubte Frontend-Origins mit Credentials, kein Wildcard-Origin. CORS allein verhindert CSRF nicht. OPTIONS-Preflights separat behandeln; Django-Admin behält seinen normalen CSRF-Schutz.
+The frontend sends credentialed requests without a CSRF header. The plan calls for a server-side check of the exact configured origin on state-changing API requests, including login, registration, refresh, logout, and reset. Reject missing, untrusted, or `null` origins. An equivalent Referer fallback remained open at the planning stage. Allow credentialed CORS only for explicit frontend origins. Origin validation handles the request protection that CORS alone does not provide. Handle OPTIONS preflights separately and retain Django Admin's standard CSRF protection.
 
-Die vorgeschriebene GET-Aktivierung ändert einen Zustand; sie kann nicht wie die übrigen POST-Endpunkte behandelt werden. Der einmalige zweckgebundene Token ist die zentrale Schutzvoraussetzung. Eine zusätzliche Origin-Prüfung für die Aktivierungs-API ist zu testen, ohne den E-Mail-Link-Flow zu brechen. Postman-Requests müssen die gleichen Origin-Regeln erfüllen.
+The required activation GET changes account state. A single-use, purpose-bound token is its main protection. Test any additional activation origin check against the email-link flow. Postman requests follow the same origin rules.
 
-## Weitere Schutzmaßnahmen
+## Additional protections
 
-- Generische Auth-Fehler, gleicher Reset-Response für bekannte/unbekannte Adressen; Timing-Unterschiede prüfen.
-- Keine Rate Limits laut Kursvertrag; Brute-Force-/Mail-Spam-Risiko dokumentieren, keine stillen API-Abweichungen.
-- Passwörter, Tokens, SMTP-Zugangsdaten und private E-Mail-Inhalte nicht loggen.
-- Geschützte Mediendateien nicht über Nginx `/media/` erreichbar; Schutz vor Traversal und unzulässigen Auflösungen.
-- Private Streaming-Responses nicht durch gemeinsam genutzte HTTP-Caches öffentlich speichern lassen.
-- `SECRET_KEY` und Zugangsdaten lokal erzeugen; keine echten Schlüssel in Beispielen.
+- Use generic authentication errors and the same reset response for known and unknown addresses. Check timing differences.
+- Follow the course contract, which specifies no rate limits. Document the risks of repeated credential attempts and mail spam, and record any API deviations.
+- Keep passwords, tokens, SMTP credentials, and private email content out of logs.
+- Keep protected media outside Nginx's public `/media/` path. Validate paths and allowed resolutions.
+- Prevent shared HTTP caches from storing private streaming responses.
+- Generate `SECRET_KEY` and credentials locally. Keep examples free of real keys.
 
-Referenzen: [Django Auth](https://docs.djangoproject.com/en/5.2/topics/auth/default/), [Django Settings](https://docs.djangoproject.com/en/5.2/ref/settings/), [SimpleJWT](https://django-rest-framework-simplejwt.readthedocs.io/en/stable/).
+See [Django Auth](https://docs.djangoproject.com/en/5.2/topics/auth/default/), [Django Settings](https://docs.djangoproject.com/en/5.2/ref/settings/), and [SimpleJWT](https://django-rest-framework-simplejwt.readthedocs.io/en/stable/).
 
-## Umsetzung in P02c
+## Implementation in P02c
 
-Die DRF-Berechtigung `TrustedOrigin` nutzt `CORS_ALLOWED_ORIGINS` als Liste
-exakt erlaubter Origins. Fehlende und `null`-Origins werden abgelehnt. Auf einen
-Referer-Fallback wird verzichtet. Der Schutz greift zunächst beim
-Registrierungs-POST und wird in P03 und P04 wiederverwendet.
+The DRF permission `TrustedOrigin` uses `CORS_ALLOWED_ORIGINS` as the exact origin allowlist. It rejects missing and `null` origins and uses the `Origin` header directly. It first protects the registration POST. P03 and P04 reuse the same permission.
 
 ## Login in P03a
 
-Eine Suche über `Lower(email)` entspricht der vorhandenen Eindeutigkeitsregel.
-Der Login akzeptiert nur aktive Konten mit gültigem Passwort. Die
-Passwortprüfung verwendet Djangos Hashing. Für unbekannte Adressen wird ebenfalls
-ein Passwort-Hash berechnet. Der Django-Admin verwendet weiterhin den internen
-Benutzernamen.
+Lookup through `Lower(email)` matches the database uniqueness rule. Login accepts an active account with a valid password. Django verifies the password hash. For an unknown address, the code still computes a password hash. Django Admin continues to use the internal username.
 
-Nach der Passwortprüfung stellt SimpleJWT das Tokenpaar aus. Beide Cookies sind
-host-only, HttpOnly und SameSite=Lax mit Pfad `/api/`. Die Lebensdauer stammt
-aus dem jeweiligen Token. `AUTH_COOKIE_SECURE` ist für lokales HTTP standardmäßig
-deaktiviert und wird bei HTTPS aktiviert. Refresh, Logout und Prüfung des
-Access-Cookies folgen in den nächsten Teilpaketen.
+SimpleJWT issues a token pair after successful authentication. Both cookies are host-only, HttpOnly, and `SameSite=Lax`, with path `/api/`. Each cookie uses its token's lifetime. `AUTH_COOKIE_SECURE` is off by default for local HTTP and is enabled for HTTPS. Later packages add refresh, logout, and access-cookie authentication.
 
-## Refresh und Access-Cookie in P03b
+## Refresh and access cookie in P03b
 
-Beim Refresh prüft SimpleJWT Signatur, Typ, Ablauf, Blacklist und den aktuellen
-Kontostatus. Der POST nutzt den gleichen Origin-Schutz wie der Login. Ein
-abgelaufener Access-Cookie verhindert die Erneuerung nicht. Der bisherige
-Refresh-Cookie behält seine Laufzeit von sieben Tagen.
+On refresh, SimpleJWT checks the signature, token type, expiry, blacklist, and current account status. The POST uses the same origin check as login. A valid refresh cookie can renew access after the access token expires. The existing refresh cookie retains its seven-day lifetime.
 
-Die DRF-Standardauthentifizierung nutzt den Access-Cookie. Der Authenticator
-übernimmt die Token- und Kontoprüfung von SimpleJWT. Öffentliche Endpunkte
-legen weiter eigene Berechtigungen fest. Die geschützte Route im Test existiert
-ausschließlich in der Test-URL-Konfiguration und nutzt die später für Video
-vorgesehene Standardauthentifizierung.
+DRF's default authentication reads the access cookie. The authenticator delegates token and account validation to SimpleJWT. Public endpoints continue to declare their own permissions. The test URL configuration defines a private route that exercises the default authentication planned for video endpoints.
 
 ## Logout in P03c
 
-Der Logout nutzt den bestehenden Origin-Schutz. SimpleJWT sperrt den im
-Refresh-Cookie übermittelten gültigen Token. Beide Cookies laufen mit
-`Max-Age=0` und demselben Pfad sowie denselben Cookie-Attributen wie beim
-Login ab. Das gilt auch bei fehlendem oder ungültigem Refresh. Andere
-Refresh-Tokens desselben Kontos bleiben gültig. Bereits ausgestellte
-Access-Tokens laufen mit ihrer regulären Frist ab.
+Logout uses the existing origin protection. SimpleJWT revokes the valid token from the refresh cookie. Both cookies expire with `Max-Age=0` and the same path and attributes used at login. The endpoint also expires them when the refresh token is missing or invalid. Other refresh tokens for the same account remain valid. Previously issued access tokens expire on their regular schedule.
 
-## Passwortbestätigung in P04a
+## Password confirmation in P04a
 
-Der Django-Generator verwendet einen eigenen Salt für API-Reset-Links und
-`PASSWORD_RESET_TIMEOUT=3600`. Der Token hängt unter anderem am Passwort-Hash und
-an der E-Mail-Adresse. Eine Transaktion mit Zeilensperre hält Tokenprüfung,
-Passwortvalidierung und Speichern zusammen. Bei gleichzeitigen Anfragen kann nur
-ein Passwortwechsel gelingen. Aktivierung und Passwortbestätigung teilen die
-UID-Auflösung, verwenden aber getrennte Tokens und Laufzeiten. Seit P08b prüft
-SimpleJWT bei geschützten Anfragen und beim Refresh zusätzlich den Passwortstand.
+Django's generator uses a separate salt for API reset links and `PASSWORD_RESET_TIMEOUT=3600`. The token depends on the password hash and email address, among other fields. A transaction with a row lock keeps token validation, password validation, and saving together. Only one password change can succeed when requests arrive concurrently. Activation and password confirmation share the user ID lookup and use distinct tokens and lifetimes. Since P08b, SimpleJWT also checks whether the password has changed when authenticating protected and refresh requests.
 
-## Reset-Anfrage in P04b
+## Reset request in P04b
 
-Die Reset-Anfrage prüft Eingabe und Origin. Login und Reset verwenden dieselbe
-E-Mail-Suche. Für jede gültige E-Mail-Adresse liefert der Endpunkt dieselbe
-200-Antwort. Die Queue erhält den beim Anfordern erzeugten Token für das
-zulässige Konto. Die bekannten Unterschiede in der Verarbeitungszeit bleiben
-als Prüfpunkte in der Sicherheitsdokumentation.
+The reset request validates input and origin. Login and reset use the same email lookup. The endpoint gives the same 200 response to every valid email address. The queue receives the token generated when the eligible account requested a reset. The security notes retain the known timing differences for review.

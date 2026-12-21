@@ -1,94 +1,56 @@
-# Redis und Django RQ
+# Redis and Django RQ
 
-[Planungsübersicht](00_START.plan.md)
+[Planning overview](00_START.plan.md)
 
 ## Cache
 
-Django Redis nutzt Datenbank 1, den Präfix `videoflix` und 900 Sekunden TTL
-für die gemeinsamen Ready-Videometadaten. Die API authentifiziert zuerst
-den Aufruf. Sie ergänzt Host und Schema der Thumbnail-URL nach dem Cache-Lesen.
+Django Redis uses database 1, the prefix `videoflix`, and a 900-second TTL for shared metadata for ready videos. The API authenticates the request before reading the cache. It adds the scheme and host to the thumbnail URL after the cache lookup.
 
-Nach dem Speichern oder Löschen von Videos und Kategorien wechselt die
-Cache-Generation erst nach dem Datenbank-Commit. Das gilt auch beim Wechsel
-auf Ready im Worker. Eine zeitgleich begonnene Abfrage kann die vorige Liste
-nur unter dem vorigen Schlüssel ablegen. Abfragen innerhalb einer laufenden
-Transaktion lesen direkt aus PostgreSQL.
+Saving or deleting a video or category changes the cache generation after the database commit. This also applies when a worker marks a video `Ready`. A concurrent query can cache the old catalogue only under the previous key. Requests inside an open database transaction read directly from PostgreSQL.
 
-Bei Redis-Fehlern liest die API weiterhin aus PostgreSQL und protokolliert den
-Ausfall. Wenn der Generationswechsel wegen eines Redis-Ausfalls scheitert,
-kann nach Wiederkehr ein alter Eintrag bis zum Ablauf seiner TTL sichtbar sein.
+If Redis fails, the API reads from PostgreSQL and logs the failure. If Redis is unavailable when the generation should change, an old entry may be visible once Redis recovers until its TTL expires.
 
 ## Queue
 
-Redis DB 0, `default`-Queue, Default-Timeout 900 Sekunden. Worker wird durch unverändertes Entrypoint-Skript gestartet. Überwachung im Django-RQ-Admin nur für berechtigte Mitarbeiter.
+Use Redis DB 0, the `default` queue, and a 900-second default timeout. The original entrypoint starts the worker. Limit monitoring in the Django RQ Admin interface to authorized staff.
 
-| Job | Zweck |
+| Job | Purpose |
 | --- | --- |
-| Aktivierungsmail | Versand nach erfolgreicher Registrierung |
-| Reset-Mail | Versand nach gültiger Reset-Anfrage |
-| Videokonvertierung | HLS in drei Auflösungen und Thumbnail |
-| Cleanup | Zugehörige Dateien nach Löschung entfernen |
+| Activation email | Deliver after successful registration |
+| Password reset email | Deliver after a valid reset request |
+| Video conversion | Generate HLS at three resolutions and a thumbnail |
+| Cleanup | Remove associated files after deletion |
 
-Alle Jobs erst nach DB-Commit enqueuen. Ein fehlgeschlagenes Enqueue ist gesondert vom fehlgeschlagenen Job zu behandeln; kein dauerhaft unbemerkter Pending-Account oder Videozustand. Die konkrete Wiederherstellungsstrategie (Admin-Requeue bzw. erneuter zulässiger Versand) wird im jeweiligen Paket festgelegt. Kein weiterer Queue-Dienst ohne Bedarf.
+Enqueue jobs after the database commit. Handle queueing failures separately from failed jobs so an account or video cannot remain pending unnoticed. Each work package defines how Admin retries the job or requests another eligible delivery. Use the supplied queue service.
 
-## Wiederholungen und Zustände
+## Retries and states
 
-Bis zu drei Wiederholungsversuche nach dem ersten Versuch bei temporären Fehlern. Permanente Validierungsfehler nicht wiederholen. Da `rqworker default` ohne `--with-scheduler` gestartet wird, sind verzögerte RQ-Retries nicht ohne Weiteres verfügbar. Vorgesehen sind unmittelbar mögliche Retries; die gewählte RQ-Version und die Unterscheidung temporärer/permanenter Fehler im echten Worker prüfen. Beim letzten Fehler Status Failed setzen, nicht bereits bei einem Zwischenversuch. Worker-Abbruch und Timeout dürfen den Status nicht unbemerkt auf Processing lassen. Idempotente Verarbeitung und Cleanup, sichere Wiederholung im Admin.
+Allow up to three retries after the first attempt for temporary failures. Permanent validation failures end the job. The entrypoint runs `rqworker default` without `--with-scheduler`, so the plan uses immediate retries. Verify the selected RQ version and its treatment of temporary and permanent errors with a real worker. Set `Failed` when the last attempt fails. Worker termination or timeouts must leave a visible result and allow recovery. Processing and cleanup should be idempotent, with a safe Admin retry.
 
-Der 900-Sekunden-Timeout gilt pro Job. Ob drei Konvertierungen in einem Job zuverlässig möglich sind, wird mit echter FFmpeg-Laufzeit getestet. Bei Bedarf Auflösungen in kleinere Jobs aufteilen; das ist noch keine beschlossene Änderung der Architektur. Große Uploads, Queue-Wartezeit für E-Mails und fehlende separate Worker-Supervision sind Grenzen des Kurs-Setups.
+The 900-second timeout applies per job. Use a real FFmpeg run to check whether all three resolutions can be converted reliably in one job. Splitting work by resolution remains an option if the measurement calls for it. Large uploads, queue delays for email, and shared worker supervision remain limits of the course setup.
 
-Referenzen: [Django RQ](https://github.com/rq/django-rq), [RQ Retries](https://python-rq.org/docs/exceptions/), [django-redis](https://github.com/jazzband/django-redis).
+See [Django RQ](https://github.com/rq/django-rq), [RQ retries](https://python-rq.org/docs/exceptions/), and [django-redis](https://github.com/jazzband/django-redis).
 
-## Nachweis in P02b
+## Evidence in P02b
 
-Der vorhandene django-rq-Modus on_db_commit verschiebt das Enqueue bis zum Commit.
-Rollback und sichtbare Redis-Fehler sind getestet. Temporäre SMTP-Fehler liefern
-RQ 3.0.1 ein Retry(max=3) zurück; das nutzt dessen begrenzte unmittelbare
-Wiederholung. Ein permanenter Versandfehler wird als allgemeiner RuntimeError
-ausgelöst und nicht wiederholt. Tests mit Redis und forkenden RQ-Workern prüfen
-den abschließenden Failed-Status und maximal drei Retries. Videojobs und deren
-Abbruchverhalten folgen später.
+The existing django-rq `on_db_commit` mode defers enqueueing until commit. Tests cover rollback and visible Redis errors. For temporary SMTP failures, the job returns `Retry(max=3)` to use RQ 3.0.1's bounded immediate retries. Permanent delivery errors raise a generic `RuntimeError` and end the job. Tests with Redis and forked RQ workers verify the final failed state and the three-retry limit. Later packages cover video jobs and interruptions.
 
-## Registrierung und Wiederaufnahme
+## Registration and recovery
 
-P02c legt das inaktive Konto in einer Transaktion an. Erst nach Commit wird der
-Job eingereiht. Bei einem Redis-Fehler gibt der Endpunkt 503 zurück und
-protokolliert die Konto-ID. Das Konto bleibt erhalten. Der Admin kann nach
-Wiederherstellung von Redis einen Aktivierungsjob für dieses Konto einreihen.
-Die Schritte stehen in der [E-Mail-Dokumentation](../docs/EMAIL_SERVICE.md#activation-recovery).
+P02c creates the inactive account inside a transaction and queues the job after commit. If Redis fails, the endpoint returns 503 and logs the account ID. The account is kept. After Redis recovers, an administrator can queue a new activation job. See [activation recovery](../docs/EMAIL_SERVICE.md#activation-recovery).
 
-## Reset-Mail
+## Password reset mail
 
-Der Reset-Job verwendet dieselbe Queue und dieselben Wiederholungsregeln wie die
-Aktivierungsmail. Ein Redis-Fehler beim Einreihen wird ohne E-Mail-Adresse und
-Token protokolliert. Die API antwortet weiterhin generisch. Sobald Redis wieder
-erreichbar ist, kann der Benutzer einen neuen Reset-Link anfordern.
+The reset job uses the same queue and retry rules as activation mail. A Redis error during enqueue is logged without the address or token. The API keeps its generic response. Once Redis recovers, the user can request another reset link.
 
-## Videojobs in P06b
+## Video jobs in P06b
 
-Der Admin reserviert eine UUID für Pending-Videos mit Quelle. Das Einreihen
-in die vorhandene `default`-Queue erfolgt nach dem PostgreSQL-Commit. Schlägt
-das Einreihen fehl, erscheint das Video als Failed und der Fehler wird im
-Backend protokolliert. Der Worker beansprucht einen Auftrag per atomarem
-Statuswechsel. Überholte Aufträge können keine fertigen Dateien veröffentlichen.
+Admin reserves a UUID for pending videos with a source. The job is added to the existing `default` queue after PostgreSQL commits. If enqueueing fails, the video appears as `Failed` and the backend logs the error. The worker claims the job with an atomic state transition. Only the current job can publish finished files.
 
-Vorübergehende Betriebssystemfehler erlauben bis zu drei unmittelbare
-Wiederholungen. Bei anderen Fehlern oder ausgeschöpften Versuchen setzt
-der Job Failed und entfernt unvollständige Ausgaben. RQ meldet gestoppte
-und verwaiste Jobs über Rückrufe. Die Worker-Klasse behandelt außerdem
-einen abrupt beendeten Konvertierungsprozess. Ein verwaister Auftrag wird
-bei der nächsten RQ-Registry-Bereinigung erkannt. P06c ergänzt die manuelle
-Wiederholung im Admin.
+Temporary operating system errors allow up to three immediate retries. For other errors or exhausted retries, the job marks the video `Failed` and removes incomplete output. RQ reports stopped and abandoned jobs through callbacks. The worker class also handles a conversion process that terminates abruptly. The next RQ registry cleanup detects an abandoned job. P06c adds manual retry in Admin.
 
-## Wiederholung und Bereinigung in P06c
+## Retry and cleanup in P06c
 
-Die Admin-Aktion **Retry selected video conversions** nimmt fehlgeschlagene
-Videos mit vorhandener Quelldatei und Pending-Videos ohne aktiven RQ-Auftrag an.
-Sie bereinigt Teilergebnisse und vergibt für die Wiederholung eine neue UUID.
-Aktiv eingereihte und laufende Aufträge werden übersprungen.
+The Admin action **Retry selected video conversions** accepts failed videos with a source and pending videos without an active RQ job. It removes partial results and assigns a new UUID for the new attempt. It skips queued or running jobs.
 
-Einzelnes Löschen im Admin nutzt dieselbe Zeilensperre wie die Verarbeitung.
-Nach Commit entfernt ein Auftrag in der `default`-Queue die Quelldatei,
-HLS-Varianten und Vorschaudateien. Der Auftrag ist wiederholbar und überspringt
-vorhandene Datensätze. Bei Redis-Ausfall beim Einreihen läuft die Bereinigung
-direkt nach Commit. Der Status Processing sperrt das Löschen.
+Deleting a single video in Admin uses the same row lock as processing. After commit, a job in the `default` queue removes the source, HLS variants, and thumbnails. The job can be run again and skips records that still exist. If Redis fails during enqueueing, cleanup runs directly after commit. A video in `Processing` cannot be deleted.

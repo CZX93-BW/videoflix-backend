@@ -1,162 +1,114 @@
-# Arbeitspakete
+# Work packages
 
-[Planungsübersicht](00_START.plan.md)
+[Planning overview](00_START.plan.md)
 
-## Reihenfolge und Aufwand
+## Sequence and effort
 
-Die Planung ist ein Richtwert und keine Zusage. Sie berücksichtigt sieben Stunden täglich, den angebrochenen 07.12. und einen Puffer bis Heiligabend. Tests und Dokumentation gehören zu jedem Paket.
+The schedule is an estimate based on seven hours per day, limited availability on 7 December, and a buffer through Christmas Eve. Tests and documentation are part of each package.
 
-| Paket | Inhalt | Abhängigkeit | Zielzeitraum | Richtwert |
+| Package | Scope | Depends on | Target dates | Estimate |
 | --- | --- | --- | --- | --- |
-| P00 | Spezifikationen prüfen und offene Startfragen lösen | – | 07.–08.12. | 5 h |
-| P01 | Docker-Grundgerüst, Settings, Custom User Model samt erster Migration, PostgreSQL/Redis, Test- und Ruff-Konfiguration | P00 | 08.–09.12. | 8 h |
-| P02 | Registrierung, Aktivierung und Aktivierungsmail mit RQ | P01 | 09.–10.12. | 9 h |
-| P03 | Cookie-Login, Refresh, Logout, Origin-Schutz | P02 | 10.–11.12. | 9 h |
-| P04 | Passwort-Reset, Reset-Mail, gemeinsame Mail-Logik vervollständigen, IONOS-Test | P02–03 | 12.–13.12. | 10 h |
-| P05 | Category/Video, Admin, Upload-Validierung und Dateispeicher | P01 | 14.12. | 7 h |
-| P06 | Job-Lifecycle, FFmpeg, HLS, Thumbnails, Fehler und Cleanup | P05 | 15.–16.12. | 13 h |
-| P07 | Videoliste, Cache, Playlist/Segment, geschützter Dateizugriff | P03, P06 | 17.–18.12. | 10 h |
-| P08 | Echte Worker-, Browser- und SMTP-Integration, Sicherheitsreview | P04, P07 | 19.–20.12. | 10 h |
-| P09 | Dokumentation, Clean-Start-Test, DoD-Abgleich und Abnahmeprüfung | P08 | 20.–21.12. | 9 h |
+| P00 | Review the specifications and settle open questions before implementation | – | 7–8 Dec | 5 h |
+| P01 | Docker setup, settings, custom user model and first migration, PostgreSQL and Redis, test and Ruff configuration | P00 | 8–9 Dec | 8 h |
+| P02 | Registration, activation, and activation email with RQ | P01 | 9–10 Dec | 9 h |
+| P03 | Cookie login, refresh, logout, and origin protection | P02 | 10–11 Dec | 9 h |
+| P04 | Password reset, reset email, shared mail code, and IONOS test | P02–03 | 12–13 Dec | 10 h |
+| P05 | Category and video models, Admin, upload validation, and file storage | P01 | 14 Dec | 7 h |
+| P06 | Job lifecycle, FFmpeg, HLS, thumbnails, failures, and cleanup | P05 | 15–16 Dec | 13 h |
+| P07 | Video list, cache, playlists and segments, and protected file access | P03, P06 | 17–18 Dec | 10 h |
+| P08 | Real worker, browser, and SMTP integration, plus security review | P04, P07 | 19–20 Dec | 10 h |
+| P09 | Documentation, clean-start test, Definition of Done review, and acceptance | P08 | 20–21 Dec | 9 h |
 
-Gesamtrichtwert: 90 Stunden. Die Zeitfenster können sich innerhalb eines Tages überschneiden; Abhängigkeiten bleiben maßgeblich. Bis 24.12. verbleibt Puffer für tatsächliche Laufzeitprobleme, Fehlerkorrekturen und Nachprüfung. Die offizielle Frist am 05.01.2027 bleibt der externe Sicherheitsrahmen. Bei früherer Fertigstellung keine zusätzlichen Features ohne Anforderung.
+Estimated total: 90 hours. Time windows may overlap during a day. Dependencies determine the implementation order. The schedule leaves time through 24 December for runtime issues, fixes, and rechecks. The official deadline is 5 January 2027. If the project finishes early, keep the agreed feature scope.
 
-## Teilpakete für P01
+## P01 subpackages
 
-| Paket | Inhalt | Abhängigkeit |
+| Package | Scope | Depends on |
 | --- | --- | --- |
-| P01a | Freigegebene Planung, Entwicklungsnotizen und erste README | Projektordner, Git und GitHub eingerichtet |
-| P01b | Django-Projekt, Settings, Custom User Model, Admin, Initialmigration, Python-Abhängigkeiten sowie Test- und Ruff-Konfiguration | P01a |
-| P01c | Docker-Kursdateien, PostgreSQL, Redis, Startprüfung und dokumentierte Integrationsergebnisse | P01b |
+| P01a | Approved plan, development notes, and initial README | Project directory, Git, and GitHub setup |
+| P01b | Django project, settings, custom user model, Admin, initial migration, Python dependencies, tests, and Ruff configuration | P01a |
+| P01c | Course Docker files, PostgreSQL, Redis, startup verification, and documented integration results | P01b |
 
-Die drei Teilpakete decken zusammen den ursprünglichen Umfang von P01 ab. Nach jedem
-Teilpaket werden die Änderungen lokal geprüft und der tatsächliche Stand dokumentiert.
-Der erste reguläre Dockerstart erfolgt nach Übernahme des eigenen Benutzermodells
-und seiner Initialmigration.
+The three subpackages cover the original P01 scope. Check each subpackage locally and record the result. The first regular Docker startup follows the introduction of the custom user model and its initial migration.
 
-## Teilpakete für P02
+## P02 subpackages
 
-| Paket | Inhalt | Abhängigkeit |
+| Package | Scope | Depends on |
 | --- | --- | --- |
-| P02a | Aktivierungstoken, GET-Aktivierung, Ablauf und einmalige Verwendung einschließlich paralleler Requests | P01 |
-| P02b | Aktivierungsmail als HTML/Text, Frontend-Link und RQ-Versand | P02a |
-| P02c | Registrierung, Validierung, inaktiver Account, Origin-Prüfung und Mailjob nach Commit | P02a–b |
+| P02a | Activation token, GET activation, expiry, and one-time use, including concurrent requests | P01 |
+| P02b | HTML and plain-text activation email, frontend link, and RQ delivery | P02a |
+| P02c | Registration, validation, inactive account, origin check, and mail job after commit | P02a–b |
 
-Die Reihenfolge schafft zuerst einen nutzbaren Aktivierungsendpunkt und danach
-den Versand. Die Registrierung führt beide Teile zusammen. Die Origin-Prüfung
-beginnt mit dem öffentlichen POST in P02c und wird in P03 für die weiteren
-Authentifizierungsendpunkte verwendet.
+Build the activation endpoint first, then add mail delivery and connect the two through registration. The origin check starts with the public POST in P02c. P03 reuses it for the other authentication endpoints.
 
-## Teilpakete für P03
+## P03 subpackages
 
-| Paket | Inhalt | Abhängigkeit |
+| Package | Scope | Depends on |
 | --- | --- | --- |
-| P03a | E-Mail-Login, Tokenpaar als HttpOnly-Cookies und Origin-Schutz | P02 |
-| P03b | Refresh aus dem Cookie und Prüfung von Access-Cookies für geschützte API-Endpunkte | P03a |
-| P03c | Logout, Refresh-Blacklist und Löschen der Cookies | P03b |
+| P03a | Email login, token pair in HttpOnly cookies, and origin protection | P02 |
+| P03b | Refresh via cookie and access-cookie authentication for protected endpoints | P03a |
+| P03c | Logout, refresh blacklisting, and cookie expiry | P03b |
 
-## Teilpakete für P04
+## P04 subpackages
 
-| Paket | Inhalt | Abhängigkeit |
+| Package | Scope | Depends on |
 | --- | --- | --- |
-| P04a | Einmaliger Passwortwechsel mit Reset-Link und Origin-Prüfung | P03 |
-| P04b | Anforderung eines Reset-Links, Reset-Mail und Versand über RQ | P04a, P02b |
-| P04c | Lokale Mail-Integration mit Kursfrontend und IONOS-Test | P04b |
+| P04a | One-time password change with a reset link and origin check | P03 |
+| P04b | Reset-link request, reset email, and delivery via RQ | P04a, P02b |
+| P04c | Local email integration with the course frontend and IONOS test | P04b |
 
-## Teilpakete für P05
+## P05 subpackages
 
-| Paket | Inhalt | Abhängigkeit |
+| Package | Scope | Depends on |
 | --- | --- | --- |
-| P05a | Kategorien, Videometadaten, Status und Initialmigration | P01 |
-| P05b | Dateifelder, Speicherpfade und Upload-Validierung mit FFprobe | P05a |
-| P05c | Kategorien und Video-Upload im Django Admin | P05b |
+| P05a | Categories, video metadata, status, and initial migration | P01 |
+| P05b | File fields, storage paths, and upload validation with FFprobe | P05a |
+| P05c | Categories and video upload in Django Admin | P05b |
 
-## Teilpakete für P06
+## P06 subpackages
 
-| Paket | Inhalt | Abhängigkeit |
+| Package | Scope | Depends on |
 | --- | --- | --- |
-| P06a | FFmpeg-Konvertierung, HLS-Prüfung und Thumbnail im privaten Arbeitsverzeichnis | P05c |
-| P06b | RQ-Anbindung, Statusübergänge und Veröffentlichung der fertigen Dateien | P06a |
-| P06c | Wiederholung im Admin und Bereinigung beim Löschen | P06b |
+| P06a | FFmpeg conversion, HLS checks, and thumbnail in a private working directory | P05c |
+| P06b | RQ integration, state transitions, and publication of finished files | P06a |
+| P06c | Admin retries and cleanup after deletion | P06b |
 
-## Teilpakete für P07
+## P07 subpackages
 
-| Paket | Inhalt | Abhängigkeit |
+| Package | Scope | Depends on |
 | --- | --- | --- |
-| P07a | Authentifizierte Videoliste für das Kursfrontend | P03, P06 |
-| P07b | Redis-Cache für Videometadaten und Invalidierung | P07a |
-| P07c | Geschützte HLS-Playlists und Segmente | P07a, P06 |
+| P07a | Authenticated video list for the course frontend | P03, P06 |
+| P07b | Redis cache for video metadata and invalidation | P07a |
+| P07c | Protected HLS playlists and segments | P07a, P06 |
 
-## Teilpakete für P08
+## P08 subpackages
 
-| Paket | Inhalt | Stand |
+| Package | Scope | Status |
 | --- | --- | --- |
-| P08a | Admin-Upload, echte RQ-Verarbeitung und Wiedergabe im Kursfrontend | Unter Linux geprüft |
-| P08b | SMTP- und Link-Flows abgleichen, Sicherheitsreview abschließen | STARTTLS und Browser unter Linux geprüft. Tests, Migrationsprüfung und Ruff auch unter Windows bestanden. |
+| P08a | Admin upload, real RQ processing, and playback in the course frontend | Verified on Linux |
+| P08b | SMTP and email-link verification and security review | STARTTLS and browser verified on Linux. Tests, migration check, and Ruff also passed on Windows. |
 
-## Teilpakete für P09
+## P09 subpackages
 
-| Paket | Inhalt | Stand |
+| Package | Scope | Status |
 | --- | --- | --- |
-| P09a | Frischer Quellstand, Abgleich mit der Kurscheckliste und Abgabedokumentation | Linux-Komponentenlauf und Compose-Konfiguration geprüft |
-| P09b | Docker-Neubau aus frischem Checkout und abschließender Testnachweis | Docker Desktop unter Windows mit `c57d2ae` bestätigt |
+| P09a | Fresh source checkout, course checklist review, and submission documentation | Linux component run and Compose configuration verified |
+| P09b | Docker rebuild from a fresh checkout and final test evidence | Confirmed with Docker Desktop on Windows at `c57d2ae` |
 
-## Stand am 14.12.2026
+## Progress record started on 14 December 2026
 
-P01a und P01b wurden lokal übernommen, versioniert und auf GitHub übertragen.
-P01c wurde lokal übernommen und unter Windows mit Docker Desktop geprüft.
-Build, Start, Admin-Login und Neuerstellen der Container sind erfolgreich.
-Der Admin-Account bleibt erhalten. 19 Tests, Systemcheck, Migrationsprüfung
-und Ruff sind bestanden. P01 ist damit umgesetzt und lokal geprüft.
-P01c ist in drei Commits bis einschließlich 515d8ac auf GitHub übertragen.
-P02a wurde lokal übernommen. Alle 31 Tests gegen PostgreSQL sind im
-Windows-Docker-Setup bestanden. Systemcheck, Migrationsprüfung und Ruff sind
-sauber. P02a ist bis 7e9f573 auf GitHub übertragen. P02b wurde lokal übernommen
-und unter Windows mit Docker Desktop geprüft. Alle 48 Tests, der Systemcheck,
-die Migrationsprüfung und Ruff sind bestanden. P02b ist bis 15dcb9a auf GitHub.
-P02c verbindet Registrierung und Aktivierungsmail. Alle 58 Tests sowie
-Systemcheck, Migrationsprüfung und Ruff sind im Windows-Docker-Setup bestanden.
-P02c ist bis bb4cc14 auf GitHub. P03a ergänzt den Login. Alle 65 Tests sowie
-Systemcheck, Migrationsprüfung und Ruff sind im Windows-Docker-Setup bestanden.
-P03a ist bis 178cb29 auf GitHub. P03b ergänzt den Token-Refresh und die
-Prüfung des Access-Cookies. Alle 73 Tests sowie Systemcheck, Migrationsprüfung
-und Ruff sind im Windows-Docker-Setup bestanden. P03b ist bis 97ea01b auf
-GitHub. P03c ergänzt Logout und Refresh-Blacklist. Alle 79 Tests sowie
-Systemcheck, Migrationsprüfung und Ruff sind im Windows-Docker-Setup bestanden.
-P03c ist bis 9fa2024 auf GitHub. P04a ergänzt die Passwortbestätigung.
-Alle 88 Tests, Systemcheck, Migrationsprüfung und Ruff sind im
-Windows-Docker-Setup bestanden. P04a ist bis 287e1ab auf GitHub. P04b ergänzt
-die Reset-Anfrage und den Mailjob. Alle 96 Tests sowie Systemcheck,
-Migrationsprüfung und Ruff sind im Windows-Docker-Setup bestanden. P04b ist
-bis edea941 auf GitHub. In P04c wurden Aktivierung, Login, Passwort-Reset und
-die IONOS-Zustellung lokal geprüft. P04c ist bis b78e5cf auf GitHub.
-P05a legt Kategorien und Videometadaten an. Migration, 101 Tests,
-Migrationsprüfung und Ruff sind im Windows-Docker-Setup bestanden. P05a ist bis
-692941c auf GitHub. P05b ergänzt Dateifelder und FFprobe-Prüfung. Migration,
-113 Tests, Migrationsprüfung und Ruff sind im Windows-Docker-Setup bestanden.
-P05b ist bis 5bf5a39 auf GitHub. P05c verbindet die Prüfung mit dem Admin-Upload
-und lässt neue Videos auf Pending. Der Browsertest, 121 Tests, Migrationsprüfung
-und Ruff sind im Windows-Docker-Setup bestanden. P05c ist bis 3a4cc8b auf GitHub.
-P06a erzeugt die HLS-Varianten und das Thumbnail. Die lokale Konvertierung,
-130 Tests, Migrationsprüfung und Ruff sind im Windows-Docker-Setup bestanden.
-P06a ist bis a17d8ed auf GitHub. P06b reiht neue Uploads nach Commit ein und
-veröffentlicht die Dateien vor dem Status Ready. Das vorhandene Testvideo
-erreichte lokal Ready. Migration, 141 Tests, Migrationsprüfung und Ruff sind
-im Windows-Docker-Setup bestanden. P06b ist bis 6497e06 auf GitHub. P06c
-ergänzt die Wiederholung im Admin und die Dateibereinigung über RQ. Beide
-Abläufe, 149 Tests, Migrationsprüfung und Ruff sind im Windows-Docker-Setup
-bestanden. P06c ist bis 3bce417 auf GitHub. P07a stellt fertige Videos über
-`GET /api/video/` bereit. Der Browsertest, 156 Tests, Migrationsprüfung und
-Ruff sind im Windows-Docker-Setup bestanden. P07a ist bis 5b4894c auf GitHub.
-P07b ergänzt den Redis-Cache und die Invalidierung nach Commit. Im Windows-Docker-Setup
-bestanden 165 Tests bei 99 % Coverage. P07c liefert die HLS-Playlists und Segmente
-über die geschützte Video-API aus. P08a bestätigte die Wiedergabe in allen drei
-Auflösungen mit dem unveränderten Kursfrontend.
+- P01a and P01b were applied locally, committed, and pushed to GitHub. P01c was applied locally and verified with Docker Desktop on Windows. Build, startup, Admin login, and container recreation succeeded, and the admin account persisted. All 19 tests, the system check, the migration check, and Ruff passed. P01 was complete and locally verified. P01c was pushed in three commits through `515d8ac`.
+- P02a was applied locally. All 31 tests against PostgreSQL, the system check, the migration check, and Ruff passed in the Windows Docker setup. It was pushed through `7e9f573`. P02b was applied and verified with Docker Desktop on Windows. All 48 tests and the same checks passed. It was pushed through `15dcb9a`. P02c connected registration and activation email. All 58 tests and the same checks passed in the Windows Docker setup. It was pushed through `bb4cc14`.
+- P03a added login. All 65 tests, the system check, the migration check, and Ruff passed in the Windows Docker setup. It was pushed through `178cb29`. P03b added token refresh and access-cookie validation. All 73 tests and the same checks passed. It was pushed through `97ea01b`. P03c added logout and refresh blacklisting. All 79 tests and the same checks passed. It was pushed through `9fa2024`.
+- P04a added password confirmation. All 88 tests, the system check, the migration check, and Ruff passed in the Windows Docker setup. It was pushed through `287e1ab`. P04b added the reset request and email job. All 96 tests and the same checks passed. It was pushed through `edea941`. P04c verified activation, login, reset, and IONOS delivery locally. It was pushed through `b78e5cf`.
+- P05a added categories and video metadata. The migration, 101 tests, migration check, and Ruff passed in the Windows Docker setup. It was pushed through `692941c`. P05b added file fields and FFprobe validation. The migration, 113 tests, migration check, and Ruff passed. It was pushed through `5bf5a39`. P05c connected validation to Admin upload and kept new videos pending. The browser test, 121 tests, migration check, and Ruff passed. It was pushed through `3a4cc8b`.
+- P06a added HLS variants and the thumbnail. Local conversion, 130 tests, the migration check, and Ruff passed in the Windows Docker setup. It was pushed through `a17d8ed`. P06b queued uploads after commit and published files before marking them ready. The existing test video reached `Ready` locally. The migration, 141 tests, migration check, and Ruff passed. It was pushed through `6497e06`. P06c added Admin retries and file cleanup through RQ. Both workflows, 149 tests, the migration check, and Ruff passed. It was pushed through `3bce417`.
+- P07a served ready videos through `GET /api/video/`. The browser test, 156 tests, the migration check, and Ruff passed in the Windows Docker setup. It was pushed through `5b4894c`. P07b added the Redis cache and invalidation after commit. The Windows Docker run passed 165 tests with 99% coverage. P07c added HLS playlists and segments through the protected video API. P08a confirmed playback in all three resolutions in the supplied frontend.
 
-## Startreihenfolge
+## Startup order
 
-P01 enthält das Custom User Model, den kompatiblen Manager und AUTH_USER_MODEL vor der ersten Migration bzw. dem ersten regulären Containerstart. Das Entrypoint-Skript führt Migrationen und Superuser-Erstellung automatisch aus. P02 setzt auf diesem Modell auf und enthält bereits die Aktivierungsmail samt Queue-Anbindung und Tests; P04 ergänzt den Reset-Flow.
+P01 includes the custom user model, compatible manager, and `AUTH_USER_MODEL` before the first migration and regular container startup. The entrypoint runs migrations and creates the superuser. P02 builds on this model and includes the activation email, queue integration, and tests. P04 adds password reset.
 
-## Paketabschluss
+## Package completion
 
-Akzeptanzkriterien des Pakets prüfen, Tests und Linting ausführen, relevante Planänderungen begründen. Fortschritt, Befunde und konkrete Lösungen dokumentieren. Keine noch nicht überprüfte Funktion als erledigt kennzeichnen. Jeder weitere Schritt baut auf dem freigegebenen Verhalten des vorherigen Pakets auf.
+Verify the package acceptance criteria, run tests and linting, and explain relevant changes to the plan. Record progress, findings, and the specific solutions applied. Mark a feature complete after verification. Each later step builds on the approved behavior of the previous package.

@@ -192,7 +192,7 @@ See the [API reference](docs/API_REFERENCE.md) for bodies, response fields and e
 
 ## Development approach
 
-The project tracks the course requirements, endpoint contract and acceptance criteria in German planning documents. Work packages pair implementation with tests and record manual checks separately. The [implementation review](docs/IMPLEMENTATION_REVIEW.md) maps the requirements to the delivered backend and evidence. The [process record](process.md) keeps the development chronology.
+The project tracks the course requirements, endpoint contract and acceptance criteria in the English planning documents. Work packages pair implementation with tests and record manual checks separately. The [implementation review](docs/IMPLEMENTATION_REVIEW.md) maps the requirements to the delivered backend and evidence. The [process record](process.md) keeps the development chronology.
 
 ## Quality assurance
 
@@ -225,7 +225,7 @@ The recorded suite passed **172 tests** at **99% combined coverage**. The test s
 | [Local demo](docs/DEMO_FLOW.md) | Account and playback walkthrough and fresh Docker checkout |
 | [Implementation review](docs/IMPLEMENTATION_REVIEW.md) | Course checklist, work packages, evidence and scope |
 | [Issues and solutions](docs/ISSUES_AND_SOLUTIONS.md) | Observed failures and steps to resolve them |
-| [Planning overview](plan/00_START.plan.md) and [process record](process.md) | German plans, package history and acceptance criteria |
+| [Planning overview](plan/00_START.plan.md) and [process record](process.md) | Plans, package history and acceptance criteria |
 
 ## Troubleshooting
 
