@@ -2,7 +2,7 @@
 
 [Planning overview](00_START.plan.md)
 
-The files `backend.Dockerfile`, `backend.entrypoint.sh`, `docker-compose.yml`, `nginx.conf`, `.dockerignore`, `.gitattributes`, and `.env.template` were copied byte-for-byte from revision `d7d4850fad03c9ad09eacb845f4dd2e4acacc9fa`. The entrypoint is executable in the local checkout. [Course Docker material](https://github.com/Developer-Akademie-Backendkurs/material.videoflix-docker-files/tree/d7d4850fad03c9ad09eacb845f4dd2e4acacc9fa)
+The files `backend.Dockerfile`, `backend.entrypoint.sh`, `docker-compose.yml`, `nginx.conf`, `.dockerignore`, and `.gitattributes` were copied byte-for-byte from revision `d7d4850fad03c9ad09eacb845f4dd2e4acacc9fa`. The entrypoint is executable in the local checkout. [Course Docker material](https://github.com/Developer-Akademie-Backendkurs/material.videoflix-docker-files/tree/d7d4850fad03c9ad09eacb845f4dd2e4acacc9fa)
 
 ## Services
 
@@ -19,7 +19,7 @@ The backend bind-mounts the checkout at `/app` and uses separate media and stati
 
 The Django project is `core`. It uses PostgreSQL, `django_rq`, `django-redis`, WhiteNoise, Gunicorn, `psycopg2-binary`, `python-dotenv`, DRF, SimpleJWT, and CORS support. Package versions are pinned in `requirements.txt` and checked with Python 3.12 on Alpine. The course guide still references `STATICFILES_STORAGE`. The Django 5.2 project uses `STORAGES` for static files and ran `collectstatic` successfully. Private file storage is configured separately from `MEDIA_ROOT`.
 
-Keep the original course variable names and `.env.template`. Use `.env.example` with placeholders for secrets. Set a new secret and separate local database and Admin passwords in `.env`, and parse `DEBUG` as a boolean. Extra settings cover the frontend URL, allowed origins, and email backend. Redis DB 0 is for jobs and DB 1 is for the cache. Generate local credentials before starting the application.
+Use `.env.example` to create the local `.env`. It keeps the original course variable names and leaves the required secrets blank. Set a new secret and separate local database and Admin passwords in `.env`, and parse `DEBUG` as a boolean. Extra settings cover the frontend URL, allowed origins, and email backend. Redis DB 0 is for jobs and DB 1 is for the cache. Generate local credentials before starting the application.
 
 ## Startup and verification
 

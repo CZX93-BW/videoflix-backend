@@ -132,7 +132,7 @@ Fill the three blank values in [.env.example](.env.example) in your local `.env`
 | `AUTH_COOKIE_SECURE` | `False` in the local HTTP configuration |
 | `EMAIL_BACKEND` | Console backend for the local demo. The SMTP setup is documented in [Account email delivery](docs/EMAIL_SERVICE.md#local-and-smtp-configuration). |
 
-The example uses `db:5432` and `redis:6379` within Compose. Keep `.env` local. The supplied `.env.template` is part of the course setup. After changing email settings, recreate the backend so its worker receives the updated environment. See the [mail configuration](docs/EMAIL_SERVICE.md#local-and-smtp-configuration).
+The example uses `db:5432` and `redis:6379` within Compose. Keep `.env` local. After changing email settings, recreate the backend so its worker receives the updated environment. See the [mail configuration](docs/EMAIL_SERVICE.md#local-and-smtp-configuration).
 
 ### Start the API
 
